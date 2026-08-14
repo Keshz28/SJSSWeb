@@ -1,23 +1,503 @@
-/* IMPORT GOOGLE FONTS (Montserrat for headers, Open Sans for text) */
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Open+Sans:wght@400;600&display=swap');
+/* Fonts are loaded non-blocking from index.html — do not re-add @import here,
+   it serialises the font request behind this stylesheet's own download. */
 
+/* ===================================================================
+   DESIGN TOKENS
+   Single source of truth. Never hardcode a brand colour in a component
+   stylesheet — add or reuse a token here instead.
+
+   Contrast note: brand gold #C8A84A carries only 2.3:1 against white, so
+   it is a *surface* and *decorative* colour only. Text on gold uses
+   --on-gold (7.4:1); gold-coloured text on light uses --gold-ink (5.3:1).
+   =================================================================== */
+:root {
+  /* Brand */
+  --gold:            #C8A84A;  /* fills, borders, dividers — never text on white */
+  --gold-ink:        #8A6526;  /* gold-toned TEXT on light surfaces — 5.3:1 */
+  --gold-deep:       #A07830;  /* hover fills, non-text graphics — 4.0:1 */
+  --gold-light:      #E8C86A;  /* gold on dark surfaces */
+  --gold-wash:       #FBF6E6;  /* tinted section background */
+  --gold-border:     #E4D08A;  /* border on gold-wash surfaces */
+  --on-gold:         #1C1C1C;  /* text on a gold fill — 7.4:1 */
+  --on-gold-muted:   #3D3423;  /* secondary text on a gold fill — 5.3:1 */
+
+  /* Surfaces */
+  --bg:              #FFFFFF;
+  --bg-alt:          #F8F8F8;
+  --bg-header:       #F5F5F5;
+
+  /* Ink */
+  --ink:             #1C1C1C;
+  --ink-body:        #444444;
+  --ink-muted:       #5A5A5A;  /* replaces #666/#777/#888 — 6.9:1 on white */
+  --rule:            #EBEBEB;  /* hairline dividers and card borders */
+
+  /* Footer (dark surface) */
+  --footer-bg:       #1A1A1A;
+  --footer-ink:      #B4B4B4;
+  --footer-ink-dim:  #9A9A9A;  /* 6.2:1 on --footer-bg */
+  --footer-rule:     #2E2E2E;
+
+  /* Media surfaces — text sitting over a photograph (hero, page headers).
+     The scrim is what makes white text legible on any photo, so it is a token
+     rather than a per-page gradient: change it once and every banner follows. */
+  --on-media:        #FFFFFF;
+  --on-media-muted:  rgba(255, 255, 255, 0.88);
+  --media-bed:       #1C1C1C;  /* shows through until the photo decodes */
+  --media-scrim:     linear-gradient(180deg,
+                       rgba(14, 14, 14, 0.74) 0%,
+                       rgba(14, 14, 14, 0.58) 45%,
+                       rgba(14, 14, 14, 0.80) 100%);
+
+  /* Feedback */
+  --danger:          #C0392B;
+
+  /* Focus ring — dark reads on white (15:1) and on gold (7.4:1);
+     the footer overrides it with a light ring. */
+  --focus-ring:      #1C1C1C;
+  --focus-ring-dark-surface: #F0E4B0;
+
+  /* Shape & motion */
+  --r-sm: 4px;  --r-md: 8px;  --r-lg: 16px;  --r-pill: 999px;
+  --t-fast: 150ms;  --t-base: 220ms;  --t-slow: 320ms;
+
+  /* Elevation */
+  --shadow-sm: 0 4px 20px rgba(0,0,0,0.06);
+  --shadow-md: 0 12px 35px rgba(0,0,0,0.10);
+  --shadow-lg: 0 20px 60px rgba(0,0,0,0.12);
+
+  /* Layering */
+  --z-nav: 100;  --z-fab: 200;  --z-modal: 300;
+
+  /* Vertical space the floating navbar occupies (inset + shell height).
+     Anything that must clear the navbar should derive from this. */
+  --nav-space: 86px;
+
+  /* Shared page gutter and content width. */
+  --page-max: 1180px;
+  --gutter: clamp(18px, 4vw, 40px);
+}
+
+@media (max-width: 900px) {
+  :root { --nav-space: 74px; }
+}
+
+/* ===================================================================
+   ADMIN PANEL TOKENS — "Soft UI Evolution"
+   The admin is a dense data UI, so it keeps a cool neutral ramp rather
+   than the marketing site's warm surfaces. It shares the brand accent
+   and the same contrast rules.
+
+   Replaces: #F97316 accent (2.8:1 on white) and #94A3B8 body text
+   (2.6:1) — both failed AA in the original admin palette.
+   =================================================================== */
+:root {
+  --adm-bg:            #F1F5F9;
+  --adm-surface:       #FFFFFF;
+  --adm-surface-sunk:  #F8FAFC;
+  --adm-border:        #E2E8F0;
+  --adm-border-strong: #CBD5E1;
+
+  --adm-ink:           #0F172A;
+  --adm-muted:         #5A6B80;  /* 5.5:1 on white */
+
+  --adm-accent:        #8A6526;  /* brand gold-ink — 5.3:1 on white */
+  --adm-accent-hover:  #6F511F;
+  --adm-accent-soft:   rgba(138, 101, 38, 0.10);
+  --adm-accent-grad:   linear-gradient(135deg, #8A6526 0%, #6F511F 100%);
+
+  --adm-danger:        #B3261E;  /* 6.5:1 on white */
+  --adm-danger-soft:   rgba(179, 38, 30, 0.08);
+
+  /* Categorical accents for stat cards and the activity log. Same hues as the
+     originals, darkened to clear AA — #A78BFA was 2.2:1, #3B82F6 was 3.7:1. */
+  --adm-cat-blue:      #1D4ED8;  /* 6.3:1 */
+  --adm-cat-violet:    #6D28D9;  /* 7.0:1 */
+  --adm-cat-cyan:      #0E7490;  /* 4.8:1 */
+
+  --adm-radius:        10px;
+
+  /* Soft multi-layer elevation: clearer than flat, softer than neumorphism. */
+  --adm-shadow:      0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 20px rgba(15, 23, 42, 0.05);
+  --adm-shadow-lift: 0 2px 6px rgba(15, 23, 42, 0.08), 0 14px 32px rgba(15, 23, 42, 0.09);
+  --adm-shadow-inset: inset 0 1px 3px rgba(15, 23, 42, 0.07);
+}
+
+/* --- GLOBAL RESET & BASE --- */
 html, body {
   margin: 0;
   padding: 0;
   width: 100%;
-  height: 100%;
-  background-color: #1a1a1a;
-
-  /* APPLY THE NEW FONTS HERE */
-  font-family: 'Open Sans', sans-serif; /* Standard text */
+  max-width: 100vw;
+  overflow-x: hidden;
+  background-color: var(--bg);
+  font-family: 'Open Sans', sans-serif;
+  box-sizing: border-box;
+  color: var(--ink);
 }
 
-/* Make all headings use the bold, fancy font */
+*, *:before, *:after {
+  box-sizing: inherit;
+}
+
 h1, h2, h3, h4, h5, h6 {
   font-family: 'Montserrat', sans-serif;
   font-weight: 700;
 }
 
-html {
-  scroll-behavior: smooth;
+/* Navbar styles live in shared/navbar/navbar.css (component-scoped). */
+
+/* ===================================================================
+   ACCESSIBILITY BASELINE
+   =================================================================== */
+
+/* Visible keyboard focus on everything interactive. :focus-visible keeps it
+   off mouse clicks, so it costs the pointer experience nothing. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+  border-radius: var(--r-sm);
+}
+
+/* The footer is near-black, where a dark ring would disappear. */
+.footer-section :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline-color: var(--focus-ring-dark-surface);
+}
+
+/* Cards promoted to buttons via role="button" need the same affordance. */
+[role='button'] { cursor: pointer; }
+
+/* Visually hidden, still announced by screen readers. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Skip link — first tab stop on every page. */
+.skip-link {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: calc(var(--z-modal) + 10);
+  transform: translateY(-120%);
+  background: var(--ink);
+  color: #ffffff;
+  padding: 12px 22px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 0 0 var(--r-md) 0;
+  transition: transform var(--t-fast) ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* Locks background scrolling behind a modal or the open mobile menu. */
+body.modal-open,
+body.nav-menu-open {
+  overflow: hidden;
+}
+
+/* ===================================================================
+   ADMIN — Soft UI Evolution polish
+   Global rather than component-scoped so every admin screen picks it up
+   without touching eight stylesheets. Only the accessible variant of soft
+   UI is used: clearer shadows and real focus states, never the flat
+   low-contrast neumorphism.
+   =================================================================== */
+
+/* Native selects had `outline: none` with no replacement — a focus trap for
+   keyboard users. */
+.admin-shell :is(.form-select, .form-input, select, textarea):focus-visible {
+  outline: none;
+  border-color: var(--adm-accent);
+  box-shadow: 0 0 0 3px var(--adm-accent-soft);
+}
+
+.admin-shell :is(button, a[class*='btn'], .nav-item):focus-visible {
+  outline: 3px solid var(--adm-accent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* Soft, layered elevation on the panel surfaces. */
+.admin-shell :is(.stat-card, .action-card, .data-card, .panel, .table-wrap) {
+  border-radius: var(--adm-radius);
+  box-shadow: var(--adm-shadow);
+  transition: box-shadow var(--t-base) ease, transform var(--t-base) ease;
+}
+
+.admin-shell :is(.action-card, .stat-card):hover {
+  box-shadow: var(--adm-shadow-lift);
+}
+
+/* Inputs read as gently recessed rather than outlined boxes. */
+.admin-shell .form-input,
+.admin-shell .form-select {
+  box-shadow: var(--adm-shadow-inset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-shell :is(.stat-card, .action-card, .data-card, .panel, .table-wrap) {
+    transition: none;
+  }
+}
+
+/* --- IMAGE FALLBACK PLACEHOLDER --- */
+/* Applied by ImgFallbackDirective when a source is missing or fails to load. */
+.img-fallback {
+  object-fit: cover;
+  background: #F1EDE1;
+}
+
+/* --- SCROLL REVEAL ANIMATIONS --- */
+.reveal {
+  opacity: 0;
+  transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-up { transform: translateY(42px); }
+.reveal-down { transform: translateY(-42px); }
+.reveal-left { transform: translateX(-56px); }
+.reveal-right { transform: translateX(56px); }
+.reveal-scale { transform: scale(0.92); }
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translate(0, 0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal-up,
+  .reveal-down,
+  .reveal-left,
+  .reveal-right,
+  .reveal-scale {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* --- FOOTER (Shared across all pages) --- */
+.footer-section {
+  background-color: var(--footer-bg);
+  color: var(--footer-ink);
+  padding: 60px 50px 20px 50px;
+}
+
+.footer-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 1px solid var(--footer-rule);
+  padding-bottom: 40px;
+  margin-bottom: 20px;
+  gap: 40px;
+}
+
+.footer-col h2 {
+  color: var(--gold);
+  margin-bottom: 25px;
+  font-size: 1.1rem;
+  letter-spacing: 0.5px;
+}
+
+.info-item, .socials {
+  display: flex;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.info-item .icon, .socials .icon {
+  font-size: 1.1rem;
+  margin-right: 15px;
+  color: var(--gold);
+  flex-shrink: 0;
+}
+
+.footer-link {
+  color: var(--footer-ink);
+  text-decoration: none;
+  transition: color var(--t-base);
+}
+
+.footer-link:hover { color: var(--gold-light); }
+
+.right-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 20px;
+}
+
+.footer-nav-links {
+  display: flex;
+  gap: 25px;
+}
+
+.footer-nav-links a {
+  color: var(--footer-ink);
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: color var(--t-base);
+}
+
+.footer-nav-links a:hover { color: var(--gold-light); }
+
+.btn-footer-rect {
+  display: inline-block;
+  background-color: var(--gold);
+  border: none;
+  /* Dark ink on gold — white here was 2.3:1 and failed AA. */
+  color: var(--on-gold);
+  padding: 12px 32px;
+  text-decoration: none;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  border-radius: var(--r-sm);
+  transition: background var(--t-fast), color var(--t-fast);
+  font-family: 'Montserrat', sans-serif;
+}
+
+.btn-footer-rect:hover {
+  background-color: var(--gold-light);
+  color: var(--on-gold);
+}
+
+.copyright {
+  text-align: left;
+  font-size: 0.8rem;
+  color: var(--footer-ink-dim);
+}
+
+/* --- PAGE HEADER SHARED --- */
+.page-header-bar {
+  background: var(--bg-header);
+  text-align: center;
+  /* Derived from the navbar rather than a magic number: the bar floats 14px
+     from the top and is 72px tall (10 + 64 on mobile), so --nav-space is the
+     real clearance and the rest is deliberate breathing room. */
+  padding: calc(var(--nav-space) + clamp(36px, 6vw, 64px)) 20px 60px;
+  border-bottom: 4px solid var(--gold);
+}
+
+.page-header-bar .eyebrow {
+  display: inline-block;
+  color: var(--gold-ink);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 15px;
+}
+
+.page-header-bar h1 {
+  font-size: 2.8rem;
+  color: var(--ink);
+  margin: 0 0 15px 0;
+  line-height: 1.15;
+}
+
+.page-header-bar p {
+  font-size: 1.1rem;
+  color: var(--ink-muted);
+  max-width: 700px;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+
+/* --- PAGE HEADER WITH A PHOTO ---
+   The photo is a real <img> rather than a CSS background so it carries alt
+   text and is crawlable. `isolation` keeps the negative z-indexes of the
+   photo and scrim inside this header instead of sliding behind the page. */
+.page-header-bar.has-media {
+  position: relative;
+  isolation: isolate;
+  background: var(--media-bed);
+  border-bottom-color: var(--gold);
+}
+
+.page-header-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: -2;
+}
+
+.page-header-bar.has-media::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--media-scrim);
+  z-index: -1;
+}
+
+/* Gold *text* over a photo is unreliable: measured against these backdrops
+   --gold-light lands at 3.1–3.9:1, under the 4.5:1 this small bold type needs.
+   So the eyebrow takes the same gold-fill treatment as the hero's, which is
+   7.4:1 by construction no matter what the photo behind it is doing. */
+.page-header-bar.has-media .eyebrow {
+  background: var(--gold);
+  color: var(--on-gold);
+  padding: 6px 16px;
+  border-radius: 3px;
+  letter-spacing: 2px;
+}
+
+.page-header-bar.has-media h1 { color: var(--on-media); }
+.page-header-bar.has-media p  { color: var(--on-media-muted); }
+
+/* --- MOBILE LAYOUT --- */
+@media (max-width: 768px) {
+
+
+  .btn-call {
+    width: 100%;
+    text-align: center;
+    padding: 12px !important;
+    border-radius: 4px;
+    font-size: 0.85rem !important;
+  }
+
+  .footer-container {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 30px;
+  }
+
+  .right-col {
+    align-items: flex-start !important;
+    width: 100%;
+  }
+
+  .footer-nav-links {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .footer-section {
+    padding: 40px 20px 20px;
+  }
+
+  .page-header-bar h1 { font-size: 2rem; }
 }

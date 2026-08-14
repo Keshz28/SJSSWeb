@@ -1,135 +1,310 @@
-<nav class="navbar">
-  <div class="logo">
-  <a routerLink="/">
-    <img src="/assets/Images/sjss_logo.png" alt="SJ Sunrise Services Logo">
-    <img src="/assets/Images/sinarjasa_logo.png" alt="Sinar Jasa Trading Logo">
-  </a>
-</div>
-  <div class="nav-links">
-    <a routerLink="/">HOME</a>
-    <a routerLink="/services">SERVICES</a>
-    <a routerLink="/projects">PROJECTS</a>
-    <a routerLink="/about">ABOUT US</a>
-    <a routerLink="/contact">CONTACT</a>
-    <a href="https://wa.me/60193777755" target="_blank" class="btn-call">CALL NOW</a>
-  </div>
-</nav>
-<header class="hero-section">
+<app-navbar [overlayHero]="true" />
+
+<!-- HERO SECTION -->
+<section class="hero-section" id="main-content" tabindex="-1">
+  @if (videoEnabled()) {
+    <video
+      #heroVideo
+      class="hero-video"
+      [src]="currentVideoUrl"
+      [poster]="heroPoster"
+      preload="metadata"
+      autoplay
+      muted
+      playsinline
+      aria-hidden="true"
+      (ended)="onVideoEnded()">
+    </video>
+  } @else {
+    <!-- Not aria-hidden: this is the page's main image and its alt text is a
+         real crawl target, unlike the video branch which has no text value. -->
+    <img class="hero-video" [src]="heroPoster"
+         alt="Construction site at sunset — renovation and building works in the Klang Valley, Malaysia"
+         fetchpriority="high" appImgFallback>
+  }
+  <div class="hero-overlay"></div>
   <div class="hero-content">
-    <h1>SJ SUNRISE SERVICES</h1>
-    <h2 class="jv-text">JV</h2>
-    <h1>SINAR JASA TRADING</h1>
-    <p>Beyond the blueprint</p>
-  </div>
-</header>
-
-<section id="services" class="services-section">
-  <div class="split-container">
-    <div class="image-side">
-      <img src="/assets/Images/services_img.jpg" alt="Construction Workers">
+    <span class="hero-eyebrow">Malaysia's Trusted Renovation Partner</span>
+    <h1>We Build <span class="accent">Better</span> Spaces</h1>
+    <p>From full home renovations to temple altars — SJ Sunrise Services & Sinar Jasa Trading deliver quality workmanship that lasts.</p>
+    <div class="hero-cta-group">
+      <a routerLink="/projects" class="btn-primary">View Our Work</a>
+      <a href="https://wa.me/60193777755" target="_blank" class="btn-outline-white">WhatsApp Us</a>
     </div>
-    <div class="text-side dark-bg">
-      <h2>Our Services</h2>
-      <ul>
-        <li>Engineering Jobs</li>
-        <li>Building Maintenance</li>
-        <li>Renovation</li>
-        <li>Plumbing & Electrical</li>
-        <li>Cleaning Services & Landscape</li>
-        <li>Aircond Services</li>
-        <li>Temple Altars</li>
+  </div>
+</section>
+
+<!-- STATS BANNER -->
+<section class="stats-banner">
+  <div class="stat-item" appReveal="up" [revealDelay]="0">
+    <span class="stat-number" [appCountUp]="10" suffix="+"></span>
+    <span class="stat-label">Years of Experience</span>
+  </div>
+  <div class="stat-item" appReveal="up" [revealDelay]="120">
+    <span class="stat-number" [appCountUp]="200" suffix="+"></span>
+    <span class="stat-label">Projects Completed</span>
+  </div>
+  <div class="stat-item" appReveal="up" [revealDelay]="240">
+    <span class="stat-number" [appCountUp]="7"></span>
+    <span class="stat-label">Service Categories</span>
+  </div>
+  <div class="stat-item" appReveal="up" [revealDelay]="360">
+    <span class="stat-number" [appCountUp]="100" suffix="%"></span>
+    <span class="stat-label">SSM & CIDB Licensed</span>
+  </div>
+</section>
+
+<!-- SERVICES PREVIEW -->
+<section class="services-preview">
+  <div class="section-inner split-layout">
+    <div class="split-img" appReveal="left">
+      <img src="/assets/Images/services_img.jpg" alt="Renovation in progress"
+           loading="lazy" decoding="async">
+    </div>
+    <div class="split-text" appReveal="right">
+      <span class="eyebrow">What We Do</span>
+      <h2>Comprehensive Renovation & Maintenance Services</h2>
+      <p>We handle the full spectrum — from structural engineering and plumbing to intricate temple altar craftsmanship. Every project gets the same standard of care.</p>
+      <ul class="service-list">
+        <li><span class="check">✓</span> Engineering Jobs</li>
+        <li><span class="check">✓</span> Building Maintenance</li>
+        <li><span class="check">✓</span> Renovation</li>
+        <li><span class="check">✓</span> Plumbing & Electrical</li>
+        <li><span class="check">✓</span> Cleaning Services & Landscaping</li>
+        <li><span class="check">✓</span> Aircond Services</li>
+        <li><span class="check">✓</span> Temple Altars</li>
       </ul>
-      <button class="btn-gold" routerLink="/services">MORE INFO</button>
-    </div>
-  </div>
-
-  <div class="features-grid">
-    <div class="feature-item">
-      <div class="icon">🏠</div> <h3>Vast Experience</h3>
-    </div>
-    <div class="feature-item">
-      <div class="icon">🧩</div>
-      <h3>Professional Team</h3>
-    </div>
-    <div class="feature-item">
-      <div class="icon">🏗️</div>
-      <h3>High Finish</h3>
-    </div>
-    <div class="feature-item">
-      <div class="icon">🏛️</div>
-      <h3>Sustainable & Accountable</h3>
+      <a routerLink="/services" class="btn-primary">Explore All Services</a>
     </div>
   </div>
 </section>
 
-<section id="about" class="about-section">
-  <div class="split-container reverse-mobile">
-    <div class="text-side dark-bg">
-      <h2>About Us</h2>
-      <h3>Vision</h3>
-      <p>
-        I'm a paragraph. Click here to add your own text and edit me.
-        It’s easy. Just click “Edit Text” or double click me to add your own content.
-      </p>
-      <h3>Mission</h3>
-      <p>
-        I'm a paragraph. Click here to add your own text and edit me.
-        It’s easy. Just click “Edit Text” or double click me to add your own content.
+<!-- WHY CHOOSE US -->
+<section class="features-section">
+  <div class="section-inner">
+    <div class="section-title-block" appReveal="up">
+      <span class="eyebrow">Why Choose Us</span>
+      <h2>Built on Trust, Delivered with Precision</h2>
     </div>
-    <div class="image-side">
-      <img src="/assets/Images/AboutImg.jpg" alt="Workers discussing blueprints">
+    <div class="features-grid">
+      <div class="feature-card" appReveal="up" [revealDelay]="0">
+        <div class="feature-icon"><app-icon name="hard-hat" [size]="34" /></div>
+        <h3>Vast Experience</h3>
+        <p>Over a decade of hands-on experience across residential and commercial renovation projects throughout Klang Valley.</p>
+      </div>
+      <div class="feature-card" appReveal="up" [revealDelay]="120">
+        <div class="feature-icon"><app-icon name="users" [size]="34" /></div>
+        <h3>Professional Team</h3>
+        <p>Our skilled workforce is trained, certified, and dedicated to delivering the highest standard of craftsmanship on every job.</p>
+      </div>
+      <div class="feature-card" appReveal="up" [revealDelay]="240">
+        <div class="feature-icon"><app-icon name="award" [size]="34" /></div>
+        <h3>High Finish Quality</h3>
+        <p>We never cut corners. Every surface, fitting and finish is completed to meet and exceed client expectations.</p>
+      </div>
+      <div class="feature-card" appReveal="up" [revealDelay]="360">
+        <div class="feature-icon"><app-icon name="clipboard-check" [size]="34" /></div>
+        <h3>Sustainable & Accountable</h3>
+        <p>Fully registered with SSM and CIDB, we operate with complete transparency and responsibility in every project.</p>
+      </div>
     </div>
   </div>
 </section>
 
-<footer id="contact" class="footer-section">
-  <div class="footer-container">
-
-    <div class="footer-col contact-info">
-      <h2>Contact Us</h2>
-
-      <div class="info-item">
-        <span class="icon">📍</span>
-        <p>No.37, Jalan Inai 1, Sek.BB3, Bandar Bukit Beruntung, Rawang 48300, Selangor</p>
+<!-- HOW WE WORK -->
+<section class="process-section">
+  <div class="section-inner">
+    <div class="section-title-block centered" appReveal="up">
+      <span class="eyebrow">Our Process</span>
+      <h2>Simple, Transparent, Reliable</h2>
+      <p class="section-subtitle">From first call to final handover — here's how we make it easy for you.</p>
+    </div>
+    <div class="process-steps">
+      <div class="process-step" appReveal="up" [revealDelay]="0">
+        <div class="step-number">01</div>
+        <div class="step-icon"><app-icon name="phone" [size]="30" /></div>
+        <h3>Free Consultation</h3>
+        <p>Contact us via WhatsApp or call. We discuss your needs, budget, and timeline — completely free, no obligation.</p>
       </div>
-
-      <div class="info-item">
-        <span class="icon">✉️</span>
-        <p>sjsunriseservices@gmail.com</p>
+      <div class="process-connector"></div>
+      <div class="process-step" appReveal="up" [revealDelay]="150">
+        <div class="step-number">02</div>
+        <div class="step-icon"><app-icon name="ruler" [size]="30" /></div>
+        <h3>Site Visit & Quote</h3>
+        <p>We visit your property, assess the scope of work, and provide a detailed, transparent quotation within 48 hours.</p>
       </div>
-
-      <div class="info-item">
-        <span class="icon">📱</span>
-        <a href="https://wa.me/60193777755" target="_blank" class="footer-link">
-          +60 19-377 7755
-        </a>
+      <div class="process-connector"></div>
+      <div class="process-step" appReveal="up" [revealDelay]="300">
+        <div class="step-number">03</div>
+        <div class="step-icon"><app-icon name="hammer" [size]="30" /></div>
+        <h3>We Build</h3>
+        <p>Our certified team gets to work with regular progress updates. We keep the site clean and stay on schedule.</p>
       </div>
-
-      <div class="socials">
-        <span class="icon">🎵</span>
-        <a href="https://www.tiktok.com/@sai_surase" target="_blank" class="footer-link">
-          Follow us on TikTok
-        </a>
+      <div class="process-connector"></div>
+      <div class="process-step" appReveal="up" [revealDelay]="450">
+        <div class="step-number">04</div>
+        <div class="step-icon"><app-icon name="check-circle" [size]="30" /></div>
+        <h3>Handover</h3>
+        <p>We do a final walkthrough with you, address any touch-ups, and only consider the job done when you're satisfied.</p>
       </div>
     </div>
+  </div>
+</section>
 
-    <div class="footer-col right-col">
-      <div class="footer-nav-links">
-        <a routerLink="/">Home</a>
-        <a href="#about">About Us</a>
-        <a routerLink="/services">Services</a>
-        <a routerLink="/projects">Projects</a>
-        <a routerLink="/contact">Contact</a>
-      </div>
+<!-- FEATURED PROJECTS -->
+<section class="featured-projects">
+  <div class="section-inner">
+    <div class="section-title-block centered" appReveal="up">
+      <span class="eyebrow">Our Work</span>
+      <h2>Featured Projects</h2>
+      <p class="section-subtitle">A glimpse of what we've built for our clients across Malaysia.</p>
+    </div>
+    <div class="project-preview-grid" [class.is-pair]="featuredProjects().length === 2">
+      @for (project of featuredProjects(); track project.id; let i = $index) {
+        <a class="project-preview-card"
+           [routerLink]="['/projects', toSlug(project)]"
+           appReveal="scale" [revealDelay]="i * 140">
+          <img [src]="project.thumb" [alt]="project.title"
+               loading="lazy" decoding="async" appImgFallback>
+          <div class="project-preview-overlay">
+            @if (project.category) {
+              <span class="project-preview-cat">{{ project.category }}</span>
+            }
+            <span class="project-preview-title">{{ project.title }}</span>
+          </div>
+        </a>
+      }
+    </div>
+    <div class="projects-cta" appReveal="up">
+      <a routerLink="/projects" class="btn-primary">View All Projects</a>
+    </div>
+  </div>
+</section>
 
-      <a href="https://wa.me/60193777755" target="_blank" class="btn-footer-rect">
-        CALL NOW
+<!-- TESTIMONIALS -->
+@if (testimonials().length > 0) {
+<section class="testimonials-section">
+  <div class="section-inner">
+    <div class="section-title-block centered" appReveal="up">
+      <span class="eyebrow">Client Reviews</span>
+      <h2>What Our Clients Say</h2>
+    </div>
+    <!-- Once there are more reviews than fit in a row the track scrolls itself.
+         Hover, focus or a manual swipe pauses it. -->
+    <div class="testimonials-track"
+         #reviewTrack
+         appReveal="up"
+         [class.is-carousel]="reviewsScroll()"
+         [attr.tabindex]="reviewsScroll() ? 0 : null"
+         [attr.role]="reviewsScroll() ? 'group' : null"
+         [attr.aria-label]="reviewsScroll() ? 'Client reviews — scrolls automatically, use arrow keys to browse' : null"
+         (mouseenter)="pauseReviews()"
+         (mouseleave)="resumeReviews()"
+         (focusin)="pauseReviews()"
+         (focusout)="resumeReviews()"
+         (pointerdown)="pauseReviews()"
+         (pointerup)="deferResumeReviews()"
+         (pointercancel)="deferResumeReviews()">
+      @for (review of testimonials(); track review.id) {
+        <figure class="testimonial-card">
+          <div class="stars" role="img" [attr.aria-label]="'Rated ' + review.rating + ' out of 5 stars'">{{ stars(review.rating) }}</div>
+          <blockquote>"{{ review.quote }}"</blockquote>
+          <figcaption class="reviewer">
+            <div class="reviewer-avatar" aria-hidden="true">{{ review.name.charAt(0) }}</div>
+            <div>
+              <strong>{{ review.name }}</strong>
+              <span>{{ review.location }}</span>
+            </div>
+          </figcaption>
+        </figure>
+      }
+    </div>
+  </div>
+</section>
+}
+
+<!-- BEFORE & AFTER -->
+@if (transformations().length > 0) {
+<section class="before-after-section">
+  <div class="section-inner">
+    <div class="section-title-block centered" appReveal="up">
+      <span class="eyebrow">Transformation</span>
+      <h2>Before & After</h2>
+      <p class="section-subtitle">Drag the slider on each photo to see the difference quality renovation makes.</p>
+    </div>
+    <div class="ba-grid" [class.is-single]="transformations().length === 1">
+      @for (item of transformations(); track item.id; let i = $index) {
+        <div [appReveal]="i === 0 ? 'left' : 'right'">
+          <app-before-after
+            [beforeSrc]="item.beforeSrc"
+            [afterSrc]="item.afterSrc"
+            [beforeAlt]="item.caption + ' — before'"
+            [afterAlt]="item.caption + ' — after'"
+            [caption]="item.caption" />
+        </div>
+      }
+    </div>
+  </div>
+</section>
+}
+
+<!-- CTA BANNER -->
+<section class="cta-banner">
+  <div class="cta-content" appReveal="scale">
+    <h2>Ready to Transform Your Space?</h2>
+    <p>Get a free site visit and no-obligation quote. We serve the entire Klang Valley.</p>
+    <div class="cta-buttons">
+      <a href="https://wa.me/60193777755" target="_blank" class="btn-cta-white">
+        <app-icon name="message-circle" [size]="18" /> WhatsApp Us Now
+      </a>
+      <a routerLink="/contact" class="btn-cta-outline">
+        Contact Us
       </a>
     </div>
-
   </div>
+</section>
 
-  <div class="copyright">
-    © 2035 by SJ Sunrise Services. Powered and secured.
+<!-- ABOUT PREVIEW -->
+<section class="about-preview">
+  <div class="section-inner">
+    <div class="about-preview-grid">
+      <div class="about-preview-text" appReveal="left">
+        <span class="eyebrow">About Us</span>
+        <h2>SJ Sunrise Services & Sinar Jasa Trading</h2>
+        <p>
+          Built on more than a decade of hands-on experience carried over from our earlier
+          company, we reestablished in 2025 with the same team and a renewed focus on
+          professionalism, integrity, and consistent performance. Every project reflects
+          our responsibility to our clients, partners, and stakeholders.
+        </p>
+        <div class="profile-row">
+          <div class="mini-profile">
+            <img src="" alt="Mr. Surase Rajagopal" appImgFallback="Surase Rajagopal">
+            <span>Mr. Surase Rajagopal</span>
+          </div>
+          <div class="mini-profile">
+            <img src="/assets/Images/ProfileSelvi.jpeg" alt="Ms. Elan Selvi"
+                 loading="lazy" appImgFallback="Elan Selvi Govindasamy">
+            <span>Ms. Elan Selvi Govindasamy</span>
+          </div>
+        </div>
+        <a routerLink="/about" class="btn-secondary">Learn More About Us</a>
+      </div>
+      <div class="about-preview-cards" appReveal="right">
+        <div class="vm-card">
+          <div class="vm-icon"><app-icon name="target" [size]="26" /></div>
+          <h3>Vision</h3>
+          <p>To be a trusted and reliable service provider delivering quality workmanship and long-term value.</p>
+        </div>
+        <div class="vm-card accent-card">
+          <div class="vm-icon"><app-icon name="flag" [size]="26" /></div>
+          <h3>Mission</h3>
+          <p>To deliver professional services with high safety standards, timely completion, and client satisfaction at the core.</p>
+        </div>
+      </div>
+    </div>
   </div>
-</footer>
+</section>
+
+<app-footer />
+<app-whatsapp-fab />

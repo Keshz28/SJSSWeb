@@ -1,148 +1,247 @@
-<nav class="navbar">
- <div class="logo">
-  <a routerLink="/" class="logo-link">
-    <img src="/assets/Images/sjss_logo.png" alt="SJ Sunrise Services Logo">
+<app-navbar />
 
-    <img src="/assets/Images/sinarjasa_logo.png" alt="Sinar Jasa Trading Logo">
-  </a>
-</div>
-  <div class="nav-links">
-    <a routerLink="/">HOME</a>
-    <a routerLink="/services">SERVICES</a>
-    <a routerLink="/projects">PROJECTS</a>
-    <a routerLink="/about" >ABOUT US</a>
-    <a routerLink="/contact" class="active">CONTACT</a>
-
-    <a href="https://wa.me/60193777755" target="_blank" class="btn-call">CALL NOW</a>
-  </div>
-</nav>
-
-<header class="contact-header">
-  <h1>GET IN TOUCH</h1>
-  <p>We are here to help you build your dream.</p>
+<header class="page-header-bar has-media" id="main-content" tabindex="-1">
+  <img class="page-header-media"
+       src="/assets/Images/main/page-contact-header.jpg"
+       alt="Kuala Lumpur and Klang Valley skyline at sunset, the region SJ Sunrise Services covers"
+       fetchpriority="high" decoding="async" appImgFallback>
+  <span class="eyebrow">Reach Out</span>
+  <h1>Get in Touch</h1>
+  <p>We're here to help. Reach out via WhatsApp, email, or just drop by — we'll get back to you fast.</p>
 </header>
 
 <div class="contact-container">
 
-  <div class="info-box">
-    <h2>Contact Information</h2>
-    <p class="sub-text">Fill up the form or click the links below to contact our team directly.</p>
+  <div class="info-box" appReveal="left">
+    <div class="info-box-inner">
+      <span class="box-eyebrow">Contact Information</span>
+      <h2>Let's Start Your Project</h2>
+      <p class="sub-text">Reach out directly via any channel below. Free site visits available.</p>
 
-    <div class="info-item">
-      <div class="icon">📞</div>
-      <div class="details">
-        <h3>Phone & WhatsApp</h3>
-        <a href="https://wa.me/60193777755" target="_blank" class="link-gold">
-          +60 193777755 (Chat on WhatsApp)
+      <div class="info-items">
+        <a href="https://wa.me/60193777755" target="_blank" class="info-item">
+          <div class="info-icon-wrap"><app-icon name="phone" [size]="20" /></div>
+          <div class="details">
+            <h3>Phone & WhatsApp</h3>
+            <span class="link-highlight">+60 19-377 7755</span>
+          </div>
+        </a>
+
+        <a href="mailto:sjsunriseservices@gmail.com" class="info-item">
+          <div class="info-icon-wrap"><app-icon name="mail" [size]="20" /></div>
+          <div class="details">
+            <h3>Email Address</h3>
+            <span class="link-plain">sjsunriseservices@gmail.com</span>
+          </div>
+        </a>
+
+        <div class="info-item">
+          <div class="info-icon-wrap"><app-icon name="map-pin" [size]="20" /></div>
+          <div class="details">
+            <h3>Office Address</h3>
+            <p>No 23, Jalan PP 4/15, Taman Putra Prima, 47130 Puchong, Selangor</p>
+          </div>
+        </div>
+
+        <a href="https://www.tiktok.com/@sai_surase" target="_blank" class="info-item">
+          <div class="info-icon-wrap"><app-icon name="music" [size]="20" /></div>
+          <div class="details">
+            <h3>TikTok</h3>
+            <span class="link-highlight">@sai_surase</span>
+          </div>
+        </a>
+
+        <a href="https://www.instagram.com/saisurase2024" target="_blank" class="info-item">
+          <div class="info-icon-wrap"><app-icon name="instagram" [size]="20" /></div>
+          <div class="details">
+            <h3>Instagram</h3>
+            <span class="link-highlight">@saisurase2024</span>
+          </div>
         </a>
       </div>
-    </div>
 
-    <div class="info-item">
-      <div class="icon">✉️</div>
-      <div class="details">
-        <h3>Email Address</h3>
-        <a href="mailto:sjsunriseservices@gmail.com" class="link-white">sjsunriseservices@gmail.com</a>
-      </div>
-    </div>
-
-    <div class="info-item">
-      <div class="icon">📍</div>
-      <div class="details">
-        <h3>Office Address</h3>
-        <p>No.37, Jalan Inai 1, Sek.BB3, Bandar Bukit Beruntung, Rawang 48300, Selangor</p>
-      </div>
-    </div>
-
-    <div class="info-item">
-      <div class="icon">🎵</div> <div class="details">
-        <h3>Follow us on TikTok</h3>
-        <a href="https://www.tiktok.com/@sai_surase" target="_blank" class="link-gold">
-          @sai_surase
-        </a>
+      <div class="hours-card">
+        <span class="hours-dot"></span>
+        <div>
+          <strong>Open Mon–Sat</strong>
+          <span>9:00 AM – 6:00 PM · Free site visits</span>
+        </div>
       </div>
     </div>
   </div>
 
-  <div class="faq-box">
-    <h2>Common Questions</h2>
-    <p class="faq-intro">Before you call, check if your question is answered here!</p>
+  <div class="form-box" appReveal="right">
+    <span class="box-eyebrow dark">Request a Quote</span>
+    <h2>Tell Us About Your Project</h2>
+    <p class="form-intro">Fill in a few details and we'll continue the conversation on WhatsApp — fast and no obligation.</p>
 
-    <div class="faq-list">
-
-      <div class="faq-item">
-        <h3>❓ Do you provide free site visits?</h3>
-        <p>Yes! We offer free site assessments and quotations for all renovation projects within our coverage area.</p>
+    @if (sentLink()) {
+      <div class="form-sent" role="status">
+        <div class="sent-mark"><app-icon name="check-circle" [size]="34" /></div>
+        <h3>Your enquiry is ready</h3>
+        <p>
+          WhatsApp should have opened in a new tab. If nothing happened, your browser
+          blocked the popup — use the button below instead.
+        </p>
+        <a class="btn-submit" [href]="sentLink()" target="_blank" rel="noopener">
+          <app-icon name="message-circle" [size]="18" /> Open WhatsApp
+        </a>
+        <button type="button" class="btn-reset" (click)="reset()">Send another enquiry</button>
+      </div>
+    } @else {
+    <form class="quote-form" (ngSubmit)="sendToWhatsApp()" novalidate>
+      <div class="field">
+        <label for="name">Your Name <span class="req">*</span></label>
+        <input id="name" name="name" type="text" [(ngModel)]="form.name"
+               [class.invalid]="submitted && !form.name.trim()" placeholder="e.g. Raj Kumaran">
+        @if (submitted && !form.name.trim()) {
+        <span class="field-error">Please enter your name.</span>
+        }
       </div>
 
-      <div class="faq-item">
-        <h3>📍 What areas do you cover?</h3>
-        <p>We primarily serve the Klang Valley area, including Kuala Lumpur, Selangor, and nearby districts.</p>
+      <div class="field">
+        <label for="phone">Phone Number <span class="req">*</span></label>
+        <input id="phone" name="phone" type="tel" [(ngModel)]="form.phone"
+               [class.invalid]="submitted && !form.phone.trim()" placeholder="e.g. 012-345 6789">
+        @if (submitted && !form.phone.trim()) {
+        <span class="field-error">Please enter a phone number.</span>
+        }
       </div>
 
-      <div class="faq-item">
-        <h3>🏆 Are you licensed?</h3>
-        <p>Absolutely. We are fully registered with <strong>SSM</strong> and hold a valid <strong>CIDB</strong> Green Card license.</p>
+      <div class="field">
+        <label for="service">Service Needed</label>
+        <select id="service" name="service" [(ngModel)]="form.service">
+          <option value="" disabled selected>Select a service…</option>
+          @for (option of serviceOptions; track option) {
+          <option [value]="option">{{ option }}</option>
+          }
+        </select>
       </div>
 
-      <div class="faq-item">
-        <h3>📅 How long does a renovation take?</h3>
-        <p>It depends on the scale. A simple kitchen might take 2 weeks, while a full home remodel can take 2-3 months.</p>
+      <div class="field">
+        <label for="message">Project Details</label>
+        <textarea id="message" name="message" rows="4" [(ngModel)]="form.message"
+                  placeholder="Tell us a bit about what you need…"></textarea>
       </div>
 
-    </div>
+      <button type="submit" class="btn-submit">
+        <app-icon name="message-circle" [size]="18" /> Send via WhatsApp
+      </button>
+      <p class="form-note">No spam. Your details go straight to our team on WhatsApp.</p>
+    </form>
+    }
   </div>
 
 </div>
 
-<footer id="contact" class="footer-section">
-  <div class="footer-container">
+<!-- SERVICE AREA + OFFICE MAP -->
+<section class="area-section">
+  <div class="area-inner">
+    <div class="area-text" appReveal="left">
+      <span class="box-eyebrow dark">Where We Work</span>
+      <h2>Serving the Klang Valley</h2>
+      <p class="area-intro">
+        We cover Kuala Lumpur and Selangor, with free site visits across the districts
+        below. Not listed? Message us — we travel for larger projects.
+      </p>
 
-    <div class="footer-col contact-info">
-      <h2>Contact Us</h2>
+      <ul class="area-list">
+        @for (area of serviceAreas; track area) {
+          <li><app-icon name="map-pin" [size]="16" /> {{ area }}</li>
+        }
+      </ul>
 
-      <div class="info-item">
-        <span class="icon">📍</span>
-        <p>No.37, Jalan Inai 1, Sek.BB3, Bandar Bukit Beruntung, Rawang 48300, Selangor</p>
-      </div>
-
-      <div class="info-item">
-        <span class="icon">✉️</span>
-        <p>sjsunriseservices@gmail.com</p>
-      </div>
-
-      <div class="info-item">
-        <span class="icon">📱</span>
-        <a href="https://wa.me/60193777755" target="_blank" class="footer-link">
-          +60 19-377 7755
-        </a>
-      </div>
-
-      <div class="socials">
-        <span class="icon">🎵</span>
-        <a href="https://www.tiktok.com/@sai_surase" target="_blank" class="footer-link">
-          Follow us on TikTok
-        </a>
-      </div>
+      @if (credentials.length) {
+        <div class="credentials">
+          <h3>Registered &amp; licensed</h3>
+          <dl>
+            @for (item of credentials; track item.label) {
+              <div class="cred-row">
+                <dt>{{ item.label }}</dt>
+                <dd>{{ item.value }}@if (item.note) { <span class="cred-note">{{ item.note }}</span> }</dd>
+              </div>
+            }
+          </dl>
+        </div>
+      }
     </div>
 
-    <div class="footer-col right-col">
-      <div class="footer-nav-links">
-        <a routerLink="/">Home</a>
-        <a href="#about">About Us</a>
-        <a routerLink="/services">Services</a>
-        <a routerLink="/projects">Projects</a>
-        <a routerLink="/contact">Contact</a>
-      </div>
+    <div class="area-map" appReveal="right">
+      <iframe
+        [src]="mapUrl"
+        title="Map showing the SJ Sunrise Services office in Puchong, Selangor"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+  </div>
+</section>
 
-      <a href="https://wa.me/60193777755" target="_blank" class="btn-footer-rect">
-        CALL NOW
-      </a>
+<section class="faq-section">
+  <div class="faq-inner">
+    <div class="faq-header" appReveal="up">
+      <span class="box-eyebrow dark">Common Questions</span>
+      <h2>Quick Answers</h2>
+      <p class="faq-intro">Tap a question to see the answer.</p>
     </div>
 
-  </div>
+    <div class="faq-list" appReveal="up">
+      <div class="faq-item" [class.open]="openFaq === 0">
+        <button type="button" class="faq-q" (click)="toggleFaq(0)" [attr.aria-expanded]="openFaq === 0" aria-controls="faq-panel-0" id="faq-trigger-0">
+          <span class="faq-icon"><app-icon name="home" [size]="20" /></span>
+          <h3>Do you provide free site visits?</h3>
+          <span class="faq-chevron"><app-icon name="chevron-down" [size]="20" /></span>
+        </button>
+        <div class="faq-a" id="faq-panel-0" [attr.inert]="openFaq === 0 ? null : ''">
+          <p>Yes! We offer free site assessments and quotations for all renovation projects within our coverage area. No obligation.</p>
+        </div>
+      </div>
 
-  <div class="copyright">
-    © 2035 by SJ Sunrise Services. Powered and secured.
+      <div class="faq-item" [class.open]="openFaq === 1">
+        <button type="button" class="faq-q" (click)="toggleFaq(1)" [attr.aria-expanded]="openFaq === 1" aria-controls="faq-panel-1" id="faq-trigger-1">
+          <span class="faq-icon"><app-icon name="map-pin" [size]="20" /></span>
+          <h3>What areas do you cover?</h3>
+          <span class="faq-chevron"><app-icon name="chevron-down" [size]="20" /></span>
+        </button>
+        <div class="faq-a" id="faq-panel-1" [attr.inert]="openFaq === 1 ? null : ''">
+          <p>We primarily serve the entire Klang Valley — Kuala Lumpur, Selangor, Rawang, Puchong, Sentul, and nearby districts.</p>
+        </div>
+      </div>
+
+      <div class="faq-item" [class.open]="openFaq === 2">
+        <button type="button" class="faq-q" (click)="toggleFaq(2)" [attr.aria-expanded]="openFaq === 2" aria-controls="faq-panel-2" id="faq-trigger-2">
+          <span class="faq-icon"><app-icon name="award" [size]="20" /></span>
+          <h3>Are you licensed?</h3>
+          <span class="faq-chevron"><app-icon name="chevron-down" [size]="20" /></span>
+        </button>
+        <div class="faq-a" id="faq-panel-2" [attr.inert]="openFaq === 2 ? null : ''">
+          <p>Absolutely. We are fully registered with <strong>SSM</strong> and hold a valid <strong>CIDB</strong> Green Card license. Credentials available on our About page.</p>
+        </div>
+      </div>
+
+      <div class="faq-item" [class.open]="openFaq === 3">
+        <button type="button" class="faq-q" (click)="toggleFaq(3)" [attr.aria-expanded]="openFaq === 3" aria-controls="faq-panel-3" id="faq-trigger-3">
+          <span class="faq-icon"><app-icon name="calendar" [size]="20" /></span>
+          <h3>How long does a renovation take?</h3>
+          <span class="faq-chevron"><app-icon name="chevron-down" [size]="20" /></span>
+        </button>
+        <div class="faq-a" id="faq-panel-3" [attr.inert]="openFaq === 3 ? null : ''">
+          <p>It depends on scale. A kitchen upgrade might take 1 week; a full home renovation typically 2–3 months. We'll give you a clear timeline upfront.</p>
+        </div>
+      </div>
+
+      <div class="faq-item" [class.open]="openFaq === 4">
+        <button type="button" class="faq-q" (click)="toggleFaq(4)" [attr.aria-expanded]="openFaq === 4" aria-controls="faq-panel-4" id="faq-trigger-4">
+          <span class="faq-icon"><app-icon name="clipboard-check" [size]="20" /></span>
+          <h3>Do you provide a warranty?</h3>
+          <span class="faq-chevron"><app-icon name="chevron-down" [size]="20" /></span>
+        </button>
+        <div class="faq-a" id="faq-panel-4" [attr.inert]="openFaq === 4 ? null : ''">
+          <p>Yes. Warranty length depends on the scope of work, so rather than quote a blanket figure we set the exact terms out in writing on your quotation before any work begins — you will always know what is covered and for how long.</p>
+        </div>
+      </div>
+    </div>
   </div>
-</footer>
+</section>
+
+<app-footer />
+<app-whatsapp-fab />

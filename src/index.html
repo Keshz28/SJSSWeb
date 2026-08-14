@@ -2,10 +2,73 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>SJSSWeb</title>
+  <title>SJ Sunrise Services | Renovation &amp; Maintenance, Klang Valley</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta name="description" content="SSM and CIDB registered renovation, building maintenance, plumbing, aircond and temple altar specialists serving Puchong and the wider Klang Valley. Free site visits and quotes.">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#C8A84A">
+  <meta property="og:locale" content="en_MY">
+
   <link rel="icon" type="image/x-icon" href="favicon.ico">
+
+  <!-- LCP assets. The logos sit in the navbar on every page; the hero still is
+       the largest element on the home page and is what the prerendered HTML
+       paints first. Other routes pay ~92 KB for the hero preload, which is the
+       accepted cost of a single shared index.html. -->
+  <link rel="preload" as="image" href="/assets/Images/main/hero-construction-site.jpg" fetchpriority="high">
+  <link rel="preload" as="image" href="/assets/Images/sjss_logo.png">
+  <link rel="preload" as="image" href="/assets/Images/sinarjasa_logo.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <!-- Loaded without blocking first paint; display=swap renders fallback text immediately. -->
+  <link rel="preload" as="style"
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Open+Sans:wght@400;600&display=swap">
+  <link rel="stylesheet" media="print" onload="this.media='all'"
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Open+Sans:wght@400;600&display=swap">
+  <noscript>
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Open+Sans:wght@400;600&display=swap">
+  </noscript>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "GeneralContractor",
+    "name": "SJ Sunrise Services & Sinar Jasa Trading",
+    "description": "Renovation, building maintenance, plumbing and electrical, aircond servicing, cleaning and landscaping, and temple altar craftsmanship across the Klang Valley.",
+    "url": "https://sjsunriseservices.com",
+    "image": "https://sjsunriseservices.com/assets/Images/main/hero-construction-site.jpg",
+    "logo": "https://sjsunriseservices.com/assets/Images/sjss_logo.png",
+    "telephone": "+60193777755",
+    "email": "sjsunriseservices@gmail.com",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "No 23, Jalan PP 4/15, Taman Putra Prima",
+      "addressLocality": "Puchong",
+      "addressRegion": "Selangor",
+      "postalCode": "47130",
+      "addressCountry": "MY"
+    },
+    "areaServed": [
+      { "@type": "AdministrativeArea", "name": "Kuala Lumpur" },
+      { "@type": "AdministrativeArea", "name": "Selangor" }
+    ],
+    "openingHoursSpecification": [{
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+      "opens": "09:00",
+      "closes": "18:00"
+    }],
+    "sameAs": [
+      "https://www.tiktok.com/@sai_surase",
+      "https://www.instagram.com/saisurase2024"
+    ]
+  }
+  </script>
 </head>
 <body>
   <app-root></app-root>

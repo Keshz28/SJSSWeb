@@ -1,99 +1,116 @@
-<nav class="navbar">
-  <div class="logo">
-    <a routerLink="/" class="logo-link">
-      <img src="/assets/Images/sjss_logo.png" alt="SJ Sunrise Services Logo">
-      <img src="/assets/Images/sinarjasa_logo.png" alt="Sinar Jasa Trading Logo">
-    </a>
-  </div>
-  <div class="nav-links">
-    <a routerLink="/">HOME</a>
-    <a routerLink="/services">SERVICES</a>
-    <a routerLink="/projects">PROJECTS</a>
-    <a routerLink="/about" class="active">ABOUT US</a>
-    <a routerLink="/contact">CONTACT</a>
+<app-navbar />
 
-    <a href="https://wa.me/60193777755" target="_blank" class="btn-call">CALL NOW</a>
-  </div>
-</nav>
-
-<header class="about-header">
-  <h4>Who We Are</h4>
-  <h1>OUR QUALIFICATIONS</h1>
-  <p>We are a fully registered and compliant construction company in Malaysia. Select a company below to view official certifications.</p>
+<header class="page-header-bar has-media" id="main-content" tabindex="-1">
+  <img class="page-header-media"
+       src="/assets/Images/main/page-about-header.jpg"
+       alt="Licensed contractor reviewing building plans alongside a safety helmet and measuring tools"
+       fetchpriority="high" decoding="async" appImgFallback>
+  <span class="eyebrow">Who We Are</span>
+  <h1>Our Qualifications</h1>
+  <p>Fully registered and compliant. Select a company below to view official certifications or meet the team.</p>
 </header>
 
 <div class="company-tabs">
-  <button
-    class="tab-btn"
-    [class.active]="activeTab === 'SJ'"
-    (click)="switchTab('SJ')">
+  <button class="tab-btn" [class.active]="activeTab() === 'SJ'" (click)="switchTab('SJ')">
+    <img src="/assets/Images/sjss_logo.png" alt="SJ" class="tab-logo">
     SJ SUNRISE SERVICES
   </button>
-
-  <button
-    class="tab-btn"
-    [class.active]="activeTab === 'Sinar'"
-    (click)="switchTab('Sinar')">
+  <button class="tab-btn" [class.active]="activeTab() === 'Sinar'" (click)="switchTab('Sinar')">
+    <img src="/assets/Images/sinarjasa_logo.png" alt="Sinar" class="tab-logo">
     SINAR JASA TRADING
+  </button>
+  <button class="tab-btn" [class.active]="activeTab() === 'Directory'" (click)="switchTab('Directory')">
+    <span class="tab-icon"><app-icon name="users" [size]="20" /></span>
+    DIRECTORY
   </button>
 </div>
 
+@if (!showDirectory()) {
 <section class="about-grid">
-  <div class="cert-card" *ngFor="let item of currentList" (click)="openModal(item)">
+  @for (item of currentList(); track item.id) {
+  <div class="cert-card" appClickable (click)="openModal(item)"
+       [attr.aria-label]="'View document: ' + item.title">
     <div class="image-wrapper">
-      <img [src]="item.thumb" alt="{{ item.title }}">
+      <img [src]="item.thumb" alt="{{ item.title }}" loading="lazy" appImgFallback>
+      <div class="cert-overlay">
+        <span>View Document</span>
+      </div>
     </div>
     <div class="card-text">
       <h3>{{ item.title }}</h3>
-      <span class="view-btn">VIEW DOCUMENT</span>
+      <span class="view-btn">VIEW →</span>
     </div>
   </div>
+  }
 </section>
+}
 
-<div class="modal-backdrop" *ngIf="selectedCert" (click)="closeModal()">
-  <div class="modal-content" (click)="$event.stopPropagation()">
+@if (showDirectory()) {
+<section class="directory-section">
 
-    <span class="close-btn" (click)="closeModal()">&times;</span>
+  @if (directoryTab() === '') {
+  <div class="company-selection-grid">
+    <div class="selection-card" appClickable (click)="switchDirectoryCompany('SJ')"
+         aria-label="View SJ Sunrise Services team">
+      <img src="/assets/Images/sjss_logo.png" alt="SJ Sunrise">
+      <h3>SJ SUNRISE SERVICES</h3>
+      <span class="select-hint">View Team →</span>
+    </div>
+    <div class="selection-card" appClickable (click)="switchDirectoryCompany('Sinar')"
+         aria-label="View Sinar Jasa Trading team">
+      <img src="/assets/Images/sinarjasa_logo.png" alt="Sinar Jasa">
+      <h3>SINAR JASA TRADING</h3>
+      <span class="select-hint">View Team →</span>
+    </div>
+  </div>
+  }
 
+  @if (directoryTab() !== '') {
+  <div class="directory-container">
+    <button class="back-btn" (click)="directoryTab.set('')">← Back to Selection</button>
+
+    @for (person of directoryList(); track person.id) {
+    <div class="directory-card">
+      <div class="dir-profile-pic">
+        <img [src]="person.thumb" [alt]="person.name" loading="lazy" [appImgFallback]="person.name">
+      </div>
+      <div class="dir-info">
+        <h3>{{ person.name }}</h3>
+        <span class="role">{{ person.role }}</span>
+        <div class="contact-row">
+          <p><app-icon name="phone" [size]="15" /> {{ person.phone }}</p>
+          <p><app-icon name="mail" [size]="15" /> {{ person.email }}</p>
+        </div>
+      </div>
+    </div>
+    }
+  </div>
+  }
+
+</section>
+}
+
+@if (selectedCert) {
+<div class="modal-backdrop" (click)="closeModal()">
+  <div class="modal-content" appModal (dismiss)="closeModal()"
+       [attr.aria-label]="selectedCert.title" (click)="$event.stopPropagation()">
+    <button class="close-btn" (click)="closeModal()" aria-label="Close dialog"><app-icon name="close" [size]="20" /></button>
     <div class="media-container">
-      <button class="nav-arrow left" (click)="prevSlide()">&#10094;</button>
-
-      <img [src]="selectedCert.gallery[currentSlideIndex].url" class="modal-media">
-
-      <button class="nav-arrow right" (click)="nextSlide()">&#10095;</button>
+      <button class="nav-arrow left" (click)="prevSlide()" aria-label="Previous item"><app-icon name="chevron-left" [size]="22" /></button>
+      <img [src]="selectedCert.gallery[currentSlideIndex].url" class="modal-media"
+           alt="{{ selectedCert.title }}" appImgFallback>
+      <button class="nav-arrow right" (click)="nextSlide()" aria-label="Next item"><app-icon name="chevron-right" [size]="22" /></button>
     </div>
-
-    <div class="slide-counter">
-      Page {{ currentSlideIndex + 1 }} of {{ selectedCert.gallery.length }}
-    </div>
-
     <div class="modal-details">
-      <h2>{{ selectedCert.title }}</h2>
-      <p>{{ selectedCert.description }}</p>
+      <div class="modal-info">
+        <h2>{{ selectedCert.title }}</h2>
+        <p>{{ selectedCert.description }}</p>
+      </div>
+      <span class="slide-counter">Page {{ currentSlideIndex + 1 }} of {{ selectedCert.gallery.length }}</span>
     </div>
-
   </div>
 </div>
+}
 
-<footer id="contact" class="footer-section">
-  <div class="footer-container">
-    <div class="footer-col contact-info">
-      <h2>Contact Us</h2>
-      <div class="info-item"><span class="icon">📍</span><p>No.37, Jalan Inai 1, Sek.BB3, Bandar Bukit Beruntung, Rawang 48300, Selangor</p></div>
-      <div class="info-item"><span class="icon">✉️</span><p>sjsunriseservices@gmail.com</p></div>
-      <div class="info-item"><span class="icon">📱</span><a href="https://wa.me/60193777755" target="_blank" class="footer-link">+60 19-377 7755</a></div>
-      <div class="socials"><span class="icon">🎵</span><a href="" target="_blank" class="footer-link">Follow us on TikTok</a></div>
-    </div>
-    <div class="footer-col right-col">
-      <div class="footer-nav-links">
-        <a routerLink="/">Home</a>
-        <a routerLink="/about">About Us</a>
-        <a routerLink="/services">Services</a>
-        <a routerLink="/projects">Projects</a>
-        <a routerLink="/contact">Contact</a>
-      </div>
-      <a href="https://wa.me/60193777755" target="_blank" class="btn-footer-rect">CALL NOW</a>
-    </div>
-  </div>
-  <div class="copyright">© 2035 by SJ Sunrise Services. Powered and secured.</div>
-</footer>
+<app-footer />
+<app-whatsapp-fab />

@@ -1,105 +1,44 @@
-<nav class="navbar">
- <div class="logo">
-  <a routerLink="/" class="logo-link">
-    <img src="/assets/Images/sjss_logo.png" alt="SJ Sunrise Services Logo">
+<app-navbar />
 
-    <img src="/assets/Images/sinarjasa_logo.png" alt="Sinar Jasa Trading Logo">
-  </a>
-</div>
-  <div class="nav-links">
-    <a routerLink="/">HOME</a>
-    <a routerLink="/services" class="active">SERVICES</a>
-    <a routerLink="/projects">PROJECTS</a>
-    <a routerLink="/about">ABOUT US</a>
-    <a routerLink="/contact">CONTACT</a>
-    <a href="https://wa.me/60193777755" target="_blank" class="btn-call">CALL NOW</a>
-  </div>
-</nav>
-
-<header class="page-header">
-  <h1>WE PROVIDE SERVICES</h1>
-  <p>Professional Standards & High Finish</p>
+<header class="page-header-bar has-media" id="main-content" tabindex="-1">
+  <img class="page-header-media"
+       src="/assets/Images/main/page-services-header.jpg"
+       alt="Craftsman finishing a timber panel in a renovation workshop"
+       fetchpriority="high" decoding="async" appImgFallback>
+  <span class="eyebrow">What We Offer</span>
+  <h1>Our Services</h1>
+  <p>Professional, licensed, and fully equipped to handle any renovation or maintenance project — residential or commercial.</p>
 </header>
 
 <section class="services-container">
-  <div class="service-card" *ngFor="let item of serviceList">
-
+  @for (item of serviceList(); track item.id) {
+  <!-- A real link, so each service is shareable, indexable and keyboard-native. -->
+  <a class="service-card" [routerLink]="['/services', toSlug(item)]">
     <div class="card-image">
-      <img [src]="item.image" alt="{{ item.title }}">
-
-      <div class="card-overlay">
-        <h3>{{ item.title }}</h3>
-        <button class="btn-plus" (click)="openModal(item)">+</button>
+      <img [src]="item.image" alt="{{ item.title }}" loading="lazy" appImgFallback>
+      <div class="card-hover-overlay">
+        <span class="btn-view">View Details</span>
       </div>
     </div>
+    <div class="card-body">
+      <h3>{{ item.title }}</h3>
+      <span class="card-cta">
+        Learn More <span class="arrow">→</span>
+      </span>
+    </div>
+  </a>
+  }
+</section>
 
+<section class="services-cta-bar">
+  <div class="scta-content">
+    <h2>Not sure what you need?</h2>
+    <p>Contact us for a free consultation. We'll assess your space and recommend the right solution.</p>
+    <a href="https://wa.me/60193777755" target="_blank" rel="noopener" class="btn-primary">
+      <app-icon name="message-circle" [size]="18" /> Chat on WhatsApp
+    </a>
   </div>
 </section>
 
-<div class="modal-backdrop" *ngIf="selectedService" (click)="closeModal()">
-  <div class="modal-content" (click)="$event.stopPropagation()">
-    <span class="close-btn" (click)="closeModal()">&times;</span>
-
-    <div class="modal-body">
-      <img [src]="selectedService.galleryImage" alt="Gallery View">
-      <div class="modal-text">
-        <h2>{{ selectedService.title }}</h2>
-        <p>{{ selectedService.description }}</p>
-        <button class="btn-quote">GET A QUOTE</button>
-      </div>
-    </div>
-
-  </div>
-</div>
-
-<footer id="contact" class="footer-section">
-  <div class="footer-container">
-
-    <div class="footer-col contact-info">
-      <h2>Contact Us</h2>
-
-      <div class="info-item">
-        <span class="icon">📍</span>
-        <p>No.37, Jalan Inai 1, Sek.BB3, Bandar Bukit Beruntung, Rawang 48300, Selangor</p>
-      </div>
-
-      <div class="info-item">
-        <span class="icon">✉️</span>
-        <p>sjsunriseservices@gmail.com</p>
-      </div>
-
-      <div class="info-item">
-        <span class="icon">📱</span>
-        <a href="https://wa.me/60193777755" target="_blank" class="footer-link">
-          +60 19-377 7755
-        </a>
-      </div>
-
-      <div class="socials">
-        <span class="icon">🎵</span>
-        <a href="https://www.tiktok.com/@sai_surase" target="_blank" class="footer-link">
-          Follow us on TikTok
-        </a>
-      </div>
-    </div>
-
-    <div class="footer-col right-col">
-      <div class="footer-nav-links">
-        <a routerLink="/">Home</a>
-        <a href="#about">About Us</a>
-        <a routerLink="/services">Services</a>
-        <a routerLink="/projects">Projects</a>
-        <a routerLink="/contact">Contact</a>
-      </div>
-
-      <a href="https://wa.me/60193777755" target="_blank" class="btn-footer-rect">
-        CALL NOW
-      </a>
-    </div>
-
-  </div>
-
-  <div class="copyright">
-    © 2035 by SJ Sunrise Services. Powered and secured.
-  </div>
-</footer>
+<app-footer />
+<app-whatsapp-fab />
