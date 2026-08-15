@@ -25,8 +25,12 @@ import { toSlug } from '../shared/slug';
  * Still frame shown before/instead of the hero video: while the clip buffers,
  * on reduced-motion or metered connections, and in the prerendered HTML — so
  * it is the page's LCP element and is preloaded from index.html.
+ *
+ * It is lifted from the opening second of TableWork.mp4 (the first clip in
+ * `videos` below), so the still and the video that replaces it are visually
+ * continuous rather than a jarring cut.
  */
-const HERO_POSTER = '/assets/Images/main/hero-construction-site.jpg';
+const HERO_POSTER = '/assets/Images/main/hero-video-poster.jpg';
 
 /** How long each review stays put before the carousel advances. */
 const REVIEW_INTERVAL_MS = 5000;
@@ -119,6 +123,17 @@ export class HomeComponent {
     if (!this.isScrolled && window.scrollY >= window.innerHeight - 80) {
       this.isScrolled = true;
     }
+  }
+
+  /**
+   * Belt and braces alongside the `autoplay` attribute: Safari and some mobile
+   * browsers ignore autoplay on an element inserted after load, so kick it off
+   * once there are frames to show. A rejected promise just means the browser
+   * declined — the poster stays up, which is the correct fallback.
+   */
+  playHero(): void {
+    const video = this.heroVideoRef?.nativeElement;
+    video?.play().catch(() => {});
   }
 
   onVideoEnded(): void {

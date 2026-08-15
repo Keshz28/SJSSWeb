@@ -3,23 +3,29 @@
 <!-- HERO SECTION -->
 <section class="hero-section" id="main-content" tabindex="-1">
   @if (videoEnabled()) {
+    <!-- `muted` MUST be a property binding, not the bare attribute. The
+         attribute reflects `defaultMuted`, which only applies to elements the
+         HTML parser creates — this one is built by Angular after hydration, so
+         the attribute alone leaves muted=false and the browser's autoplay
+         policy silently refuses to start it, stranding visitors on the poster. -->
     <video
       #heroVideo
       class="hero-video"
       [src]="currentVideoUrl"
       [poster]="heroPoster"
-      preload="metadata"
+      preload="auto"
       autoplay
-      muted
+      [muted]="true"
       playsinline
       aria-hidden="true"
+      (loadeddata)="playHero()"
       (ended)="onVideoEnded()">
     </video>
   } @else {
     <!-- Not aria-hidden: this is the page's main image and its alt text is a
          real crawl target, unlike the video branch which has no text value. -->
     <img class="hero-video" [src]="heroPoster"
-         alt="Construction site at sunset — renovation and building works in the Klang Valley, Malaysia"
+         alt="Renovation floor plan and tape measure on a work surface — SJ Sunrise Services planning a Klang Valley project"
          fetchpriority="high" appImgFallback>
   }
   <div class="hero-overlay"></div>

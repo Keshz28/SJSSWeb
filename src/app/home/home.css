@@ -206,11 +206,14 @@
 .split-layout {
   display: flex;
   gap: 70px;
-  align-items: center;
+  /* Stretch, not centre: the photo then runs the full height of the copy
+     beside it instead of leaving a band of dead space above and below. */
+  align-items: stretch;
 }
 
 .split-img {
-  flex: 1;
+  /* Slightly wider than the text column — the photo carries this section. */
+  flex: 1.15;
   border-radius: 8px;
   overflow: hidden;
   box-shadow: 0 20px 60px rgba(0,0,0,0.12);
@@ -218,7 +221,10 @@
 
 .split-img img {
   width: 100%;
-  height: 520px;
+  /* Fills the stretched column; the min-height keeps it substantial on the
+     short-copy breakpoints where the text column alone would collapse it. */
+  height: 100%;
+  min-height: 560px;
   object-fit: cover;
   display: block;
 }
@@ -894,9 +900,11 @@
 
   .section-inner { padding: 0 20px; }
 
+  /* Stacked: the photo sits above the copy, so it takes a fixed band again.
+     min-height is reset or it would win over the height below. */
   .split-layout { flex-direction: column; gap: 30px; }
   .split-img { width: 100%; }
-  .split-img img { height: 260px; }
+  .split-img img { height: 260px; min-height: 0; }
 
   .features-grid { grid-template-columns: 1fr 1fr; gap: 16px; }
   .feature-card { padding: 24px 18px; }
@@ -1055,7 +1063,9 @@
   .features-grid { grid-template-columns: repeat(2, 1fr); }
 
   .split-layout { gap: 40px; }
-  .split-img img { height: 400px; }
+  /* Still side by side here, but the copy is shorter than the desktop
+     min-height, so cap it rather than let the row grow. */
+  .split-img img { height: 100%; min-height: 420px; }
   .split-text h2 { font-size: 1.7rem; }
 
   /* Four steps across ~700px leaves each one too narrow to read; two rows
