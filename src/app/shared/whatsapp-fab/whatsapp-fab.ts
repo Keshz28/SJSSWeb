@@ -24,11 +24,19 @@ export class WhatsappFabComponent {
   /** Back-to-top only earns its space after a meaningful scroll. */
   readonly showTop = signal(false);
 
+  /**
+   * On phones the home hero already has a big WhatsApp button, and the bubble
+   * would sit on top of it. Keep the bubble out of the way until the hero has
+   * scrolled off (including the time the hero is pinned for its animation).
+   */
+  readonly tuckedAway = signal(false);
+
   constructor() {
     afterNextRender(() => this.update());
   }
 
   @HostListener('window:scroll')
+  @HostListener('window:resize')
   onScroll(): void {
     this.update();
   }
@@ -40,5 +48,9 @@ export class WhatsappFabComponent {
 
   private update(): void {
     this.showTop.set(window.scrollY > window.innerHeight);
+    const hero = document.getElementById('hero');
+    if (!hero || window.innerWidth > 600) { this.tuckedAway.set(false); return; }
+    const block = hero.parentElement?.classList.contains('pin-spacer') ? hero.parentElement : hero;
+    this.tuckedAway.set(window.scrollY < block.offsetTop + block.offsetHeight - window.innerHeight * 0.6);
   }
 }

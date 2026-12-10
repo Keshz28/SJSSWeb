@@ -41,3 +41,9 @@
   .f-brand { grid-column: 1 / -1; }
 }
 @media (max-width: 520px) { .footer-inner { grid-template-columns: 1fr; } }
+/* Touch screens: give each footer link a finger-sized hit area (~40px) without changing the look. */
+@media (pointer: coarse) {
+  .f-col { gap: 4px; }
+  .f-col a { padding: 8px 0; }
+  .f-col h2 { margin-bottom: 4px; }
+}

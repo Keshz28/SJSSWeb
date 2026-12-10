@@ -86,3 +86,7 @@
   .fab { transition: none; }
   .fab-top { animation: none; }
 }
+
+/* Hidden while the home hero (which has its own WhatsApp button) fills a phone screen. */
+.fab-stack { transition: transform .35s var(--ease-out-x), opacity .25s; }
+.fab-stack.is-tucked { transform: translateY(140%); opacity: 0; pointer-events: none; }

@@ -390,7 +390,7 @@ a.btn-quote { text-decoration: none; }
   -webkit-backdrop-filter: blur(10px);
   color: var(--ink);
   font-family: 'Montserrat', sans-serif;
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.8px;
   text-transform: uppercase;
@@ -444,6 +444,13 @@ a.btn-quote { text-decoration: none; }
 @media (max-width: 768px) {
   .filter-bar { top: 86px; padding: 16px 12px 4px; }
   .filter-chip { padding: 0 14px; font-size: 0.78rem; }
+  /* One swipeable row instead of a 3-row blob covering the cards. */
+  .filter-shell {
+    flex-wrap: nowrap; justify-content: flex-start; max-width: 100%;
+    overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+  }
+  .filter-shell::-webkit-scrollbar { display: none; }
+  .filter-chip { flex-shrink: 0; white-space: nowrap; }
 }
 
 @media (prefers-reduced-motion: reduce) {

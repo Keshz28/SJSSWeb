@@ -1,5 +1,5 @@
 :host { display: block; }
-.plan-stage { position: relative; height: min(78vh, 760px); perspective: 1500px; perspective-origin: 50% 30%; }
+.plan-stage { position: relative; height: min(78vh, calc(100svh - 150px), 760px); perspective: 1500px; perspective-origin: 50% 30%; }
 .plan-rig {
   --tilt: 0deg; --spin: 0deg; --rise: 0px; --lift: 0px;
   position: absolute; left: 50%; top: 50%; width: min(44vh, 400px); aspect-ratio: 46 / 78;
@@ -27,7 +27,7 @@ text.sz { font-weight: 400; font-size: 1px; opacity: .7; }
 .titleblock span { color: var(--ink-muted); font-size: 9px; }
 .titleblock b { color: var(--gold-ink); }
 @media (max-width: 1000px) {
-  .plan-stage { height: 40vh; }
-  .plan-rig { width: min(22vh, 200px); }
+  .plan-stage { height: 30svh; min-height: 190px; }
+  .plan-rig { width: min(17svh, 200px); min-width: 112px; }
   .titleblock { display: none; }
 }

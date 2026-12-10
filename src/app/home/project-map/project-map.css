@@ -4,9 +4,11 @@ app-project-map { display: block; }
 .sjmap-area {
   display: flex; align-items: center; gap: 18px; text-align: left; padding: 18px; cursor: pointer;
   border: 2px solid var(--ink); background: var(--panel); color: var(--ink);
-  transition: transform .3s var(--ease-out-x), background .3s, color .3s;
+  transition: background .3s, color .3s;
 }
-.sjmap-area:hover, .sjmap-area.is-on { background: var(--gold); color: var(--on-gold); transform: translateX(8px); }
+.sjmap-area > * { transition: transform .3s var(--ease-out-x); }
+.sjmap-area:hover, .sjmap-area.is-on { background: var(--gold); color: var(--on-gold); }
+.sjmap-area:hover > *, .sjmap-area.is-on > * { transform: translateX(8px); }
 .sjmap-area b { font-size: 48px; min-width: 76px; }
 .sjmap-area strong { display: block; font: 800 18px var(--font-display); font-stretch: 85%; text-transform: uppercase; }
 .sjmap-area small { font-size: 11px; opacity: .8; }

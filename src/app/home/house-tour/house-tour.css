@@ -41,3 +41,6 @@ li a:hover { color: var(--gold-ink); }
   .tour-layout { grid-template-columns: 1fr; }
   .tour-frame { aspect-ratio: 4 / 5; }
 }
+
+.hint-touch { display: none; }
+@media (pointer: coarse) { .hint-fine { display: none; } .hint-touch { display: inline; } }

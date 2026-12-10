@@ -91,7 +91,7 @@ export function initHomeMotion(host: HTMLElement, m: Motion, hooks: HomeMotionHo
     }
 
     // map list
-    gsap.from('.sjmap-area', { x: -40, autoAlpha: 0, stagger: 0.1, duration: 0.7, ease: 'power3.out', scrollTrigger: { trigger: '.sjmap-list', start: 'top 80%' } });
+    gsap.from('.sjmap-area', { x: -40, autoAlpha: 0, stagger: 0.1, duration: 0.7, ease: 'power3.out', clearProps: 'transform', scrollTrigger: { trigger: '.sjmap-list', start: 'top 80%' } });
 
     // process: horizontal scroll on wide screens, a filling ruler everywhere
     const mm = gsap.matchMedia();
