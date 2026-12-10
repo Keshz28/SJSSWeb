@@ -1,20 +1,43 @@
-/* Layout for the footer lives in the global stylesheet so the markup that
-   was previously inlined per page keeps rendering identically. Only the
-   component-local refinements sit here. */
-
-.footer-section :is(.info-item, .socials) .icon {
-  display: inline-flex;
-  align-items: center;
-  color: var(--gold);
-  flex-shrink: 0;
-  margin-right: 15px;
+/* Footer — always dark, in both themes, so it reads as the "ground" of the page. */
+.footer {
+  --f-ink: #F2EEE3; --f-dim: #A6A091; --f-line: rgba(242, 238, 227, .14);
+  background: #0A0A09; color: var(--f-ink); overflow: hidden;
 }
-
-.footer-section .info-item p {
-  margin: 0;
+.footer :where(a, button):focus-visible { outline-color: var(--focus-ring-dark-surface); }
+.sj-hazard { --hazard-b: #0A0A09; }
+.footer-inner {
+  max-width: var(--site-max); margin: 0 auto; padding: 70px var(--gutter) 40px;
+  display: grid; grid-template-columns: 1.6fr 1fr 1.4fr 1fr; gap: 40px;
 }
-
-.footer-nav-links {
-  display: flex;
-  gap: 25px;
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--f-ink); }
+.brand span { display: flex; flex-direction: column; line-height: 1.1; }
+.brand b { font: 900 22px var(--font-display); font-stretch: 75%; letter-spacing: .02em; }
+.brand small { font: 11px var(--font-mono); color: var(--f-dim); }
+.f-brand p { color: var(--f-dim); font-size: 15px; max-width: 340px; line-height: 1.6; }
+.badges { display: flex; gap: 12px; margin-top: 18px; }
+.badges img { height: 44px; width: auto; background: #FFF; padding: 4px; }
+.f-col { display: flex; flex-direction: column; gap: 12px; }
+.f-col h2 { margin: 0 0 6px; font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--gold-light); }
+.f-col a, .f-col p {
+  display: flex; align-items: flex-start; gap: 8px; margin: 0;
+  color: var(--f-ink); text-decoration: none; font-size: 15px; line-height: 1.5;
 }
+.f-col a { transition: color .25s, transform .25s var(--ease-out-x); }
+.f-col a:hover { color: var(--gold-light); transform: translateX(4px); }
+.f-col app-icon { flex-shrink: 0; margin-top: 3px; color: var(--gold-light); }
+.hours { color: var(--f-dim) !important; font-size: 12px !important; }
+.giant {
+  margin: 0; padding: 0 var(--gutter); white-space: nowrap; text-align: center;
+  font-size: clamp(80px, 19vw, 320px); line-height: .8;
+  color: transparent; -webkit-text-stroke: 1px rgba(232, 200, 106, .35);
+  transform: translateY(14%);
+}
+.copyright {
+  border-top: 1px solid var(--f-line); padding: 18px var(--gutter);
+  text-align: center; font-size: 11px; color: var(--f-dim);
+}
+@media (max-width: 900px) {
+  .footer-inner { grid-template-columns: 1fr 1fr; }
+  .f-brand { grid-column: 1 / -1; }
+}
+@media (max-width: 520px) { .footer-inner { grid-template-columns: 1fr; } }

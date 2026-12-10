@@ -17,11 +17,14 @@
   min-width: 56px;
   min-height: 56px; /* comfortably over the 44px touch-target minimum */
   padding: 0 18px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: var(--r-pill);
-  font-family: 'Montserrat', sans-serif;
-  font-size: 0.88rem;
-  font-weight: 700;
+  border: 2px solid rgba(0, 0, 0, 0.25);
+  border-radius: 0; /* hard edges, matching the 2026-12 redesign */
+  font-family: var(--font-display);
+  font-stretch: 85%;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  font-size: 0.85rem;
+  font-weight: 800;
   text-decoration: none;
   cursor: pointer;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
@@ -51,18 +54,16 @@
   width: 52px;
   min-width: 52px;
   min-height: 52px;
-  background: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(18px) saturate(180%);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
-  border-color: rgba(255, 255, 255, 0.6);
-  color: var(--ink);
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--on-gold);
   animation: fabIn var(--t-base) cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .fab-top app-icon { transform: rotate(180deg); }
 
 .fab-top:hover {
-  background: rgba(255, 255, 255, 0.95);
+  background: var(--gold-light);
   transform: translateY(-3px);
 }
 

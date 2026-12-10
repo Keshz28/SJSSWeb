@@ -1,0 +1,37 @@
+<div class="tour-layout">
+  <div class="tour-frame">
+    <span class="crop tl"></span><span class="crop tr"></span><span class="crop bl"></span><span class="crop br"></span>
+    @if (src(); as url) {
+      <iframe #frame [src]="url" title="Vincent House 3D walkthrough" allow="fullscreen"></iframe>
+    }
+    <button class="tour-cover" type="button" [class.off]="!covered()" (click)="explore()">
+      <span class="sj-mono">3D · INTERACTIVE</span>
+      <b class="sj-display">Click to explore</b>
+      <span class="sj-mono">Drag to rotate · W A S D to walk</span>
+    </button>
+  </div>
+
+  <aside class="explorer" aria-label="Room explorer">
+    <p class="sj-eyebrow">Room explorer</p>
+    <p class="hint">Pick a room. The camera flies there, and you'll see what we'd do in it.</p>
+    <div class="chips">
+      @for (c of chips; track c) {
+        <button type="button" [attr.aria-pressed]="room() === c" (click)="pick(c)">{{ c }}</button>
+      }
+    </div>
+    <div class="card" aria-live="polite">
+      @if (work(); as w) {
+        <p class="sj-mono name">{{ room() }}</p>
+        <p class="tip">{{ w.tip }}</p>
+        <ul>
+          @for (s of w.services; track s.slug; let i = $index) {
+            <li [style.animation-delay.ms]="i * 80"><a [routerLink]="['/services', s.slug]">{{ s.title }} <span aria-hidden="true">↗</span></a></li>
+          }
+        </ul>
+      } @else {
+        <p class="sj-mono name">— Select a room —</p>
+        <p class="tip">Tip: in Walk mode, the room you're standing in shows up here automatically.</p>
+      }
+    </div>
+  </aside>
+</div>

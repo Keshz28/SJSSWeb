@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs/operators';
-import { IconComponent } from '../icon';
+import { ThemeToggleComponent } from '../theme-toggle/theme-toggle';
 import { BUSINESS } from '../site.config';
 
 /**
@@ -22,7 +22,7 @@ import { BUSINESS } from '../site.config';
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, IconComponent],
+  imports: [RouterLink, RouterLinkActive, ThemeToggleComponent],
   templateUrl: './navbar.html',
   styleUrl: './navbar.css',
 })

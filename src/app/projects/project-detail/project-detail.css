@@ -104,7 +104,7 @@ article,
 .stage-arrow.right { right: 14px; }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .stage-arrow { background: #ffffff; }
+  .stage-arrow { background: var(--panel); }
 }
 
 /* ===== Thumbnails ===== */
@@ -194,7 +194,7 @@ article,
   display: block;
   border-radius: var(--r-md);
   overflow: hidden;
-  background: #ffffff;
+  background: var(--panel);
   box-shadow: var(--shadow-sm);
   text-decoration: none;
   transition: transform var(--t-base) ease, box-shadow var(--t-base) ease;

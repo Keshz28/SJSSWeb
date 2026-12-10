@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SJ Sunrise Services — Redesign Prototype</title>
+<!-- Apply the saved / system theme before first paint so there is no flash. -->
+<script>
+  (function () {
+    var t = localStorage.getItem('sjss-theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="proto.css">
+</head>
+<body>
+
+<!-- Tape-measure scroll progress -->
+<div class="tape" aria-hidden="true"><div class="tape-fill"></div></div>
+
+<!-- ============ NAV ============ -->
+<header class="nav">
+  <a class="brand" href="#top">
+    <img src="../src/assets/Images/sjss_logo.png" alt="" width="40" height="40">
+    <span><b>SJ SUNRISE</b><small>Services · Sinar Jasa Trading</small></span>
+  </a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="#services">Services</a>
+    <a href="#tour">3D Tour</a>
+    <a href="#before-after">Before / After</a>
+    <a href="#map">Projects</a>
+    <a href="#process">Process</a>
+  </nav>
+  <div class="nav-actions">
+    <button class="sun-toggle" type="button" aria-label="Switch to dark mode" title="Sunrise / sunset">
+      <svg viewBox="0 0 64 36" aria-hidden="true">
+        <g class="stars"><circle cx="10" cy="8" r="1"/><circle cx="22" cy="5" r=".8"/><circle cx="50" cy="7" r="1"/><circle cx="56" cy="14" r=".7"/><circle cx="40" cy="4" r=".7"/></g>
+        <g class="sun"><circle cx="32" cy="20" r="7"/>
+          <g class="rays"><path d="M32 8v-4M32 36v-4M20 20h-4M48 20h-4M23.5 11.5l-2.8-2.8M43.3 31.3l-2.8-2.8M40.5 11.5l2.8-2.8M20.7 31.3l2.8-2.8"/></g>
+        </g>
+        <rect class="ground" x="0" y="24" width="64" height="12"/>
+        <path class="horizon" d="M2 24h60"/>
+      </svg>
+    </button>
+    <a class="btn btn-gold magnetic" href="#contact"><span>Free site visit</span></a>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ============ HERO: blueprint → reality ============ -->
+<section class="hero" id="hero">
+  <div class="hero-grid" aria-hidden="true"></div>
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <p class="eyebrow mono"><span class="dot"></span> SSM &amp; CIDB registered · Klang Valley</p>
+      <h1 class="display hero-title">
+        <span class="line"><span class="split">We build</span></span>
+        <span class="line"><span class="split outline">better</span></span>
+        <span class="line"><span class="split gold">spaces.</span></span>
+      </h1>
+      <div class="hero-swap">
+        <p class="hero-sub swap-a">Every project starts as a drawing. Scroll, and watch one of ours come to life.</p>
+        <p class="hero-sub swap-b mono">FROM PLAN → TO REALITY. <a href="#tour">Now walk through it ↓</a></p>
+      </div>
+      <div class="hero-cta">
+        <a class="btn btn-gold magnetic" href="#tour"><span>Step inside a home</span></a>
+        <a class="btn btn-ghost magnetic" href="https://wa.me/60193777755" target="_blank" rel="noopener"><span>WhatsApp us</span></a>
+      </div>
+    </div>
+
+    <div class="plan-stage" aria-label="Floor plan of Vincent House, drawing JR0080, rising into 3D">
+      <div class="plan-rig">
+        <!-- layers injected by proto.js from the real room sizes -->
+      </div>
+      <div class="titleblock mono" aria-hidden="true">
+        <div><span>PROJECT</span><b>VINCENT HOUSE</b></div>
+        <div><span>DWG NO.</span><b>JR0080</b></div>
+        <div><span>UNITS</span><b>FEET</b></div>
+        <div><span>STAGE</span><b class="stage-label">PLAN</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="readout mono" aria-hidden="true">X 00'-0" · Z 00'-0"</div>
+  <div class="scroll-cue mono" aria-hidden="true">SCROLL TO BUILD <i></i></div>
+</section>
+
+<!-- ============ MARQUEE ============ -->
+<section class="marquee-band" aria-label="What we do">
+  <div class="hazard" aria-hidden="true"></div>
+  <div class="marquee"><div class="marquee-track display">
+    <span>Renovation</span><i>✦</i><span>Plumbing &amp; Electrical</span><i>✦</i><span>Aircond</span><i>✦</i><span>Building Maintenance</span><i>✦</i><span>Engineering Jobs</span><i>✦</i><span>Landscaping</span><i>✦</i><span>Temple Altars</span><i>✦</i>
+    <span aria-hidden="true">Renovation</span><i>✦</i><span aria-hidden="true">Plumbing &amp; Electrical</span><i>✦</i><span aria-hidden="true">Aircond</span><i>✦</i><span aria-hidden="true">Building Maintenance</span><i>✦</i><span aria-hidden="true">Engineering Jobs</span><i>✦</i><span aria-hidden="true">Landscaping</span><i>✦</i><span aria-hidden="true">Temple Altars</span><i>✦</i>
+  </div></div>
+  <div class="hazard" aria-hidden="true"></div>
+</section>
+
+<!-- ============ STATS ============ -->
+<section class="stats">
+  <div class="stat" data-reveal><b class="display" data-count="10">0</b><sup>+</sup><span class="mono">Years on site</span></div>
+  <div class="stat" data-reveal><b class="display" data-count="200">0</b><sup>+</sup><span class="mono">Projects completed</span></div>
+  <div class="stat" data-reveal><b class="display" data-count="30">0</b><sup>+</sup><span class="mono">Homes in Alamanda alone</span></div>
+  <div class="stat" data-reveal><b class="display" data-count="7">0</b><sup></sup><span class="mono">Trades under one roof</span></div>
+</section>
+
+<!-- ============ SERVICES ============ -->
+<section class="services" id="services">
+  <div class="section-head">
+    <p class="eyebrow mono">01 / What we do</p>
+    <h2 class="display big" data-split>One call.<br>Every trade.</h2>
+  </div>
+  <ol class="svc-list">
+    <li><a href="#" data-img="engineringjobs_img.jpg"><span class="mono n">01</span><span class="display t">Engineering Jobs</span><span class="d">Structural works, M&amp;E and site engineering.</span><span class="arr">↗</span></a></li>
+    <li><a href="#" data-img="maintanance_img.jpg"><span class="mono n">02</span><span class="display t">Building Maintenance</span><span class="d">Scheduled upkeep for homes, shops and offices.</span><span class="arr">↗</span></a></li>
+    <li><a href="#" data-img="renovation_img.jpg"><span class="mono n">03</span><span class="display t">Renovation</span><span class="d">Kitchens, bathrooms, extensions, full makeovers.</span><span class="arr">↗</span></a></li>
+    <li><a href="#" data-img="plumbing_img.jpg"><span class="mono n">04</span><span class="display t">Plumbing &amp; Electrical</span><span class="d">Leaks, rewiring, new points, DB upgrades.</span><span class="arr">↗</span></a></li>
+    <li><a href="#" data-img="cleaning_img.jpg"><span class="mono n">05</span><span class="display t">Cleaning &amp; Landscaping</span><span class="d">Post-reno cleaning, gardens and outdoor works.</span><span class="arr">↗</span></a></li>
+    <li><a href="#" data-img="aircond_img.jpg"><span class="mono n">06</span><span class="display t">Aircond Services</span><span class="d">Install, service, gas top-up and repair.</span><span class="arr">↗</span></a></li>
+    <li><a href="#" data-img="temple_img.jpg"><span class="mono n">07</span><span class="display t">Temple Altars</span><span class="d">Hand-crafted altars built to tradition.</span><span class="arr">↗</span></a></li>
+  </ol>
+  <div class="svc-float" aria-hidden="true"><img alt=""></div>
+</section>
+
+<!-- ============ 3D TOUR + ROOM EXPLORER ============ -->
+<section class="tour" id="tour">
+  <div class="section-head">
+    <p class="eyebrow mono">02 / Walk through your future home</p>
+    <h2 class="display big" data-split>Don't imagine it.<br><span class="gold">Walk it.</span></h2>
+    <p class="lede">This is Vincent House (JR0080), built in 3D from the real drawing. Switch interior styles, walk it in first person, or take the 30-second tour. Dark mode turns the house to evening.</p>
+  </div>
+  <div class="tour-layout">
+    <div class="tour-frame">
+      <span class="crop tl"></span><span class="crop tr"></span><span class="crop bl"></span><span class="crop br"></span>
+      <iframe title="Vincent House 3D walkthrough" data-src="house/index.html?embed=1" loading="lazy" allow="fullscreen"></iframe>
+      <button class="tour-cover" type="button">
+        <span class="mono">3D · INTERACTIVE</span>
+        <b class="display">Click to explore</b>
+        <span class="mono">Drag to rotate · W A S D to walk</span>
+      </button>
+    </div>
+    <aside class="explorer" aria-label="Room explorer">
+      <p class="mono eyebrow">Room explorer</p>
+      <p class="explorer-hint">Pick a room. The camera flies there, and you'll see what we'd do in it.</p>
+      <div class="room-chips"></div>
+      <div class="room-card" aria-live="polite">
+        <p class="mono room-name">— Select a room —</p>
+        <p class="room-tip">Tip: in Walk mode, the room you're standing in shows up here automatically.</p>
+        <ul class="room-svcs"></ul>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ BEFORE / AFTER ============ -->
+<section class="ba" id="before-after">
+  <div class="section-head">
+    <p class="eyebrow mono">03 / Before → After</p>
+    <h2 class="display big" data-split>Drag to see<br>the difference.</h2>
+    <p class="lede mono placeholder-note">PLACEHOLDER PHOTOS: your real before/after pairs will drop in here.</p>
+  </div>
+  <div class="ba-tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-after="renovation_img.jpg">Kitchen</button>
+    <button role="tab" aria-selected="false" data-after="plumbing_img.jpg">Bathroom</button>
+    <button role="tab" aria-selected="false" data-after="Reno.jpg">Exterior</button>
+  </div>
+  <div class="ba-stage" style="--pos:50%">
+    <img class="ba-after" src="../src/assets/Images/renovation_img.jpg" alt="After renovation">
+    <div class="ba-before-wrap"><img class="ba-before" src="../src/assets/Images/renovation_img.jpg" alt="Before renovation (placeholder)"></div>
+    <span class="ba-tag before mono">BEFORE</span><span class="ba-tag after mono">AFTER</span>
+    <div class="ba-handle" aria-hidden="true"><span>⟷</span></div>
+    <input class="ba-range" type="range" min="0" max="100" value="50" aria-label="Before / after comparison">
+  </div>
+</section>
+
+<!-- ============ PROJECT MAP ============ -->
+<section class="map-sec" id="map">
+  <div class="section-head">
+    <p class="eyebrow mono">04 / Where we've built</p>
+    <h2 class="display big" data-split>Neighbourhoods<br>we've <span class="gold">rebuilt.</span></h2>
+  </div>
+  <div class="map-layout">
+    <div class="map-list">
+      <button class="area" data-area="0"><b class="display">30+</b><span><strong>Alamanda</strong><small class="mono">Sungai Choh, Rawang</small></span></button>
+      <button class="area" data-area="1"><b class="display">2</b><span><strong>Taman Anggerik</strong><small class="mono">Bukit Beruntung</small></span></button>
+      <button class="area" data-area="2"><b class="display">HQ</b><span><strong>Our office</strong><small class="mono">Puchong, Selangor</small></span></button>
+      <p class="mono more">+ more areas being added</p>
+    </div>
+    <div class="map-frame"><div id="leaflet"></div></div>
+  </div>
+</section>
+
+<!-- ============ PROCESS (horizontal) ============ -->
+<section class="process" id="process">
+  <div class="process-pin">
+    <div class="section-head">
+      <p class="eyebrow mono">05 / How we work</p>
+      <h2 class="display big">Four steps.<br>Zero guesswork.</h2>
+    </div>
+    <div class="ruler" aria-hidden="true"><div class="ruler-fill"></div></div>
+    <div class="process-track">
+      <article class="step"><b class="display num">01</b><h3 class="display">Free consultation</h3><p>WhatsApp or call. We talk through your needs, budget and timeline, free and with no obligation.</p></article>
+      <article class="step"><b class="display num">02</b><h3 class="display">Site visit &amp; quote</h3><p>We measure, assess, and send a detailed, transparent quotation within 48 hours.</p></article>
+      <article class="step"><b class="display num">03</b><h3 class="display">We build</h3><p>Our certified team gets to work, with regular progress updates and a clean site every day.</p></article>
+      <article class="step"><b class="display num">04</b><h3 class="display">Handover</h3><p>A final walkthrough together. The job is done only when you say it's done.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TEMPLE ALTARS ============ -->
+<section class="altar">
+  <svg class="mandala" viewBox="0 0 200 200" aria-hidden="true"></svg>
+  <div class="altar-inner">
+    <div class="altar-img" data-reveal><img src="../src/assets/Images/temple_img.jpg" alt="Hand-crafted temple altar"></div>
+    <div data-reveal>
+      <p class="eyebrow mono">06 / Specialist craft</p>
+      <h2 class="display big">Temple altars,<br><span class="gold">built with devotion.</span></h2>
+      <p class="lede">Few contractors take on sacred work. We do, with the care, proportion and detail it deserves.</p>
+      <a class="btn btn-gold magnetic" href="#contact"><span>Discuss an altar</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<section class="cta" id="contact">
+  <div class="hazard" aria-hidden="true"></div>
+  <div class="cta-inner">
+    <h2 class="display mega" data-split>Let's build<br>something.</h2>
+    <div class="cta-row">
+      <a class="btn btn-gold btn-xl magnetic" href="https://wa.me/60193777755" target="_blank" rel="noopener"><span>WhatsApp +60 19-377 7755</span></a>
+      <a class="btn btn-ghost btn-xl magnetic" href="tel:+60193777755"><span>Call us</span></a>
+    </div>
+    <p class="mono cta-note">Free site visit · Quote within 48 hours · Mon–Sat</p>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="brand"><img src="../src/assets/Images/sjss_logo.png" alt="" width="40" height="40"><span><b>SJ SUNRISE SERVICES</b><small>&amp; Sinar Jasa Trading</small></span></div>
+    <div class="badges"><img src="../src/assets/Images/ssm_logo.png" alt="SSM registered"><img src="../src/assets/Images/cidb_logo.png" alt="CIDB registered"></div>
+    <p class="mono">© 2026 SJ Sunrise Services · Puchong, Selangor · Prototype build</p>
+  </div>
+</footer>
+
+<a class="fab" href="https://wa.me/60193777755" target="_blank" rel="noopener" aria-label="WhatsApp us">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8 0-1.4.7-2 1-2.3.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3Z"/></svg>
+</a>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="proto.js"></script>
+</body>
+</html>

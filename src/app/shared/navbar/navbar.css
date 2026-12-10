@@ -1,289 +1,82 @@
-/* ===================================================================
-   NAVBAR — the primary glass surface.
-
-   Over the hero it is fully transparent so the video reads. Once scrolled
-   (or on any inner page) it lifts into a floating glass pill inset from the
-   viewport edges. Glass is used here because the bar genuinely floats over
-   moving media — the one place a frosted panel is physically justified.
-   =================================================================== */
-
+/* Floating bar, blurred over the page. Bold construction look (2026-12). */
 .navbar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: var(--z-nav);
-  padding: 0 clamp(16px, 4vw, 40px);
-  transition: top var(--t-slow) ease, padding var(--t-slow) ease;
+  position: fixed; z-index: var(--z-nav);
+  top: 14px; left: var(--gutter); right: var(--gutter);
+  transition: top .35s var(--ease-out-x);
 }
-
 .nav-shell {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  height: 72px;
-  max-width: 1320px;
-  margin: 0 auto;
-  padding: 0 clamp(14px, 2vw, 26px);
-  border: 1px solid transparent;
-  border-radius: var(--r-pill);
-  transition:
-    background var(--t-slow) ease,
-    box-shadow var(--t-slow) ease,
-    border-color var(--t-slow) ease,
-    backdrop-filter var(--t-slow) ease;
+  max-width: var(--site-max); margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 10px 12px 10px 16px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  transition: box-shadow .35s, background-color .5s;
 }
+.navbar.is-scrolled .nav-shell { box-shadow: var(--shadow-md); }
 
-/* --- Glass state --- */
-.navbar.is-glass { top: 14px; }
+.brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); }
+.brand img { width: 40px; height: 40px; object-fit: contain; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.05; margin-left: 4px; }
+.brand-text b { font: 900 20px var(--font-display); font-stretch: 75%; letter-spacing: .02em; }
+.brand-text small { font: 10px var(--font-mono); color: var(--ink-muted); }
 
-.navbar.is-glass .nav-shell {
-  /* 0.82 alpha, not the usual 0.1–0.2 — anything more transparent cannot
-     hold 4.5:1 text over arbitrary photography behind it. */
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  border-color: rgba(255, 255, 255, 0.55);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+.nav-links { display: flex; align-items: center; gap: 26px; }
+.nav-links a:not(.sj-btn) {
+  position: relative; text-decoration: none; color: var(--ink);
+  font: 700 13px var(--font-display); text-transform: uppercase; letter-spacing: .08em;
 }
-
-/* Browsers without backdrop-filter get an opaque bar rather than
-   unreadable text over video. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .navbar.is-glass .nav-shell { background: rgba(255, 255, 255, 0.97); }
+.nav-links a:not(.sj-btn)::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -5px; height: 2px; background: var(--gold);
+  transform: scaleX(0); transform-origin: right; transition: transform .35s var(--ease-out-x);
 }
+.nav-links a:not(.sj-btn):hover::after,
+.nav-links a.active::after { transform: scaleX(1); transform-origin: left; }
+.nav-links a.active { color: var(--gold-ink); }
+.idx { display: none; }
+.menu-cta { display: none !important; }
 
-/* --- Logo --- */
-.logo-link {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  text-decoration: none;
-  flex-shrink: 0;
-}
+.nav-actions { display: flex; align-items: center; gap: 10px; }
+.desk-cta { padding: 12px 18px; }
 
-.logo-link img {
-  height: 46px;
-  width: auto;
-  display: block;
-}
-
-/* --- Links --- */
-.nav-links {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.nav-links a {
-  position: relative;
-  color: #ffffff;
-  text-decoration: none;
-  font-family: 'Montserrat', sans-serif;
-  font-size: 0.82rem;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-  padding: 9px 14px;
-  border-radius: var(--r-pill);
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
-  transition: color var(--t-base) ease, background var(--t-base) ease;
-}
-
-.nav-links a:hover,
-.nav-links a.active { color: var(--gold-light); }
-
-/* Underline marks the current page without relying on colour alone. */
-.nav-links a.active::after {
-  content: '';
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 3px;
-  height: 2px;
-  border-radius: 2px;
-  background: currentColor;
-}
-
-.navbar.is-glass .nav-links a {
-  color: var(--ink);
-  text-shadow: none;
-}
-
-.navbar.is-glass .nav-links a:hover,
-.navbar.is-glass .nav-links a.active { color: var(--gold-ink); }
-
-.navbar.is-glass .nav-links a:hover { background: rgba(28, 28, 28, 0.05); }
-
-/* --- Quote button --- */
-.btn-call {
-  display: inline-flex !important;
-  align-items: center;
-  gap: 8px;
-  margin-left: 8px;
-  background: var(--gold);
-  color: var(--on-gold) !important;
-  border: 2px solid transparent;
-  padding: 10px 20px !important;
-  font-size: 0.82rem !important;
-  font-weight: 700 !important;
-  border-radius: var(--r-pill) !important;
-  text-shadow: none !important;
-  white-space: nowrap;
-  transition: background var(--t-base) ease, color var(--t-base) ease, transform var(--t-fast) ease;
-}
-
-.btn-call:hover {
-  background: var(--gold-ink);
-  color: #ffffff !important;
-  transform: translateY(-1px);
-}
-
-.btn-call.active::after { display: none; }
-
-/* --- Hamburger (mobile only) --- */
 .nav-toggle {
-  display: none;
-  flex-direction: column;
-  justify-content: center;
-  gap: 5px;
-  width: 46px;
-  height: 46px;
-  padding: 0;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: 14px;
-  cursor: pointer;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  transition: background var(--t-base) ease;
+  display: none; width: 44px; height: 40px; padding: 0; border: 2px solid var(--ink); background: transparent; cursor: pointer;
+  flex-direction: column; align-items: center; justify-content: center; gap: 6px;
 }
+.nav-toggle .bar { width: 20px; height: 2px; background: var(--ink); transition: transform .35s var(--ease-out-x); }
+.is-menu-open .nav-toggle .bar:first-child { transform: translateY(4px) rotate(45deg); }
+.is-menu-open .nav-toggle .bar:last-child { transform: translateY(-4px) rotate(-45deg); }
 
-.nav-toggle .bar {
-  display: block;
-  width: 20px;
-  height: 2px;
-  margin: 0 auto;
-  border-radius: 2px;
-  background: #ffffff;
-  transition: transform var(--t-base) ease, opacity var(--t-fast) ease;
-}
+.nav-scrim { display: none; }
 
-.navbar.is-glass .nav-toggle {
-  background: rgba(28, 28, 28, 0.05);
-  border-color: rgba(28, 28, 28, 0.16);
-}
-
-.navbar.is-glass .nav-toggle .bar { background: var(--ink); }
-
-/* Morph into a close cross while the menu is open. */
-.navbar.is-menu-open .nav-toggle .bar:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-.navbar.is-menu-open .nav-toggle .bar:nth-child(2) { opacity: 0; }
-.navbar.is-menu-open .nav-toggle .bar:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-
-/* Full-screen dismiss target behind the open menu. */
-.nav-scrim {
-  position: fixed;
-  inset: 0;
-  z-index: calc(var(--z-nav) - 1);
-  border: none;
-  padding: 0;
-  background: rgba(12, 12, 12, 0.45);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
-  cursor: default;
-}
-
-/* ===================================================================
-   MOBILE
-   =================================================================== */
-@media (max-width: 900px) {
-  .navbar { top: 10px; padding: 0 12px; }
-
-  .nav-shell {
-    height: 64px;
-    padding: 0 12px 0 16px;
-  }
-
-  /* Inner pages and scrolled state both read as glass on mobile, where the
-     bar sits over content far more often than over the hero. */
-  .navbar .nav-shell {
-    background: rgba(255, 255, 255, 0.82);
-    backdrop-filter: blur(20px) saturate(180%);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    border-color: rgba(255, 255, 255, 0.55);
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
-  }
-
-  .navbar .nav-links a { color: var(--ink); text-shadow: none; }
-  .navbar .nav-toggle {
-    display: flex;
-    background: rgba(28, 28, 28, 0.05);
-    border-color: rgba(28, 28, 28, 0.16);
-  }
-  .navbar .nav-toggle .bar { background: var(--ink); }
-
-  .logo-link img { height: 38px; }
-
-  /* Closed: removed from layout, so it is also out of the tab order. */
+@media (max-width: 1080px) {
+  .nav-toggle { display: flex; }
+  .desk-cta { display: none; }
   .nav-links {
-    display: none;
-    position: absolute;
-    top: calc(100% + 10px);
-    left: 0;
-    right: 0;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 2px;
-    padding: 14px;
-    background: rgba(255, 255, 255, 0.94);
-    backdrop-filter: blur(24px) saturate(180%);
-    -webkit-backdrop-filter: blur(24px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.6);
-    border-radius: 22px;
-    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.2);
+    display: none; position: fixed; inset: 0; z-index: -1;
+    flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px;
+    padding: 100px var(--gutter) 40px; background: var(--bg);
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 32px 32px;
   }
-
-  .navbar.is-menu-open .nav-links {
-    display: flex;
-    animation: navMenuIn var(--t-base) cubic-bezier(0.22, 1, 0.36, 1);
+  .is-menu-open .nav-links { display: flex; animation: menu-in .5s var(--ease-out-x) both; }
+  .nav-links a:not(.sj-btn) {
+    display: flex; align-items: baseline; gap: 14px;
+    font-weight: 900; font-stretch: 72%; font-size: clamp(44px, 11vw, 84px); line-height: 1; letter-spacing: 0;
   }
-
-  .nav-links a {
-    /* 48px tall — comfortably above the 44px touch-target minimum. */
-    padding: 14px 16px;
-    border-radius: 12px;
-    font-size: 0.95rem;
-    text-align: left;
-  }
-
-  .nav-links a.active {
-    background: var(--gold-wash);
-    color: var(--gold-ink);
-  }
-
-  .nav-links a.active::after { display: none; }
-
-  .btn-call {
-    justify-content: center;
-    margin: 8px 0 0 0;
-    padding: 15px 20px !important;
-    font-size: 0.9rem !important;
-    border-radius: 12px !important;
-  }
+  .nav-links a:not(.sj-btn)::after { bottom: 0; height: 4px; }
+  .idx { display: inline; font: 400 13px var(--font-mono); color: var(--ink-muted); }
+  .menu-cta { display: inline-flex !important; margin-top: 26px; }
 }
-
-@keyframes navMenuIn {
-  from { opacity: 0; transform: translateY(-10px); }
-  to   { opacity: 1; transform: translateY(0); }
+@media (max-width: 560px) {
+  .brand-sinar, .brand-text small { display: none; }
+  .brand img { width: 32px; height: 32px; }
+  .nav-shell { padding: 8px 8px 8px 12px; }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .navbar,
-  .nav-shell,
-  .nav-toggle .bar,
-  .navbar.is-menu-open .nav-links {
-    transition: none !important;
-    animation: none !important;
-  }
+@keyframes menu-in { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@media (prefers-reduced-motion: reduce) { .is-menu-open .nav-links { animation: none; } }
+/* backdrop-filter makes the shell the containing block for position:fixed
+   children, which would trap the full-screen menu inside the bar. */
+@media (max-width: 1080px) {
+  .is-menu-open .nav-shell { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg); }
 }

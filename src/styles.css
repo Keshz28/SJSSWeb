@@ -110,9 +110,9 @@
   --on-gold-muted:   #3D3423;  /* secondary text on a gold fill — 5.3:1 */
 
   /* Surfaces */
-  --bg:              #FFFFFF;
-  --bg-alt:          #F8F8F8;
-  --bg-header:       #F5F5F5;
+  --bg:              #F6F3EC;  /* warm concrete-paper (redesign 2026-12) */
+  --bg-alt:          #ECE7DC;
+  --bg-header:       #ECE7DC;
 
   /* Ink */
   --ink:             #1C1C1C;
@@ -164,6 +164,72 @@
   /* Shared page gutter and content width. */
   --page-max: 1180px;
   --gutter: clamp(18px, 4vw, 40px);
+
+  /* ---- Redesign tokens (bold construction look, 2026-12) ---- */
+  --panel:       #FFFFFF;                 /* cards sitting on --bg */
+  --line:        rgba(17, 17, 17, .14);   /* hairlines on the new sections */
+  --grid:        rgba(17, 17, 17, .055);  /* blueprint grid paper */
+  --plan:        #1B1B1B;                 /* blueprint line colour */
+  --plan-accent: #A07830;
+  --plan-fill:   rgba(200, 168, 74, .16);
+  --plan-glow:   none;
+  --hazard-b:    #111111;                 /* dark half of the gold hazard stripe */
+  --shadow-xl:   0 30px 80px rgba(30, 25, 10, .16);
+  --font-display: 'Archivo', 'Arial Narrow', sans-serif;
+  --font-mono:    'JetBrains Mono', ui-monospace, Menlo, monospace;
+  --ease-out-x:   cubic-bezier(.7, 0, .2, 1);
+  --site-max:     1320px;
+  color-scheme: light;
+}
+
+/* ===================================================================
+   DARK THEME — "sunset". Set on <html data-theme="dark"> by the inline
+   script in index.html and by ThemeService. Only tokens change here, so
+   anything built on tokens follows automatically.
+   =================================================================== */
+[data-theme="dark"] {
+  --gold-ink:        #E8C86A;  /* gold text on dark — 11:1 on --bg */
+  --gold-wash:       #1E1B12;
+  --gold-border:     #4A3F22;
+
+  --bg:              #0D0D0C;
+  --bg-alt:          #161613;
+  --bg-header:       #161613;
+
+  --ink:             #F2EEE3;
+  --ink-body:        #D3CDBE;
+  --ink-muted:       #A6A091;  /* 7.4:1 on --bg */
+  --rule:            #2C2B27;
+
+  --footer-bg:       #070707;
+  --media-bed:       #0D0D0C;
+
+  --focus-ring:      #F0E4B0;
+
+  --shadow-sm: 0 4px 20px rgba(0,0,0,0.35);
+  --shadow-md: 0 12px 35px rgba(0,0,0,0.45);
+  --shadow-lg: 0 20px 60px rgba(0,0,0,0.55);
+
+  --panel:       #1A1A17;
+  --line:        rgba(242, 238, 227, .14);
+  --grid:        rgba(232, 200, 106, .07);
+  --plan:        #E8C86A;
+  --plan-accent: #FFE29A;
+  --plan-fill:   rgba(232, 200, 106, .10);
+  --plan-glow:   drop-shadow(0 0 6px rgba(232, 200, 106, .55));
+  --hazard-b:    #0D0D0C;
+  --shadow-xl:   0 30px 80px rgba(0, 0, 0, .55);
+  color-scheme: dark;
+}
+
+/* The admin panel stays light whatever the public-site theme is. */
+.admin-shell {
+  --gold-ink: #8A6526; --gold-wash: #FBF6E6; --gold-border: #E4D08A;
+  --bg: #FFFFFF; --bg-alt: #F8F8F8; --bg-header: #F5F5F5;
+  --ink: #1C1C1C; --ink-body: #444444; --ink-muted: #5A5A5A; --rule: #EBEBEB;
+  --focus-ring: #1C1C1C;
+  --panel: #FFFFFF; --line: rgba(17,17,17,.14);
+  color-scheme: light;
 }
 
 @media (max-width: 900px) {
@@ -217,8 +283,9 @@ html, body {
   padding: 0;
   width: 100%;
   max-width: 100vw;
-  overflow-x: hidden;
+  overflow-x: clip;
   background-color: var(--bg);
+  transition: background-color .5s ease, color .5s ease;
   font-family: 'Open Sans', sans-serif;
   box-sizing: border-box;
   color: var(--ink);
@@ -247,10 +314,6 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: var(--r-sm);
 }
 
-/* The footer is near-black, where a dark ring would disappear. */
-.footer-section :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline-color: var(--focus-ring-dark-surface);
-}
 
 /* Cards promoted to buttons via role="button" need the same affordance. */
 [role='button'] { cursor: pointer; }
@@ -380,100 +443,6 @@ body.nav-menu-open {
   }
 }
 
-/* --- FOOTER (Shared across all pages) --- */
-.footer-section {
-  background-color: var(--footer-bg);
-  color: var(--footer-ink);
-  padding: 60px 50px 20px 50px;
-}
-
-.footer-container {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  border-bottom: 1px solid var(--footer-rule);
-  padding-bottom: 40px;
-  margin-bottom: 20px;
-  gap: 40px;
-}
-
-.footer-col h2 {
-  color: var(--gold);
-  margin-bottom: 25px;
-  font-size: 1.1rem;
-  letter-spacing: 0.5px;
-}
-
-.info-item, .socials {
-  display: flex;
-  align-items: center;
-  margin-bottom: 15px;
-}
-
-.info-item .icon, .socials .icon {
-  font-size: 1.1rem;
-  margin-right: 15px;
-  color: var(--gold);
-  flex-shrink: 0;
-}
-
-.footer-link {
-  color: var(--footer-ink);
-  text-decoration: none;
-  transition: color var(--t-base);
-}
-
-.footer-link:hover { color: var(--gold-light); }
-
-.right-col {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 20px;
-}
-
-.footer-nav-links {
-  display: flex;
-  gap: 25px;
-}
-
-.footer-nav-links a {
-  color: var(--footer-ink);
-  text-decoration: none;
-  font-size: 0.9rem;
-  transition: color var(--t-base);
-}
-
-.footer-nav-links a:hover { color: var(--gold-light); }
-
-.btn-footer-rect {
-  display: inline-block;
-  background-color: var(--gold);
-  border: none;
-  /* Dark ink on gold — white here was 2.3:1 and failed AA. */
-  color: var(--on-gold);
-  padding: 12px 32px;
-  text-decoration: none;
-  text-transform: uppercase;
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 1px;
-  border-radius: var(--r-sm);
-  transition: background var(--t-fast), color var(--t-fast);
-  font-family: 'Montserrat', sans-serif;
-}
-
-.btn-footer-rect:hover {
-  background-color: var(--gold-light);
-  color: var(--on-gold);
-}
-
-.copyright {
-  text-align: left;
-  font-size: 0.8rem;
-  color: var(--footer-ink-dim);
-}
-
 /* --- PAGE HEADER SHARED --- */
 .page-header-bar {
   background: var(--bg-header);
@@ -589,3 +558,49 @@ body.nav-menu-open {
 
   .page-header-bar h1 { font-size: 2rem; }
 }
+
+
+/* ===================================================================
+   REDESIGN UTILITIES (2026-12) — shared by the new navbar, footer and
+   home page. Prefixed sj- so they never collide with the old page CSS.
+   =================================================================== */
+.sj-display {
+  font-family: var(--font-display); font-weight: 900; font-stretch: 72%;
+  text-transform: uppercase; line-height: .86; letter-spacing: -.01em;
+}
+.sj-mono { font-family: var(--font-mono); letter-spacing: .04em; }
+.sj-gold { color: var(--gold-ink); }
+.sj-outline { color: transparent; -webkit-text-stroke: 2px var(--ink); }
+.sj-eyebrow {
+  display: flex; align-items: center; gap: 10px; margin: 0 0 18px;
+  font: 400 12px/1.4 var(--font-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-muted);
+}
+.sj-hazard { height: 14px; background: repeating-linear-gradient(-45deg, var(--gold) 0 14px, var(--hazard-b) 14px 28px); }
+
+/* Buttons: hard-edged, a hazard-stripe wipe on hover. */
+.sj-btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 16px 26px; border: 2px solid var(--ink); overflow: hidden; isolation: isolate;
+  font: 800 14px/1 var(--font-display); font-stretch: 85%; text-transform: uppercase; letter-spacing: .08em;
+  text-decoration: none; cursor: pointer; transition: color .3s, transform .25s var(--ease-out-x);
+}
+.sj-btn > * { position: relative; z-index: 1; }
+.sj-btn::before {
+  content: ''; position: absolute; inset: 0; z-index: 0; transform: translateY(101%);
+  transition: transform .45s var(--ease-out-x);
+  background: repeating-linear-gradient(-45deg, var(--gold) 0 14px, var(--hazard-b) 14px 28px);
+}
+.sj-btn:hover::before { transform: translateY(0); }
+.sj-btn:hover { color: #FFFFFF; text-shadow: 0 1px 2px #000; }
+.sj-btn--gold { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
+.sj-btn--ghost { background: transparent; color: var(--ink); }
+.sj-btn--xl { padding: 22px 34px; font-size: 16px; }
+
+/* Theme switch: the new view cross-fades in a circle from the toggle. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+/* Lenis smooth scroll (home page) — recommended base rules. */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }

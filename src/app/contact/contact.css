@@ -104,7 +104,7 @@ a.info-item:hover {
 }
 
 a.info-item:hover .info-icon-wrap {
-  background: rgba(255,255,255,0.72);
+  background: color-mix(in srgb, var(--panel) 72%, transparent);
   transform: scale(1.08);
 }
 
@@ -196,7 +196,7 @@ a.info-item:hover .info-icon-wrap {
 /* ===== RIGHT: QUOTE FORM ===== */
 .form-box {
   flex: 1;
-  background: #fff;
+  background: var(--panel);
   padding: 60px 50px;
   display: flex;
   flex-direction: column;
@@ -247,7 +247,7 @@ a.info-item:hover .info-icon-wrap {
   padding: 12px 14px;
   border: 1.5px solid #E2E2E2;
   border-radius: 8px;
-  background: #FAFAFA;
+  background: var(--bg-alt);
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
   width: 100%;
 }
@@ -259,7 +259,7 @@ a.info-item:hover .info-icon-wrap {
 .field textarea:focus {
   outline: none;
   border-color: var(--gold-ink);
-  background: #fff;
+  background: var(--panel);
   box-shadow: 0 0 0 3px rgba(200,168,74,0.15);
 }
 
@@ -342,7 +342,7 @@ a.info-item:hover .info-icon-wrap {
 }
 
 .faq-item {
-  background: #fff;
+  background: var(--panel);
   border: 1px solid #ECECEC;
   border-radius: 12px;
   overflow: hidden;

@@ -1,205 +1,180 @@
 <app-navbar [overlayHero]="true" />
 
-<!-- HERO SECTION -->
-<section class="hero-section" id="main-content" tabindex="-1">
-  @if (videoEnabled()) {
-    <!-- `muted` MUST be a property binding, not the bare attribute. The
-         attribute reflects `defaultMuted`, which only applies to elements the
-         HTML parser creates — this one is built by Angular after hydration, so
-         the attribute alone leaves muted=false and the browser's autoplay
-         policy silently refuses to start it, stranding visitors on the poster. -->
-    <video
-      #heroVideo
-      class="hero-video"
-      [src]="currentVideoUrl"
-      [poster]="heroPoster"
-      preload="auto"
-      autoplay
-      [muted]="true"
-      playsinline
-      aria-hidden="true"
-      (loadeddata)="playHero()"
-      (ended)="onVideoEnded()">
-    </video>
-  } @else {
-    <!-- Not aria-hidden: this is the page's main image and its alt text is a
-         real crawl target, unlike the video branch which has no text value. -->
-    <img class="hero-video" [src]="heroPoster"
-         alt="Renovation floor plan and tape measure on a work surface — SJ Sunrise Services planning a Klang Valley project"
-         fetchpriority="high" appImgFallback>
-  }
-  <div class="hero-overlay"></div>
-  <div class="hero-content">
-    <span class="hero-eyebrow">Malaysia's Trusted Renovation Partner</span>
-    <h1>We Build <span class="accent">Better</span> Spaces</h1>
-    <p>From full home renovations to temple altars — SJ Sunrise Services & Sinar Jasa Trading deliver quality workmanship that lasts.</p>
-    <div class="hero-cta-group">
-      <a routerLink="/projects" class="btn-primary">View Our Work</a>
-      <a href="https://wa.me/60193777755" target="_blank" class="btn-outline-white">WhatsApp Us</a>
-    </div>
-  </div>
-</section>
+<!-- Tape-measure scroll progress -->
+<div class="tape" aria-hidden="true"><div class="tape-fill"></div></div>
 
-<!-- STATS BANNER -->
-<section class="stats-banner">
-  <div class="stat-item" appReveal="up" [revealDelay]="0">
-    <span class="stat-number" [appCountUp]="10" suffix="+"></span>
-    <span class="stat-label">Years of Experience</span>
-  </div>
-  <div class="stat-item" appReveal="up" [revealDelay]="120">
-    <span class="stat-number" [appCountUp]="200" suffix="+"></span>
-    <span class="stat-label">Projects Completed</span>
-  </div>
-  <div class="stat-item" appReveal="up" [revealDelay]="240">
-    <span class="stat-number" [appCountUp]="7"></span>
-    <span class="stat-label">Service Categories</span>
-  </div>
-  <div class="stat-item" appReveal="up" [revealDelay]="360">
-    <span class="stat-number" [appCountUp]="100" suffix="%"></span>
-    <span class="stat-label">SSM & CIDB Licensed</span>
-  </div>
-</section>
+<main class="home" id="main-content" tabindex="-1">
 
-<!-- SERVICES PREVIEW -->
-<section class="services-preview">
-  <div class="section-inner split-layout">
-    <div class="split-img" appReveal="left">
-      <img src="/assets/Images/services_img.jpg" alt="Renovation in progress"
-           loading="lazy" decoding="async">
+  <!-- ============ HERO: blueprint → reality ============ -->
+  <section class="hero" id="hero">
+    <div class="hero-grid" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="sj-eyebrow"><span class="dot"></span> SSM &amp; CIDB registered · Klang Valley</p>
+        <h1 class="sj-display hero-title" aria-label="We build better spaces.">
+          <span class="line"><span class="split">We build</span></span>
+          <span class="line"><span class="split sj-outline">better</span></span>
+          <span class="line"><span class="split sj-gold">spaces.</span></span>
+        </h1>
+        <div class="hero-swap">
+          <p class="hero-sub swap-a">Every project starts as a drawing. Scroll, and watch one of ours come to life.</p>
+          <p class="hero-sub swap-b sj-mono">FROM PLAN → TO REALITY. <a href="#tour" (click)="jump($event, 'tour')">Now walk through it ↓</a></p>
+        </div>
+        <div class="hero-cta">
+          <a class="sj-btn sj-btn--gold" href="#tour" (click)="jump($event, 'tour')"><span>Step inside a home</span></a>
+          <a class="sj-btn sj-btn--ghost" [href]="whatsapp" target="_blank" rel="noopener"><span>WhatsApp us</span></a>
+        </div>
+      </div>
+      <app-blueprint aria-label="Floor plan of Vincent House, drawing JR0080, rising into 3D" role="img" />
     </div>
-    <div class="split-text" appReveal="right">
-      <span class="eyebrow">What We Do</span>
-      <h2>Comprehensive Renovation & Maintenance Services</h2>
-      <p>We handle the full spectrum — from structural engineering and plumbing to intricate temple altar craftsmanship. Every project gets the same standard of care.</p>
-      <ul class="service-list">
-        <li><span class="check">✓</span> Engineering Jobs</li>
-        <li><span class="check">✓</span> Building Maintenance</li>
-        <li><span class="check">✓</span> Renovation</li>
-        <li><span class="check">✓</span> Plumbing & Electrical</li>
-        <li><span class="check">✓</span> Cleaning Services & Landscaping</li>
-        <li><span class="check">✓</span> Aircond Services</li>
-        <li><span class="check">✓</span> Temple Altars</li>
-      </ul>
-      <a routerLink="/services" class="btn-primary">Explore All Services</a>
-    </div>
-  </div>
-</section>
+    <div class="readout sj-mono" aria-hidden="true"></div>
+    <div class="scroll-cue sj-mono" aria-hidden="true">SCROLL TO BUILD <i></i></div>
+  </section>
 
-<!-- WHY CHOOSE US -->
-<section class="features-section">
-  <div class="section-inner">
-    <div class="section-title-block" appReveal="up">
-      <span class="eyebrow">Why Choose Us</span>
-      <h2>Built on Trust, Delivered with Precision</h2>
-    </div>
-    <div class="features-grid">
-      <div class="feature-card" appReveal="up" [revealDelay]="0">
-        <div class="feature-icon"><app-icon name="hard-hat" [size]="34" /></div>
-        <h3>Vast Experience</h3>
-        <p>Over a decade of hands-on experience across residential and commercial renovation projects throughout Klang Valley.</p>
-      </div>
-      <div class="feature-card" appReveal="up" [revealDelay]="120">
-        <div class="feature-icon"><app-icon name="users" [size]="34" /></div>
-        <h3>Professional Team</h3>
-        <p>Our skilled workforce is trained, certified, and dedicated to delivering the highest standard of craftsmanship on every job.</p>
-      </div>
-      <div class="feature-card" appReveal="up" [revealDelay]="240">
-        <div class="feature-icon"><app-icon name="award" [size]="34" /></div>
-        <h3>High Finish Quality</h3>
-        <p>We never cut corners. Every surface, fitting and finish is completed to meet and exceed client expectations.</p>
-      </div>
-      <div class="feature-card" appReveal="up" [revealDelay]="360">
-        <div class="feature-icon"><app-icon name="clipboard-check" [size]="34" /></div>
-        <h3>Sustainable & Accountable</h3>
-        <p>Fully registered with SSM and CIDB, we operate with complete transparency and responsibility in every project.</p>
+  <!-- ============ MARQUEE ============ -->
+  <section class="marquee-band" aria-label="What we do">
+    <div class="sj-hazard" aria-hidden="true"></div>
+    <div class="marquee">
+      <div class="marquee-track sj-display">
+        @for (pass of [0, 1]; track pass) {
+          @for (s of services(); track s.id) {
+            <span [attr.aria-hidden]="pass === 1 ? 'true' : null">{{ s.title }}</span><i aria-hidden="true">✦</i>
+          }
+        }
       </div>
     </div>
-  </div>
-</section>
+    <div class="sj-hazard" aria-hidden="true"></div>
+  </section>
 
-<!-- HOW WE WORK -->
-<section class="process-section">
-  <div class="section-inner">
-    <div class="section-title-block centered" appReveal="up">
-      <span class="eyebrow">Our Process</span>
-      <h2>Simple, Transparent, Reliable</h2>
-      <p class="section-subtitle">From first call to final handover — here's how we make it easy for you.</p>
-    </div>
-    <div class="process-steps">
-      <div class="process-step" appReveal="up" [revealDelay]="0">
-        <div class="step-number">01</div>
-        <div class="step-icon"><app-icon name="phone" [size]="30" /></div>
-        <h3>Free Consultation</h3>
-        <p>Contact us via WhatsApp or call. We discuss your needs, budget, and timeline — completely free, no obligation.</p>
-      </div>
-      <div class="process-connector"></div>
-      <div class="process-step" appReveal="up" [revealDelay]="150">
-        <div class="step-number">02</div>
-        <div class="step-icon"><app-icon name="ruler" [size]="30" /></div>
-        <h3>Site Visit & Quote</h3>
-        <p>We visit your property, assess the scope of work, and provide a detailed, transparent quotation within 48 hours.</p>
-      </div>
-      <div class="process-connector"></div>
-      <div class="process-step" appReveal="up" [revealDelay]="300">
-        <div class="step-number">03</div>
-        <div class="step-icon"><app-icon name="hammer" [size]="30" /></div>
-        <h3>We Build</h3>
-        <p>Our certified team gets to work with regular progress updates. We keep the site clean and stay on schedule.</p>
-      </div>
-      <div class="process-connector"></div>
-      <div class="process-step" appReveal="up" [revealDelay]="450">
-        <div class="step-number">04</div>
-        <div class="step-icon"><app-icon name="check-circle" [size]="30" /></div>
-        <h3>Handover</h3>
-        <p>We do a final walkthrough with you, address any touch-ups, and only consider the job done when you're satisfied.</p>
-      </div>
-    </div>
-  </div>
-</section>
+  <!-- ============ STATS ============ -->
+  <section class="stats" aria-label="In numbers">
+    <div class="stat" appReveal="up" [revealDelay]="0"><b class="sj-display" [appCountUp]="10" suffix="+"></b><span class="sj-mono">Years on site</span></div>
+    <div class="stat" appReveal="up" [revealDelay]="100"><b class="sj-display" [appCountUp]="200" suffix="+"></b><span class="sj-mono">Projects completed</span></div>
+    <div class="stat" appReveal="up" [revealDelay]="200"><b class="sj-display" [appCountUp]="30" suffix="+"></b><span class="sj-mono">Homes in Alamanda alone</span></div>
+    <div class="stat" appReveal="up" [revealDelay]="300"><b class="sj-display" [appCountUp]="services().length"></b><span class="sj-mono">Trades under one roof</span></div>
+  </section>
 
-<!-- FEATURED PROJECTS -->
-<section class="featured-projects">
-  <div class="section-inner">
-    <div class="section-title-block centered" appReveal="up">
-      <span class="eyebrow">Our Work</span>
-      <h2>Featured Projects</h2>
-      <p class="section-subtitle">A glimpse of what we've built for our clients across Malaysia.</p>
+  <!-- ============ SERVICES ============ -->
+  <section class="services" id="services">
+    <div class="section-head">
+      <p class="sj-eyebrow">01 / What we do</p>
+      <h2 class="sj-display big" data-wipe>One call.<br>Every trade.</h2>
     </div>
-    <div class="project-preview-grid" [class.is-pair]="featuredProjects().length === 2">
-      @for (project of featuredProjects(); track project.id; let i = $index) {
-        <a class="project-preview-card"
-           [routerLink]="['/projects', toSlug(project)]"
-           appReveal="scale" [revealDelay]="i * 140">
-          <img [src]="project.thumb" [alt]="project.title"
-               loading="lazy" decoding="async" appImgFallback>
-          <div class="project-preview-overlay">
-            @if (project.category) {
-              <span class="project-preview-cat">{{ project.category }}</span>
-            }
-            <span class="project-preview-title">{{ project.title }}</span>
+    <ol class="svc-list">
+      @for (s of services(); track s.id; let i = $index) {
+        <li>
+          <a [routerLink]="['/services', toSlug(s)]" [attr.data-img]="s.image">
+            <span class="sj-mono n">{{ (i + 1).toString().padStart(2, '0') }}</span>
+            <span class="sj-display t">{{ s.title }}</span>
+            <span class="d">{{ tagline(s) }}</span>
+            <span class="arr" aria-hidden="true">↗</span>
+          </a>
+        </li>
+      }
+    </ol>
+    <div class="svc-float" aria-hidden="true"><img alt=""></div>
+  </section>
+
+  <!-- ============ 3D TOUR ============ -->
+  <section class="tour" id="tour">
+    <div class="section-head">
+      <p class="sj-eyebrow">02 / Walk through your future home</p>
+      <h2 class="sj-display big" data-wipe>Don't imagine it.<br><span class="sj-gold">Walk it.</span></h2>
+      <p class="lede">This is Vincent House (JR0080), built in 3D from the real drawing. Switch interior styles, walk it in first person, or take the 30-second tour. Dark mode turns the house to evening.</p>
+    </div>
+    <app-house-tour />
+  </section>
+
+  <!-- ============ FEATURED PROJECTS ============ -->
+  @if (featuredProjects().length > 0) {
+  <section class="work">
+    <div class="section-head head-row">
+      <div>
+        <p class="sj-eyebrow">03 / Recent work</p>
+        <h2 class="sj-display big" data-wipe>Built, handed<br>over, <span class="sj-gold">lived in.</span></h2>
+      </div>
+      <a routerLink="/projects" class="sj-btn sj-btn--ghost"><span>All projects</span></a>
+    </div>
+    <div class="work-grid" [class.is-pair]="featuredProjects().length === 2">
+      @for (p of featuredProjects(); track p.id; let i = $index) {
+        <a class="work-card" [routerLink]="['/projects', toSlug(p)]" appReveal="up" [revealDelay]="i * 120">
+          <div class="work-img"><img [src]="p.thumb" [alt]="p.title" loading="lazy" decoding="async" appImgFallback></div>
+          <div class="work-meta">
+            @if (p.category) { <span class="sj-mono cat">{{ p.category }}</span> }
+            <span class="sj-display title">{{ p.title }}</span>
           </div>
         </a>
       }
     </div>
-    <div class="projects-cta" appReveal="up">
-      <a routerLink="/projects" class="btn-primary">View All Projects</a>
-    </div>
-  </div>
-</section>
+  </section>
+  }
 
-<!-- TESTIMONIALS -->
-@if (testimonials().length > 0) {
-<section class="testimonials-section">
-  <div class="section-inner">
-    <div class="section-title-block centered" appReveal="up">
-      <span class="eyebrow">Client Reviews</span>
-      <h2>What Our Clients Say</h2>
+  <!-- ============ BEFORE / AFTER ============ -->
+  @if (transformations().length > 0) {
+  @let t = currentTransformation();
+  <section class="ba" id="before-after">
+    <div class="section-head">
+      <p class="sj-eyebrow">04 / Before → After</p>
+      <h2 class="sj-display big" data-wipe>Drag to see<br>the difference.</h2>
+    </div>
+    @if (transformations().length > 1) {
+      <div class="ba-tabs" role="tablist" aria-label="Transformations">
+        @for (item of transformations(); track item.id; let i = $index) {
+          <button type="button" role="tab" [attr.aria-selected]="baIndex() === i" (click)="baIndex.set(i)">{{ item.caption }}</button>
+        }
+      </div>
+    }
+    @if (t) {
+    <div class="ba-stage" [style.--pos]="baPos() + '%'">
+      <img class="ba-img" [src]="t.afterSrc" [alt]="t.caption + ' — after'" loading="lazy" appImgFallback>
+      <div class="ba-before"><img class="ba-img" [src]="t.beforeSrc" [alt]="t.caption + ' — before'" loading="lazy" appImgFallback></div>
+      <span class="ba-tag is-before sj-mono">BEFORE</span><span class="ba-tag is-after sj-mono">AFTER</span>
+      <div class="ba-handle" aria-hidden="true"><span>⟷</span></div>
+      <input class="ba-range" type="range" min="0" max="100" [value]="baPos()" (input)="onBa($event)"
+             aria-label="Before and after comparison: slide to reveal">
+    </div>
+    <p class="ba-caption sj-mono">{{ t.caption }}</p>
+    }
+  </section>
+  }
+
+  <!-- ============ PROJECT MAP ============ -->
+  <section class="map-sec" id="map">
+    <div class="section-head">
+      <p class="sj-eyebrow">05 / Where we've built</p>
+      <h2 class="sj-display big" data-wipe>Neighbourhoods<br>we've <span class="sj-gold">rebuilt.</span></h2>
+    </div>
+    <app-project-map />
+  </section>
+
+  <!-- ============ PROCESS (horizontal on desktop) ============ -->
+  <section class="process" id="process">
+    <div class="process-pin">
+      <div class="section-head">
+        <p class="sj-eyebrow">06 / How we work</p>
+        <h2 class="sj-display big">Four steps.<br>Zero guesswork.</h2>
+      </div>
+      <div class="ruler" aria-hidden="true"><div class="ruler-fill"></div></div>
+      <div class="process-track">
+        <article class="step"><b class="sj-display num">01</b><h3 class="sj-display">Free consultation</h3><p>WhatsApp or call. We talk through your needs, budget and timeline, free and with no obligation.</p></article>
+        <article class="step"><b class="sj-display num">02</b><h3 class="sj-display">Site visit &amp; quote</h3><p>We measure, assess, and send a detailed, transparent quotation within 48 hours.</p></article>
+        <article class="step"><b class="sj-display num">03</b><h3 class="sj-display">We build</h3><p>Our certified team gets to work, with regular progress updates and a clean site every day.</p></article>
+        <article class="step"><b class="sj-display num">04</b><h3 class="sj-display">Handover</h3><p>A final walkthrough together. The job is done only when you say it's done.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TESTIMONIALS ============ -->
+  @if (testimonials().length > 0) {
+  <section class="reviews">
+    <div class="section-head">
+      <p class="sj-eyebrow">07 / Client reviews</p>
+      <h2 class="sj-display big" data-wipe>Word on<br>the <span class="sj-gold">street.</span></h2>
     </div>
     <!-- Once there are more reviews than fit in a row the track scrolls itself.
          Hover, focus or a manual swipe pauses it. -->
-    <div class="testimonials-track"
+    <div class="reviews-track"
          #reviewTrack
-         appReveal="up"
          [class.is-carousel]="reviewsScroll()"
          [attr.tabindex]="reviewsScroll() ? 0 : null"
          [attr.role]="reviewsScroll() ? 'group' : null"
@@ -212,105 +187,52 @@
          (pointerup)="deferResumeReviews()"
          (pointercancel)="deferResumeReviews()">
       @for (review of testimonials(); track review.id) {
-        <figure class="testimonial-card">
+        <figure class="review">
+          <span class="quote sj-display" aria-hidden="true">“</span>
           <div class="stars" role="img" [attr.aria-label]="'Rated ' + review.rating + ' out of 5 stars'">{{ stars(review.rating) }}</div>
-          <blockquote>"{{ review.quote }}"</blockquote>
-          <figcaption class="reviewer">
-            <div class="reviewer-avatar" aria-hidden="true">{{ review.name.charAt(0) }}</div>
-            <div>
-              <strong>{{ review.name }}</strong>
-              <span>{{ review.location }}</span>
-            </div>
+          <blockquote>{{ review.quote }}</blockquote>
+          <figcaption>
+            <strong class="sj-display">{{ review.name }}</strong>
+            <span class="sj-mono">{{ review.location }}</span>
           </figcaption>
         </figure>
       }
     </div>
-  </div>
-</section>
-}
+  </section>
+  }
 
-<!-- BEFORE & AFTER -->
-@if (transformations().length > 0) {
-<section class="before-after-section">
-  <div class="section-inner">
-    <div class="section-title-block centered" appReveal="up">
-      <span class="eyebrow">Transformation</span>
-      <h2>Before & After</h2>
-      <p class="section-subtitle">Drag the slider on each photo to see the difference quality renovation makes.</p>
-    </div>
-    <div class="ba-grid" [class.is-single]="transformations().length === 1">
-      @for (item of transformations(); track item.id; let i = $index) {
-        <div [appReveal]="i === 0 ? 'left' : 'right'">
-          <app-before-after
-            [beforeSrc]="item.beforeSrc"
-            [afterSrc]="item.afterSrc"
-            [beforeAlt]="item.caption + ' — before'"
-            [afterAlt]="item.caption + ' — after'"
-            [caption]="item.caption" />
-        </div>
-      }
-    </div>
-  </div>
-</section>
-}
-
-<!-- CTA BANNER -->
-<section class="cta-banner">
-  <div class="cta-content" appReveal="scale">
-    <h2>Ready to Transform Your Space?</h2>
-    <p>Get a free site visit and no-obligation quote. We serve the entire Klang Valley.</p>
-    <div class="cta-buttons">
-      <a href="https://wa.me/60193777755" target="_blank" class="btn-cta-white">
-        <app-icon name="message-circle" [size]="18" /> WhatsApp Us Now
-      </a>
-      <a routerLink="/contact" class="btn-cta-outline">
-        Contact Us
-      </a>
-    </div>
-  </div>
-</section>
-
-<!-- ABOUT PREVIEW -->
-<section class="about-preview">
-  <div class="section-inner">
-    <div class="about-preview-grid">
-      <div class="about-preview-text" appReveal="left">
-        <span class="eyebrow">About Us</span>
-        <h2>SJ Sunrise Services & Sinar Jasa Trading</h2>
-        <p>
-          Built on more than a decade of hands-on experience carried over from our earlier
-          company, we reestablished in 2025 with the same team and a renewed focus on
-          professionalism, integrity, and consistent performance. Every project reflects
-          our responsibility to our clients, partners, and stakeholders.
-        </p>
-        <div class="profile-row">
-          <div class="mini-profile">
-            <img src="" alt="Mr. Surase Rajagopal" appImgFallback="Surase Rajagopal">
-            <span>Mr. Surase Rajagopal</span>
-          </div>
-          <div class="mini-profile">
-            <img src="/assets/Images/ProfileSelvi.jpeg" alt="Ms. Elan Selvi"
-                 loading="lazy" appImgFallback="Elan Selvi Govindasamy">
-            <span>Ms. Elan Selvi Govindasamy</span>
-          </div>
-        </div>
-        <a routerLink="/about" class="btn-secondary">Learn More About Us</a>
-      </div>
-      <div class="about-preview-cards" appReveal="right">
-        <div class="vm-card">
-          <div class="vm-icon"><app-icon name="target" [size]="26" /></div>
-          <h3>Vision</h3>
-          <p>To be a trusted and reliable service provider delivering quality workmanship and long-term value.</p>
-        </div>
-        <div class="vm-card accent-card">
-          <div class="vm-icon"><app-icon name="flag" [size]="26" /></div>
-          <h3>Mission</h3>
-          <p>To deliver professional services with high safety standards, timely completion, and client satisfaction at the core.</p>
-        </div>
+  <!-- ============ TEMPLE ALTARS ============ -->
+  <section class="altar">
+    <svg class="mandala" viewBox="0 0 200 200" aria-hidden="true">
+      @for (r of mandalaRings; track r) { <circle cx="100" cy="100" [attr.r]="r" /> }
+      @for (a of mandalaPetals; track a) { <path d="M100 100 Q 112 60 100 8 Q 88 60 100 100" [attr.transform]="'rotate(' + a + ' 100 100)'" /> }
+      @for (a of mandalaBeads; track a) { <circle cx="100" cy="34" r="8" [attr.transform]="'rotate(' + a + ' 100 100)'" /> }
+    </svg>
+    <div class="altar-inner">
+      <div class="altar-img" appReveal="left"><img src="/assets/Images/temple_img.jpg" alt="Hand-crafted temple altar by SJ Sunrise Services" loading="lazy"></div>
+      <div appReveal="right">
+        <p class="sj-eyebrow">08 / Specialist craft</p>
+        <h2 class="sj-display big">Temple altars,<br><span class="gold-light">built with devotion.</span></h2>
+        <p class="lede">Few contractors take on sacred work. We do, with the care, proportion and detail it deserves.</p>
+        <a class="sj-btn sj-btn--gold" routerLink="/contact"><span>Discuss an altar</span></a>
       </div>
     </div>
-  </div>
-</section>
+  </section>
+
+  <!-- ============ CTA ============ -->
+  <section class="cta" id="contact">
+    <div class="sj-hazard" aria-hidden="true"></div>
+    <div class="cta-inner">
+      <h2 class="sj-display mega">Let's build<br>something.</h2>
+      <div class="cta-row">
+        <a class="sj-btn sj-btn--xl cta-primary" [href]="whatsapp" target="_blank" rel="noopener"><span>WhatsApp +60 19-377 7755</span></a>
+        <a class="sj-btn sj-btn--xl cta-ghost" href="tel:+60193777755"><span>Call us</span></a>
+        <a class="sj-btn sj-btn--xl cta-ghost" routerLink="/contact"><span>Contact page</span></a>
+      </div>
+      <p class="sj-mono cta-note">Free site visit · Quote within 48 hours · Mon–Sat</p>
+    </div>
+  </section>
+</main>
 
 <app-footer />
 <app-whatsapp-fab />

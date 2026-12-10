@@ -69,3 +69,27 @@ export const BUSINESS = {
   postcode: '47130',
   country: 'MY',
 } as const;
+
+/**
+ * Areas shown on the home-page project map. One pin per area with a count,
+ * rather than one per job — many projects sit in the same estate.
+ *
+ * TODO(content): coordinates are approximate area centres; replace with exact
+ * ones, and add the remaining areas from the full project list.
+ */
+export interface ProjectArea {
+  name: string;
+  locality: string;
+  lat: number;
+  lng: number;
+  /** Short label on the pin, e.g. "30+" or "HQ". */
+  label: string;
+  note: string;
+  hq?: boolean;
+}
+
+export const PROJECT_AREAS: ProjectArea[] = [
+  { name: 'Alamanda', locality: 'Sungai Choh, Rawang', lat: 3.418, lng: 101.572, label: '30+', note: '30+ completed homes' },
+  { name: 'Taman Anggerik', locality: 'Bukit Beruntung', lat: 3.437, lng: 101.544, label: '2', note: '2 completed homes' },
+  { name: 'Our office', locality: 'Puchong, Selangor', lat: 3.025, lng: 101.617, label: 'HQ', note: 'Head office', hq: true },
+];

@@ -1,51 +1,45 @@
-<footer class="footer-section">
-  <div class="footer-container">
-    <div class="footer-col contact-info">
-      <h2>Contact Us</h2>
-
-      <div class="info-item">
-        <span class="icon"><app-icon name="map-pin" [size]="18" /></span>
-        <p>{{ business.street }}, {{ business.postcode }} {{ business.city }}, {{ business.region }}</p>
-      </div>
-
-      <div class="info-item">
-        <span class="icon"><app-icon name="mail" [size]="18" /></span>
-        <a [href]="'mailto:' + business.email" class="footer-link">{{ business.email }}</a>
-      </div>
-
-      <div class="info-item">
-        <span class="icon"><app-icon name="smartphone" [size]="18" /></span>
-        <a [href]="business.whatsapp" target="_blank" rel="noopener" class="footer-link">+60 19-377 7755</a>
-      </div>
-
-      <div class="socials">
-        <span class="icon"><app-icon name="music" [size]="18" /></span>
-        <a href="https://www.tiktok.com/@sai_surase" target="_blank" rel="noopener" class="footer-link">
-          Follow us on TikTok
-        </a>
-      </div>
-
-      <div class="socials">
-        <span class="icon"><app-icon name="instagram" [size]="18" /></span>
-        <a href="https://www.instagram.com/saisurase2024" target="_blank" rel="noopener" class="footer-link">
-          Follow us on Instagram
-        </a>
+<footer class="footer">
+  <div class="sj-hazard" aria-hidden="true"></div>
+  <div class="footer-inner">
+    <div class="f-brand">
+      <a routerLink="/" class="brand">
+        <img src="/assets/Images/sjss_logo.png" alt="" width="44" height="44">
+        <span><b>SJ SUNRISE SERVICES</b><small>&amp; Sinar Jasa Trading</small></span>
+      </a>
+      <p>Renovation, maintenance and specialist craft across the Klang Valley. SSM &amp; CIDB registered.</p>
+      <div class="badges">
+        <img src="/assets/Images/ssm_logo.png" alt="SSM registered" height="44">
+        <img src="/assets/Images/cidb_logo.png" alt="CIDB registered" height="44">
       </div>
     </div>
 
-    <div class="footer-col right-col">
-      <nav class="footer-nav-links" aria-label="Footer">
-        <a routerLink="/">Home</a>
-        <a routerLink="/about">About Us</a>
-        <a routerLink="/services">Services</a>
-        <a routerLink="/projects">Projects</a>
-        <a routerLink="/contact">Contact</a>
-      </nav>
-      <a [href]="business.whatsapp" target="_blank" rel="noopener" class="btn-footer-rect">CALL NOW</a>
+    <nav class="f-col" aria-label="Footer">
+      <h2 class="sj-mono">Pages</h2>
+      <a routerLink="/">Home</a>
+      <a routerLink="/services">Services</a>
+      <a routerLink="/projects">Projects</a>
+      <a routerLink="/about">About us</a>
+      <a routerLink="/contact">Contact</a>
+    </nav>
+
+    <div class="f-col">
+      <h2 class="sj-mono">Contact</h2>
+      <a [href]="business.whatsapp" target="_blank" rel="noopener"><app-icon name="smartphone" [size]="16" /> +60 19-377 7755</a>
+      <a [href]="'mailto:' + business.email"><app-icon name="mail" [size]="16" /> {{ business.email }}</a>
+      <p><app-icon name="map-pin" [size]="16" /> {{ business.street }}, {{ business.postcode }} {{ business.city }}, {{ business.region }}</p>
+      <p class="sj-mono hours">Mon–Sat · 9:00–18:00</p>
+    </div>
+
+    <div class="f-col">
+      <h2 class="sj-mono">Follow</h2>
+      <a href="https://www.tiktok.com/@sai_surase" target="_blank" rel="noopener"><app-icon name="music" [size]="16" /> TikTok</a>
+      <a href="https://www.instagram.com/saisurase2024" target="_blank" rel="noopener"><app-icon name="instagram" [size]="16" /> Instagram</a>
     </div>
   </div>
 
-  <div class="copyright">
+  <p class="giant sj-display" aria-hidden="true">SJ Sunrise</p>
+
+  <div class="copyright sj-mono">
     © {{ year }} SJ Sunrise Services &amp; Sinar Jasa Trading. All rights reserved.
   </div>
 </footer>

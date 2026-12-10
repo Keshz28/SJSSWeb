@@ -1,0 +1,33 @@
+:host { display: block; }
+.plan-stage { position: relative; height: min(78vh, 760px); perspective: 1500px; perspective-origin: 50% 30%; }
+.plan-rig {
+  --tilt: 0deg; --spin: 0deg; --rise: 0px; --lift: 0px;
+  position: absolute; left: 50%; top: 50%; width: min(44vh, 400px); aspect-ratio: 46 / 78;
+  transform: translate(-50%, -50%) translateY(var(--lift)) rotateX(var(--tilt)) rotateZ(var(--spin));
+  transform-style: preserve-3d;
+}
+.layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.wall-layer { transform: translateZ(calc(var(--rise) * var(--i))); opacity: 0; }
+.wall-layer rect { fill: none; stroke: var(--plan-accent); stroke-width: .35; }
+.wall-layer.top { filter: var(--plan-glow); }
+.wall-layer.top rect { stroke-width: .5; }
+.room { fill: transparent; stroke: var(--plan); stroke-width: .3; }
+.room.outdoor { stroke-dasharray: 1 .8; stroke-width: .2; }
+.room-fill { fill: var(--plan-fill); opacity: 0; }
+.outer { fill: none; stroke: var(--plan); stroke-width: .6; }
+text { fill: var(--plan); font: 600 1.25px var(--font-mono); text-anchor: middle; text-transform: uppercase; }
+text.sz { font-weight: 400; font-size: 1px; opacity: .7; }
+.dim line { stroke: var(--plan); stroke-width: .12; }
+.dim text { font-size: 1.4px; fill: var(--plan-accent); }
+.titleblock {
+  position: absolute; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(2, auto);
+  border: 1px solid var(--line); font-size: 10px; background: color-mix(in srgb, var(--bg) 85%, transparent);
+}
+.titleblock div { padding: 6px 10px; border: 1px solid var(--line); display: flex; flex-direction: column; }
+.titleblock span { color: var(--ink-muted); font-size: 9px; }
+.titleblock b { color: var(--gold-ink); }
+@media (max-width: 1000px) {
+  .plan-stage { height: 40vh; }
+  .plan-rig { width: min(22vh, 200px); }
+  .titleblock { display: none; }
+}

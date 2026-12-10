@@ -13,25 +13,34 @@
 
   <link rel="icon" type="image/x-icon" href="favicon.ico">
 
-  <!-- LCP assets. The logos sit in the navbar on every page; the hero still is
-       the largest element on the home page and is what the prerendered HTML
-       paints first. Other routes pay ~92 KB for the hero preload, which is the
-       accepted cost of a single shared index.html. -->
-  <link rel="preload" as="image" href="/assets/Images/main/hero-video-poster.jpg" fetchpriority="high">
+  <!-- Light / dark theme: applied before first paint so there is no flash.
+       Saved choice wins; otherwise follow the visitor's device setting.
+       ThemeService (shared/theme.service.ts) takes over after boot. -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('sjss-theme');
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
+    })();
+  </script>
+
+  <!-- Navbar logos appear on every page. (The home hero is now an inline SVG
+       blueprint plus text, so there is no hero image to preload.) -->
   <link rel="preload" as="image" href="/assets/Images/sjss_logo.png">
-  <link rel="preload" as="image" href="/assets/Images/sinarjasa_logo.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
   <!-- Loaded without blocking first paint; display=swap renders fallback text immediately. -->
   <link rel="preload" as="style"
-        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Open+Sans:wght@400;600&display=swap">
+        href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600&family=Montserrat:wght@400;600;700;800&family=Open+Sans:wght@400;600&display=swap">
   <link rel="stylesheet" media="print" onload="this.media='all'"
-        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Open+Sans:wght@400;600&display=swap">
+        href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600&family=Montserrat:wght@400;600;700;800&family=Open+Sans:wght@400;600&display=swap">
   <noscript>
     <link rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Open+Sans:wght@400;600&display=swap">
+          href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600&family=Montserrat:wght@400;600;700;800&family=Open+Sans:wght@400;600&display=swap">
   </noscript>
 
   <script type="application/ld+json">

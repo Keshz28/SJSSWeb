@@ -4,7 +4,7 @@
   grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
   gap: 28px;
   padding: 70px clamp(18px, 4vw, 50px);
-  background: #fff;
+  background: var(--panel);
   max-width: 1280px;
   margin: 0 auto;
 }
@@ -13,7 +13,7 @@
   width: 100%;
   border-radius: 10px;
   overflow: hidden;
-  background: #fff;
+  background: var(--panel);
   box-shadow: 0 4px 20px rgba(0,0,0,0.08);
   transition: transform 0.25s, box-shadow 0.25s;
 }
@@ -53,7 +53,7 @@
 .service-card:hover .card-hover-overlay { opacity: 1; }
 
 .btn-view {
-  background: #fff;
+  background: var(--panel);
   color: var(--gold-ink);
   border: none;
   padding: 10px 24px;
@@ -115,7 +115,7 @@
 }
 
 .modal-content {
-  background: #fff;
+  background: var(--panel);
   width: 100%;
   max-width: 900px;
   border-radius: 12px;

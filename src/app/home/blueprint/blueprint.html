@@ -1,0 +1,54 @@
+<div class="plan-stage">
+  <div class="plan-rig">
+    <svg class="layer plan-base" viewBox="-3 -3 46 78" aria-hidden="true">
+      <g>
+        @for (r of indoor; track r.name) {
+          <rect class="room-fill" [attr.x]="r.x" [attr.y]="r.z" [attr.width]="r.w" [attr.height]="r.d" />
+        }
+      </g>
+      <g>
+        <rect class="outer draw" x="-0.5" y="0" width="42" height="72" pathLength="1" />
+        @for (r of rooms; track r.name) {
+          @if (r.out) {
+            <rect class="room outdoor" [attr.x]="r.x" [attr.y]="r.z" [attr.width]="r.w" [attr.height]="r.d" />
+          } @else {
+            <rect class="room draw" pathLength="1" [attr.x]="r.x" [attr.y]="r.z" [attr.width]="r.w" [attr.height]="r.d" />
+          }
+        }
+      </g>
+      <g class="labels">
+        @for (l of labels; track l.name) {
+          <g [attr.transform]="l.rot || null">
+            <text [attr.x]="l.cx" [attr.y]="l.cz" [attr.font-size]="l.fs">{{ l.name }}</text>
+            @if (l.size) {
+              <text class="sz" [attr.x]="l.cx" [attr.y]="l.cz + 1.6">{{ l.size }}</text>
+            }
+          </g>
+        }
+        <g class="dim">
+          <line x1="-0.5" y1="-1.6" x2="41.5" y2="-1.6" />
+          <line x1="-0.5" y1="-2.2" x2="-0.5" y2="-1" />
+          <line x1="41.5" y1="-2.2" x2="41.5" y2="-1" />
+          <text x="20.5" y="-2.1">42'-0"</text>
+          <line x1="-1.8" y1="0" x2="-1.8" y2="72" />
+          <line x1="-2.4" y1="0" x2="-1.2" y2="0" />
+          <line x1="-2.4" y1="72" x2="-1.2" y2="72" />
+          <text x="-2.3" y="36" transform="rotate(-90 -2.3 36)">72'-0"</text>
+        </g>
+      </g>
+    </svg>
+    @for (i of layers; track i) {
+      <svg class="layer wall-layer" [class.top]="i === top" [style.--i]="i" viewBox="-3 -3 46 78" aria-hidden="true">
+        @for (r of indoor; track r.name) {
+          <rect [attr.x]="r.x" [attr.y]="r.z" [attr.width]="r.w" [attr.height]="r.d" />
+        }
+      </svg>
+    }
+  </div>
+  <div class="titleblock sj-mono" aria-hidden="true">
+    <div><span>PROJECT</span><b>VINCENT HOUSE</b></div>
+    <div><span>DWG NO.</span><b>JR0080</b></div>
+    <div><span>UNITS</span><b>FEET</b></div>
+    <div><span>STAGE</span><b class="stage-label">PLAN</b></div>
+  </div>
+</div>

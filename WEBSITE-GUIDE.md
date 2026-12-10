@@ -121,28 +121,61 @@ never build class names by string concatenation (`'bg-' + colour`); use
 > ⚠️ **Never hardcode a colour in a component CSS file.** Add or reuse a
 > `--token` in `src/styles.css`. There are ~750 `var()` references relying on this.
 
-### Home page — `/`
+### Light / dark mode (added 2026-12-10)
 
-File: [src/app/home/home.html](src/app/home/home.html) (markup),
-[home.ts](src/app/home/home.ts) (logic), [home.css](src/app/home/home.css) (styles).
+- The sun toggle in the navbar switches between light ("sunrise") and dark ("sunset").
+  The first visit follows the device setting; after that the visitor's choice is
+  remembered (`localStorage` key `sjss-theme`).
+- **How it works:** `<html data-theme="light|dark">`. An inline script in
+  [src/index.html](src/index.html) sets it before the first paint (no flash);
+  [shared/theme.service.ts](src/app/shared/theme.service.ts) handles changes after that,
+  including the circular reveal animation.
+- **Colours:** the dark values are the `[data-theme="dark"]` block in
+  [src/styles.css](src/styles.css), right under the `:root` tokens. Anything built on tokens
+  switches automatically. A hardcoded `#fff` in a component will **not** switch,
+  so use `var(--panel)` for card backgrounds.
+- The **admin panel always stays light**, because `.admin-shell` pins the light tokens.
+- The footer, the temple-altar band and the gold CTA band look the same in both themes, on purpose.
 
-Sections in order, with the line where each starts:
+### Home page — `/` (redesigned 2026-12-10, "bold construction")
+
+Files: [home.html](src/app/home/home.html) (markup), [home.ts](src/app/home/home.ts) (data + carousel),
+[home.css](src/app/home/home.css) (styles), [home.motion.ts](src/app/home/home.motion.ts) (all scroll animation).
 
 | # | Section | Where to change it |
 |---|---|---|
-| 1 | **Hero** — rotating background video, headline "We Build Better Spaces" | `home.html:4`. Video list is `videos[]` in [home.ts:50](src/app/home/home.ts#L50) — points at `src/assets/Videos/Landing_Page/` |
-| 2 | **Stats banner** — animated counters (years, projects) | `home.html:34` |
-| 3 | **Services preview** | `home.html:54` — pulls live from the Services data |
-| 4 | **Why Choose Us** | `home.html:79` — hardcoded copy |
-| 5 | **How We Work** (process steps) | `home.html:111` — hardcoded copy |
-| 6 | **Featured Projects** (3 cards) | `home.html:151` — **which 3 projects show is set in Admin → Home Page → Featured Projects** |
-| 7 | **Testimonials / Client Reviews** (auto-scrolling) | `home.html:182` — **edited in Admin → Home Page → Client Reviews** |
-| 8 | **Before & After** slider (max 2) | `home.html:224` — **edited in Admin → Home Page → Before & After** |
-| 9 | **CTA banner** "Ready to Transform Your Space?" | `home.html:248` |
-| 10 | **About preview** | `home.html:264` |
+| 1 | **Hero** — "We build better spaces" + a blueprint of Vincent House that draws itself, then tilts and raises its walls as you scroll | Copy in `home.html`; the plan is built from real room sizes in [blueprint/blueprint.ts](src/app/home/blueprint/blueprint.ts) |
+| 2 | **Marquee** strip of service names | Pulls live from Services data |
+| 3 | **Stats** (10+ years, 200+ projects, 30+ Alamanda, number of trades) | `home.html`, stats section |
+| 4 | **Services list** (hover shows a photo) | Live Services data; one-line taglines in `TAGLINES` in `home.ts` |
+| 5 | **3D tour + room explorer** | [house-tour/house-tour.ts](src/app/home/house-tour/house-tour.ts) (room → services mapping in `ROOM_WORK`). The 3D scene itself is [public/house/vincent-house.html](public/house/vincent-house.html) |
+| 6 | **Recent work** (featured projects) | **Admin → Home Page → Featured Projects** |
+| 7 | **Before → After** big slider with tabs | **Admin → Home Page → Before & After** |
+| 8 | **Project map** (pins with counts) | `PROJECT_AREAS` in [site.config.ts](src/app/shared/site.config.ts). Coordinates are approximate for now |
+| 9 | **How we work** (scrolls sideways on desktop) | `home.html`, process section |
+| 10 | **Client reviews** (auto-scrolling) | **Admin → Home Page → Client Reviews** |
+| 11 | **Temple altars** band | `home.html`, altar section |
+| 12 | **CTA** "Let's build something." | `home.html`, CTA section |
 
-Sections 6, 7, 8 are **database-driven** — change them from the admin panel, not
-the code. Everything else is written directly in the HTML.
+**Animation libraries:** GSAP + ScrollTrigger (animation), Lenis (smooth scrolling, home page
+only) and Leaflet (map). They are loaded lazily in the browser by
+[shared/motion.ts](src/app/shared/motion.ts), so server rendering never touches them. With
+"reduce motion" switched on in the visitor's device settings, nothing moves and every section
+shows its finished state.
+
+**The 3D house** is a standalone Three.js page. It loads Three.js from the jsDelivr CDN and runs
+in an iframe, which only loads once the visitor scrolls near it. It talks to the site over
+`postMessage` (same origin only): the site sends `room` (fly the camera to a room) and
+`evening` (dark mode); the house sends `ready` and `room`. The original file is
+`~/Downloads/vincent-house-3d.html`. The bridge code is marked
+"SJSS website embed bridge" near the end of the copy.
+
+**Map tiles** are OpenStreetMap's public tiles, tinted with CSS. That's fine at small traffic,
+but OSM's usage policy discourages heavy use, so switch to a hosted tile service (MapTiler,
+Stadia, etc.) before a big launch.
+
+**Prototype:** the standalone mock-up that was approved before this build is in `prototype/`
+(open it with the `sjssweb-prototype` preview on port 4300). It's reference only and not part of the site.
 
 ### Services — `/services` and `/services/:slug`
 
@@ -421,9 +454,10 @@ Console → Storage → Rules.
 | Change the phone number, email or address | [src/app/shared/site.config.ts](src/app/shared/site.config.ts) → `BUSINESS`, **and** the JSON-LD block in [src/index.html](src/index.html) |
 | Change the WhatsApp number | `BUSINESS.whatsapp` in `site.config.ts`, `whatsappNumber` in [contact.ts:19](src/app/contact/contact.ts#L19), and the FAB component |
 | Change hero headline or any marketing copy | The relevant `*.html` file (see §3) |
-| Change hero background videos | `videos[]` in [home.ts:50](src/app/home/home.ts#L50) + drop files in `src/assets/Videos/Landing_Page/` |
+| Change the project map pins | `PROJECT_AREAS` in [site.config.ts](src/app/shared/site.config.ts) |
+| Change a dark-mode colour | `[data-theme="dark"]` block in [src/styles.css](src/styles.css) |
 | Change a colour | `:root` tokens in [src/styles.css](src/styles.css) — never in a component CSS. Tailwind classes follow automatically (§2a) |
-| Change fonts | `<link>` tags in [src/index.html](src/index.html) (do **not** use `@import` in CSS — it blocks first paint) |
+| Change fonts | `<link>` tags in [src/index.html](src/index.html) (new design: Archivo + JetBrains Mono via `--font-display` / `--font-mono`; Montserrat/Open Sans still used by inner pages until they're redesigned) (do **not** use `@import` in CSS — it blocks first paint) |
 | Add a new page | Create a component folder, add a route in [app.routes.ts](src/app/app.routes.ts), add a nav link in [navbar.html](src/app/shared/navbar/navbar.html) and [footer.html](src/app/shared/footer/footer.html) |
 | Change page titles / Google descriptions | `data.seo` on each route in [app.routes.ts](src/app/app.routes.ts) |
 | Add a project category | `ProjectCategory` type + `PROJECT_CATEGORIES` in [data.service.ts:13](src/app/admin/services/data.service.ts#L13) |

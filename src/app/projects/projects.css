@@ -4,7 +4,7 @@
   grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: 24px;
   padding: 70px clamp(18px, 4vw, 50px);
-  background: #fff;
+  background: var(--panel);
   max-width: 1280px;
   margin: 0 auto;
 }
@@ -13,7 +13,7 @@
   width: 100%;
   border-radius: 10px;
   overflow: hidden;
-  background: #fff;
+  background: var(--panel);
   box-shadow: 0 4px 20px rgba(0,0,0,0.08);
   cursor: pointer;
   transition: transform 0.25s, box-shadow 0.25s;
@@ -104,7 +104,7 @@
 }
 
 .modal-content {
-  background: #fff;
+  background: var(--panel);
   width: 100%;
   max-width: 780px;
   border-radius: 12px;
@@ -327,14 +327,14 @@ a.btn-quote { text-decoration: none; }
   pointer-events: auto;
   border: 1px solid rgba(255, 255, 255, 0.6);
   border-radius: var(--r-pill);
-  background: rgba(255, 255, 255, 0.82);
+  background: color-mix(in srgb, var(--panel) 82%, transparent);
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
 }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .filter-shell { background: #ffffff; }
+  .filter-shell { background: var(--panel); }
 }
 
 .filter-chip {
@@ -385,7 +385,7 @@ a.btn-quote { text-decoration: none; }
   z-index: 2;
   padding: 5px 12px;
   border-radius: var(--r-pill);
-  background: rgba(255, 255, 255, 0.86);
+  background: color-mix(in srgb, var(--panel) 86%, transparent);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   color: var(--ink);

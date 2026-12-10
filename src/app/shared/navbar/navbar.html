@@ -2,40 +2,48 @@
 
 <nav
   class="navbar"
-  [class.is-glass]="!overlayHero() || scrolled()"
+  [class.is-scrolled]="scrolled()"
   [class.is-menu-open]="menuOpen()"
   aria-label="Main">
 
   <div class="nav-shell">
-    <a routerLink="/" class="logo-link" (click)="closeMenu()">
-      <img src="/assets/Images/sjss_logo.png" alt="SJ Sunrise Services" width="52" height="52">
-      <img src="/assets/Images/sinarjasa_logo.png" alt="Sinar Jasa Trading" width="52" height="52">
+    <a routerLink="/" class="brand" (click)="closeMenu()" aria-label="SJ Sunrise Services — home">
+      <img src="/assets/Images/sjss_logo.png" alt="" width="40" height="40">
+      <img class="brand-sinar" src="/assets/Images/sinarjasa_logo.png" alt="" width="40" height="40">
+      <span class="brand-text">
+        <b>SJ SUNRISE</b>
+        <small>Services · Sinar Jasa Trading</small>
+      </span>
     </a>
-
-    <button
-      type="button"
-      class="nav-toggle"
-      (click)="toggleMenu()"
-      [attr.aria-expanded]="menuOpen()"
-      aria-controls="primary-nav"
-      [attr.aria-label]="menuOpen() ? 'Close menu' : 'Open menu'">
-      <span class="bar"></span>
-      <span class="bar"></span>
-      <span class="bar"></span>
-    </button>
 
     <!-- On mobile the closed panel is display:none, which keeps it out of the
          tab order without needing inert (which cannot be media-query scoped). -->
     <div class="nav-links" id="primary-nav">
-      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">HOME</a>
-      <a routerLink="/services" routerLinkActive="active">SERVICES</a>
-      <a routerLink="/projects" routerLinkActive="active">PROJECTS</a>
-      <a routerLink="/about" routerLinkActive="active">ABOUT US</a>
-      <a routerLink="/contact" routerLinkActive="active">CONTACT</a>
-      <a [href]="whatsapp" target="_blank" rel="noopener" class="btn-call">
-        <app-icon name="message-circle" [size]="16" />
-        GET A QUOTE
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><span class="idx">01</span>Home</a>
+      <a routerLink="/services" routerLinkActive="active"><span class="idx">02</span>Services</a>
+      <a routerLink="/projects" routerLinkActive="active"><span class="idx">03</span>Projects</a>
+      <a routerLink="/about" routerLinkActive="active"><span class="idx">04</span>About</a>
+      <a routerLink="/contact" routerLinkActive="active"><span class="idx">05</span>Contact</a>
+      <a class="sj-btn sj-btn--gold menu-cta" [href]="whatsapp" target="_blank" rel="noopener">
+        <span>Free site visit</span>
       </a>
+    </div>
+
+    <div class="nav-actions">
+      <app-theme-toggle />
+      <a class="sj-btn sj-btn--gold desk-cta" [href]="whatsapp" target="_blank" rel="noopener">
+        <span>Free site visit</span>
+      </a>
+      <button
+        type="button"
+        class="nav-toggle"
+        (click)="toggleMenu()"
+        [attr.aria-expanded]="menuOpen()"
+        aria-controls="primary-nav"
+        [attr.aria-label]="menuOpen() ? 'Close menu' : 'Open menu'">
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </button>
     </div>
   </div>
 </nav>

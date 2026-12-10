@@ -114,7 +114,7 @@ article,
   display: block;
   border-radius: var(--r-md);
   overflow: hidden;
-  background: #ffffff;
+  background: var(--panel);
   box-shadow: var(--shadow-sm);
   text-decoration: none;
   transition: transform var(--t-base) ease, box-shadow var(--t-base) ease;

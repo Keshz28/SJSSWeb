@@ -2,7 +2,6 @@ import {
   Component,
   DestroyRef,
   ElementRef,
-  HostListener,
   ViewChild,
   afterNextRender,
   computed,
@@ -13,24 +12,17 @@ import { RouterLink } from '@angular/router';
 import { RevealDirective } from '../shared/reveal.directive';
 import { CountUpDirective } from '../shared/count-up.directive';
 import { ImgFallbackDirective } from '../shared/img-fallback.directive';
-import { IconComponent } from '../shared/icon';
 import { NavbarComponent } from '../shared/navbar/navbar';
 import { FooterComponent } from '../shared/footer/footer';
 import { WhatsappFabComponent } from '../shared/whatsapp-fab/whatsapp-fab';
-import { BeforeAfterComponent } from '../shared/before-after/before-after';
-import { DataService, Project, REVIEWS_PER_VIEW } from '../admin/services/data.service';
+import { DataService, Project, REVIEWS_PER_VIEW, Service } from '../admin/services/data.service';
 import { toSlug } from '../shared/slug';
-
-/**
- * Still frame shown before/instead of the hero video: while the clip buffers,
- * on reduced-motion or metered connections, and in the prerendered HTML — so
- * it is the page's LCP element and is preloaded from index.html.
- *
- * It is lifted from the opening second of TableWork.mp4 (the first clip in
- * `videos` below), so the still and the video that replaces it are visually
- * continuous rather than a jarring cut.
- */
-const HERO_POSTER = '/assets/Images/main/hero-video-poster.jpg';
+import { BUSINESS } from '../shared/site.config';
+import { loadMotion, prefersReducedMotion } from '../shared/motion';
+import { BlueprintComponent } from './blueprint/blueprint';
+import { HouseTourComponent } from './house-tour/house-tour';
+import { ProjectMapComponent } from './project-map/project-map';
+import { initHomeMotion } from './home.motion';
 
 /** How long each review stays put before the carousel advances. */
 const REVIEW_INTERVAL_MS = 5000;
@@ -38,37 +30,48 @@ const REVIEW_INTERVAL_MS = 5000;
 /** Idle time after a manual swipe before the carousel takes over again. */
 const RESUME_AFTER_TOUCH_MS = 7000;
 
+/** One-line taglines for the services list, keyed by service id. */
+const TAGLINES: Record<number, string> = {
+  1: 'Engineering manpower and staffing for construction projects.',
+  2: 'Scheduled upkeep for homes, shops and offices.',
+  3: 'Kitchens, bathrooms, extensions, full makeovers.',
+  4: 'Leaks, rewiring, new points, DB upgrades.',
+  5: 'Post-reno cleaning, gardens and outdoor works.',
+  6: 'Install, service, gas top-up and repair.',
+  7: 'Hand-crafted altars built to tradition.',
+};
+
+/**
+ * Home page — 2026-12 redesign ("bold construction").
+ *
+ * Content that the admin manages (services, featured projects, reviews,
+ * before/after pairs) still comes from DataService signals. All scroll-driven
+ * animation lives in home.motion.ts and is loaded only in the browser; with
+ * reduced motion it is skipped and every section shows its final state.
+ */
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [RouterLink, RevealDirective, CountUpDirective, ImgFallbackDirective, IconComponent, NavbarComponent, FooterComponent, WhatsappFabComponent, BeforeAfterComponent],
+  imports: [
+    RouterLink, RevealDirective, CountUpDirective, ImgFallbackDirective,
+    NavbarComponent, FooterComponent, WhatsappFabComponent,
+    BlueprintComponent, HouseTourComponent, ProjectMapComponent,
+  ],
   templateUrl: './home.html',
-  styleUrl: './home.css'
+  styleUrl: './home.css',
 })
 export class HomeComponent {
-  @ViewChild('heroVideo') heroVideoRef?: ElementRef<HTMLVideoElement>;
   @ViewChild('reviewTrack') reviewTrackRef?: ElementRef<HTMLElement>;
 
   private data = inject(DataService);
   private destroyRef = inject(DestroyRef);
+  private host = inject(ElementRef<HTMLElement>);
 
-  readonly heroPoster = HERO_POSTER;
   readonly toSlug = toSlug;
+  readonly whatsapp = BUSINESS.whatsapp;
 
-  videos = [
-    '/assets/Videos/Landing_Page/TableWork.mp4',
-    '/assets/Videos/Landing_Page/PaintMixing.mp4',
-    '/assets/Videos/Landing_Page/WallPainting.mp4',
-    '/assets/Videos/Landing_Page/Cupboard.mp4',
-  ];
+  readonly services = this.data.services;
 
-  currentVideoIndex = 0;
-  isScrolled = false;
-
-  /**
-   * Curated home page content. All three come from Admin → Home Page, and are
-   * signals so a late Firestore sync repaints without a zone.
-   */
   readonly featuredProjects = computed<Project[]>(() => {
     const projects = this.data.projects();
     return this.data.home().featuredProjectIds
@@ -76,17 +79,24 @@ export class HomeComponent {
       .filter((p): p is Project => p !== undefined);
   });
 
-  readonly testimonials     = computed(() => this.data.home().testimonials);
-  readonly transformations  = computed(() => this.data.home().transformations);
+  readonly testimonials    = computed(() => this.data.home().testimonials);
+  readonly transformations = computed(() => this.data.home().transformations);
 
   /** Past one row of reviews there is something to scroll, so the carousel runs. */
   readonly reviewsScroll = computed(() => this.testimonials().length > REVIEWS_PER_VIEW);
 
-  /**
-   * The hero video is multi-megabyte, so it is opt-in: visitors on a metered or
-   * slow connection — or who prefer reduced motion — get the poster image only.
-   */
-  readonly videoEnabled = signal(false);
+  // ── Before / after ──
+  readonly baIndex = signal(0);
+  readonly baPos = signal(50);
+  readonly currentTransformation = computed(() => {
+    const list = this.transformations();
+    return list[this.baIndex()] ?? list[0];
+  });
+
+  // Altar-band ornament geometry.
+  readonly mandalaRings = [20, 32, 44, 56, 68, 80, 92];
+  readonly mandalaPetals = Array.from({ length: 24 }, (_, i) => i * 15);
+  readonly mandalaBeads = Array.from({ length: 12 }, (_, i) => i * 30);
 
   /** Suspends the review carousel while a visitor is reading or scrolling it. */
   private reviewsPaused = false;
@@ -94,56 +104,37 @@ export class HomeComponent {
 
   constructor() {
     afterNextRender(() => {
-      this.videoEnabled.set(this.shouldPlayVideo());
       this.startReviewCarousel();
+      if (prefersReducedMotion()) return;
+      let cleanup: (() => void) | undefined;
+      let destroyed = false;
+      this.destroyRef.onDestroy(() => { destroyed = true; cleanup?.(); });
+      loadMotion().then((m) => {
+        if (destroyed) return;
+        cleanup = initHomeMotion(this.host.nativeElement as HTMLElement, m, {
+          setBaPos: (v) => this.baPos.set(v),
+        });
+      }).catch((err) => {
+        // Animations are an enhancement; the page is complete without them.
+        console.error('[home] motion failed to start', err);
+      });
     });
   }
 
-  get currentVideoUrl(): string {
-    return this.videos[this.currentVideoIndex];
+  tagline(s: Service): string {
+    return TAGLINES[s.id] ?? s.description.split('. ')[0];
   }
 
-  private shouldPlayVideo(): boolean {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
-
-    const connection = (navigator as Navigator & {
-      connection?: { saveData?: boolean; effectiveType?: string };
-    }).connection;
-
-    if (connection?.saveData) return false;
-    if (connection?.effectiveType && ['slow-2g', '2g', '3g'].includes(connection.effectiveType)) {
-      return false;
-    }
-
-    return true;
+  onBa(e: Event): void {
+    this.baPos.set(+(e.target as HTMLInputElement).value);
   }
 
-  @HostListener('window:scroll')
-  onWindowScroll(): void {
-    if (!this.isScrolled && window.scrollY >= window.innerHeight - 80) {
-      this.isScrolled = true;
-    }
-  }
-
-  /**
-   * Belt and braces alongside the `autoplay` attribute: Safari and some mobile
-   * browsers ignore autoplay on an element inserted after load, so kick it off
-   * once there are frames to show. A rejected promise just means the browser
-   * declined — the poster stays up, which is the correct fallback.
-   */
-  playHero(): void {
-    const video = this.heroVideoRef?.nativeElement;
-    video?.play().catch(() => {});
-  }
-
-  onVideoEnded(): void {
-    this.currentVideoIndex = (this.currentVideoIndex + 1) % this.videos.length;
-    const video = this.heroVideoRef?.nativeElement;
-    if (video) {
-      video.src = this.videos[this.currentVideoIndex];
-      video.load();
-      video.play().catch(() => {});
-    }
+  /** In-page jump that works with or without smooth scrolling. */
+  jump(e: Event, id: string): void {
+    const el = document.getElementById(id);
+    if (!el) return;
+    e.preventDefault();
+    el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   }
 
   // ── Client reviews carousel ──
@@ -172,14 +163,8 @@ export class HomeComponent {
     return '★'.repeat(Math.min(5, Math.max(1, rating)));
   }
 
-  /**
-   * Advances the reviews on a timer. The ticker is always armed — whether it
-   * does anything is decided per tick, because the review count can grow when
-   * Firestore data lands after first paint.
-   */
   private startReviewCarousel(): void {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
+    if (prefersReducedMotion()) return;
     const timer = setInterval(() => this.advanceReviews(), REVIEW_INTERVAL_MS);
     this.destroyRef.onDestroy(() => {
       clearInterval(timer);
