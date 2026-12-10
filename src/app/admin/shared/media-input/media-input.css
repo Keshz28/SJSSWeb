@@ -1,0 +1,132 @@
+/* The host is a flex item in the gallery rows, so it must not shrink-wrap. */
+:host { display: block; min-width: 0; }
+
+.media-input { display: flex; flex-direction: column; gap: 8px; }
+
+/* ── Drop zone / preview ── */
+.drop-zone {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 132px;
+  border: 1.5px dashed var(--adm-border-strong);
+  border-radius: 8px;
+  background: var(--adm-surface-sunk);
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.drop-zone:hover { border-color: var(--adm-accent); }
+.drop-zone.is-dragging { border-color: var(--adm-accent); background: var(--adm-accent-soft); }
+.drop-zone.has-media { border-style: solid; border-color: var(--adm-border); }
+
+.file-input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+/* While uploading, the overlay must not sit between the admin and Cancel. */
+.file-input:disabled { cursor: progress; pointer-events: none; }
+
+.preview { width: 100%; height: 100%; object-fit: cover; display: block; background: var(--adm-bg); }
+
+.drop-copy { display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; pointer-events: none; }
+.drop-copy strong { color: var(--adm-accent); font-size: 0.84rem; font-weight: 700; }
+.drop-copy span { color: var(--adm-muted); font-size: 0.75rem; }
+
+.replace-hint {
+  position: absolute;
+  inset: auto 0 0 0;
+  background: rgba(15,23,42,0.72);
+  color: #fff;
+  font-size: 0.68rem;
+  text-align: center;
+  padding: 4px;
+  opacity: 0;
+  transition: opacity 0.15s;
+  pointer-events: none;
+}
+.drop-zone:hover .replace-hint { opacity: 1; }
+
+.badge-kind {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  background: rgba(15,23,42,0.72);
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+/* ── Progress ── */
+.uploading { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 70%; }
+.bar { width: 100%; height: 6px; background: var(--adm-bg); border-radius: 3px; overflow: hidden; pointer-events: none; }
+.bar span { display: block; height: 100%; background: var(--adm-accent-grad); transition: width 0.2s ease; }
+.pct { color: var(--adm-muted); font-size: 0.75rem; font-weight: 700; pointer-events: none; }
+.slow-hint { color: var(--adm-muted); font-size: 0.68rem; text-align: center; pointer-events: none; }
+
+.btn-cancel-upload {
+  background: #ffffff;
+  border: 1px solid var(--adm-border);
+  color: var(--adm-muted);
+  padding: 3px 12px;
+  border-radius: 4px;
+  font-size: 0.68rem;
+  cursor: pointer;
+  /* The wrapping label is the file picker; this button must stay clickable. */
+  position: relative;
+  z-index: 1;
+}
+.btn-cancel-upload:hover { color: var(--adm-danger); border-color: var(--adm-danger); }
+
+/* ── URL row ── */
+.media-fields { display: flex; align-items: center; gap: 6px; }
+.media-fields .form-input { flex: 1; min-width: 0; font-size: 0.78rem; }
+
+.btn-clear {
+  background: #ffffff;
+  border: 1px solid var(--adm-border);
+  color: var(--adm-muted);
+  width: 28px; height: 30px;
+  border-radius: 5px;
+  font-size: 0.7rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.btn-clear:hover { color: var(--adm-danger); border-color: var(--adm-danger); background: var(--adm-danger-soft); }
+
+.media-error { color: var(--adm-danger); font-size: 0.72rem; line-height: 1.5; margin: 0; }
+
+/* ── Compact variant, for repeated gallery rows ── */
+.media-input.compact { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; }
+.media-input.compact .drop-zone { width: 96px; height: 58px; flex-shrink: 0; }
+.media-input.compact .drop-copy strong { font-size: 0.68rem; }
+.media-input.compact .drop-copy span { display: none; }
+.media-input.compact .replace-hint { font-size: 0.6rem; padding: 2px; }
+.media-input.compact .media-fields { flex: 1; min-width: 0; }
+.media-input.compact .uploading { width: 84%; gap: 3px; }
+.media-input.compact .pct { font-size: 0.65rem; }
+/* No room for either in a 96px-wide tile — the error line below covers it. */
+.media-input.compact .slow-hint { display: none; }
+.media-input.compact .btn-cancel-upload { padding: 1px 7px; font-size: 0.6rem; }
+.media-input.compact .media-error { flex: 1 1 100%; }
+
+/* The inputs live inside modals whose CSS owns .form-input, but this component
+   is style-isolated, so the shared field styling is repeated here. */
+.form-input {
+  background: var(--adm-surface-sunk);
+  border: 1px solid var(--adm-border);
+  color: var(--adm-ink);
+  padding: 8px 11px;
+  border-radius: 6px;
+  font-family: 'Open Sans', sans-serif;
+  outline: none;
+  width: 100%;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.form-input:focus { border-color: var(--adm-accent); box-shadow: 0 0 0 3px var(--adm-accent-soft); background: #ffffff; }
+.form-input::placeholder { color: var(--adm-muted); opacity: 0.8; }
+.form-input:disabled { opacity: 0.6; }

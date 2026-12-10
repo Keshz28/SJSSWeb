@@ -1,0 +1,44 @@
+import { Component, HostListener, afterNextRender, signal } from '@angular/core';
+import { IconComponent } from '../icon';
+import { BUSINESS } from '../site.config';
+
+/**
+ * Persistent WhatsApp call-to-action.
+ *
+ * WhatsApp is the primary enquiry channel for this business, but it was only
+ * reachable from the navbar and footer. This keeps it one tap away everywhere.
+ *
+ * Also carries a back-to-top control, which appears once the user is deep
+ * enough into a page for it to be useful.
+ */
+@Component({
+  selector: 'app-whatsapp-fab',
+  standalone: true,
+  imports: [IconComponent],
+  templateUrl: './whatsapp-fab.html',
+  styleUrl: './whatsapp-fab.css',
+})
+export class WhatsappFabComponent {
+  readonly whatsapp = BUSINESS.whatsapp;
+
+  /** Back-to-top only earns its space after a meaningful scroll. */
+  readonly showTop = signal(false);
+
+  constructor() {
+    afterNextRender(() => this.update());
+  }
+
+  @HostListener('window:scroll')
+  onScroll(): void {
+    this.update();
+  }
+
+  scrollToTop(): void {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+  }
+
+  private update(): void {
+    this.showTop.set(window.scrollY > window.innerHeight);
+  }
+}

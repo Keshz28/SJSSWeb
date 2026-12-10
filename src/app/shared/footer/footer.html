@@ -1,0 +1,51 @@
+<footer class="footer-section">
+  <div class="footer-container">
+    <div class="footer-col contact-info">
+      <h2>Contact Us</h2>
+
+      <div class="info-item">
+        <span class="icon"><app-icon name="map-pin" [size]="18" /></span>
+        <p>{{ business.street }}, {{ business.postcode }} {{ business.city }}, {{ business.region }}</p>
+      </div>
+
+      <div class="info-item">
+        <span class="icon"><app-icon name="mail" [size]="18" /></span>
+        <a [href]="'mailto:' + business.email" class="footer-link">{{ business.email }}</a>
+      </div>
+
+      <div class="info-item">
+        <span class="icon"><app-icon name="smartphone" [size]="18" /></span>
+        <a [href]="business.whatsapp" target="_blank" rel="noopener" class="footer-link">+60 19-377 7755</a>
+      </div>
+
+      <div class="socials">
+        <span class="icon"><app-icon name="music" [size]="18" /></span>
+        <a href="https://www.tiktok.com/@sai_surase" target="_blank" rel="noopener" class="footer-link">
+          Follow us on TikTok
+        </a>
+      </div>
+
+      <div class="socials">
+        <span class="icon"><app-icon name="instagram" [size]="18" /></span>
+        <a href="https://www.instagram.com/saisurase2024" target="_blank" rel="noopener" class="footer-link">
+          Follow us on Instagram
+        </a>
+      </div>
+    </div>
+
+    <div class="footer-col right-col">
+      <nav class="footer-nav-links" aria-label="Footer">
+        <a routerLink="/">Home</a>
+        <a routerLink="/about">About Us</a>
+        <a routerLink="/services">Services</a>
+        <a routerLink="/projects">Projects</a>
+        <a routerLink="/contact">Contact</a>
+      </nav>
+      <a [href]="business.whatsapp" target="_blank" rel="noopener" class="btn-footer-rect">CALL NOW</a>
+    </div>
+  </div>
+
+  <div class="copyright">
+    © {{ year }} SJ Sunrise Services &amp; Sinar Jasa Trading. All rights reserved.
+  </div>
+</footer>

@@ -1,0 +1,46 @@
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<nav
+  class="navbar"
+  [class.is-glass]="!overlayHero() || scrolled()"
+  [class.is-menu-open]="menuOpen()"
+  aria-label="Main">
+
+  <div class="nav-shell">
+    <a routerLink="/" class="logo-link" (click)="closeMenu()">
+      <img src="/assets/Images/sjss_logo.png" alt="SJ Sunrise Services" width="52" height="52">
+      <img src="/assets/Images/sinarjasa_logo.png" alt="Sinar Jasa Trading" width="52" height="52">
+    </a>
+
+    <button
+      type="button"
+      class="nav-toggle"
+      (click)="toggleMenu()"
+      [attr.aria-expanded]="menuOpen()"
+      aria-controls="primary-nav"
+      [attr.aria-label]="menuOpen() ? 'Close menu' : 'Open menu'">
+      <span class="bar"></span>
+      <span class="bar"></span>
+      <span class="bar"></span>
+    </button>
+
+    <!-- On mobile the closed panel is display:none, which keeps it out of the
+         tab order without needing inert (which cannot be media-query scoped). -->
+    <div class="nav-links" id="primary-nav">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">HOME</a>
+      <a routerLink="/services" routerLinkActive="active">SERVICES</a>
+      <a routerLink="/projects" routerLinkActive="active">PROJECTS</a>
+      <a routerLink="/about" routerLinkActive="active">ABOUT US</a>
+      <a routerLink="/contact" routerLinkActive="active">CONTACT</a>
+      <a [href]="whatsapp" target="_blank" rel="noopener" class="btn-call">
+        <app-icon name="message-circle" [size]="16" />
+        GET A QUOTE
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- Tapping outside the open mobile menu dismisses it. -->
+@if (menuOpen()) {
+  <button type="button" class="nav-scrim" (click)="closeMenu()" tabindex="-1" aria-hidden="true"></button>
+}

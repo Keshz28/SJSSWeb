@@ -1,110 +1,81 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { DataService, Certificate } from '../admin/services/data.service';
+import { ImgFallbackDirective } from '../shared/img-fallback.directive';
+import { IconComponent } from '../shared/icon';
+import { ModalDirective } from '../shared/modal.directive';
+import { ClickableDirective } from '../shared/clickable.directive';
+import { NavbarComponent } from '../shared/navbar/navbar';
+import { FooterComponent } from '../shared/footer/footer';
+import { WhatsappFabComponent } from '../shared/whatsapp-fab/whatsapp-fab';
+
+type CompanyTab = 'SJ' | 'Sinar' | 'Directory';
 
 @Component({
   selector: 'app-about',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, ImgFallbackDirective, IconComponent, ModalDirective, ClickableDirective, NavbarComponent, FooterComponent, WhatsappFabComponent],
   templateUrl: './about.html',
   styleUrl: './about.css'
 })
 export class AboutComponent {
+  private dataService = inject(DataService);
 
-  // 1. DATA FOR SJ SUNRISE SERVICES (Your existing data)
-  sjCertificates = [
-    {
-      id: 1,
-      title: 'Sinar Jasa - SSM',
-      thumb: '/assets/Images/ssm_logo.png',
-      description: 'Registered with the Companies Commission of Malaysia (Sinar Jasa).',
-      gallery: [
-        { type: 'image', url: '/assets/Images/ssm1.png' },
-        { type: 'image', url: '/assets/Images/ssm2.png' },
-        { type: 'image', url: '/assets/Images/ssm3.png' },
-        { type: 'image', url: '/assets/Images/form_a1.png' },
-        { type: 'image', url: '/assets/Images/form_a2.png' },
-        { type: 'image', url: '/assets/Images/form_a3.png' },
-        { type: 'image', url: '/assets/Images/form_a4.png' },
-        { type: 'image', url: '/assets/Images/form_a5.png' }
-      ]
-    },
-    {
-      id: 2,
-      title: 'Sinar Jasa - CIDB',
-      thumb: '/assets/Images/cidb_logo.png',
-      description: 'CIDB License for Sinar Jasa Trading.',
-      gallery: [
-        // Make sure this file exists, or update the name!
-        { type: 'image', url: '/assets/cidb-license.jpg' }
-      ]
-    }
-  ];
+  // Derived from live content, so admin edits appear without a reload.
+  readonly sjCertificates    = computed(() => this.dataService.certificates().filter(c => c.company === 'SJ'));
+  readonly sinarCertificates = computed(() => this.dataService.certificates().filter(c => c.company === 'Sinar'));
+  readonly sjDirectoryList    = computed(() => this.dataService.team().filter(m => m.company === 'SJ'));
+  readonly sinarDirectoryList = computed(() => this.dataService.team().filter(m => m.company === 'Sinar'));
 
-  // 2. DATA FOR SINAR JASA TRADING (New Data)
-  sinarCertificates = [
-    {
-      id: 3,
-      title: 'SJ Sunrise Services - SSM',
-      thumb: '/assets/Images/ssm_logo.png', // Reusing logo, or put a different one
-      description: 'Registered with the Companies Commission of Malaysia (SJ Sunrise Services).',
-      gallery: [
-        // REPLACE THESE with real Sinar Jasa images
-        { type: 'image', url: '/assets/Images/sinar-ssm1.jpg' },
-        { type: 'image', url: '/assets/Images/sinar-ssm2.jpg' }
-      ]
-    },
-    {
-      id: 4,
-      title: 'SJ Sunrise Services - CIDB',
-      thumb: '/assets/Images/cidb_logo.png',
-      description: 'CIDB License for SJ Sunrise Services.',
-      gallery: [
-        // REPLACE THESE with real Sinar Jasa images
-        { type: 'image', url: '/assets/Images/sinar-cidb1.jpg' }
-      ]
-    }
-  ];
+  // --- STATE MANAGEMENT ---
+  readonly activeTab    = signal<CompanyTab>('SJ');
+  readonly directoryTab = signal<'' | 'SJ' | 'Sinar'>('');
 
-  // 3. LOGIC TO HANDLE SWITCHING
-  activeTab: string = 'SJ'; // Default to SJ
-  currentList = this.sjCertificates; // The list currently shown on screen
+  readonly showDirectory = computed(() => this.activeTab() === 'Directory');
+  readonly currentList = computed(() =>
+    this.activeTab() === 'Sinar' ? this.sinarCertificates() : this.sjCertificates()
+  );
+  readonly directoryList = computed(() =>
+    this.directoryTab() === 'SJ' ? this.sjDirectoryList() : this.sinarDirectoryList()
+  );
 
-  switchTab(company: string) {
-    this.activeTab = company;
-    if (company === 'SJ') {
-      this.currentList = this.sjCertificates;
-    } else {
-      this.currentList = this.sinarCertificates;
-    }
+  switchTab(tabName: CompanyTab): void {
+    this.activeTab.set(tabName);
+    this.directoryTab.set('');
   }
 
-  // --- MODAL LOGIC (Standard) ---
-  selectedCert: any = null;
-  currentSlideIndex: number = 0;
+  switchDirectoryCompany(company: 'SJ' | 'Sinar'): void {
+    this.directoryTab.set(company);
+  }
 
-  openModal(cert: any) {
-    this.selectedCert = cert;
+  // --- MODAL LOGIC ---
+  selectedCert: Certificate | null = null;
+  currentSlideIndex = 0;
+
+  openModal(cert: Certificate): void {
+    this.selectedCert      = cert;
     this.currentSlideIndex = 0;
   }
 
-  closeModal() {
+  closeModal(): void {
     this.selectedCert = null;
   }
 
-  nextSlide() {
+  nextSlide(): void {
+    if (!this.selectedCert) return;
     if (this.currentSlideIndex < this.selectedCert.gallery.length - 1) {
       this.currentSlideIndex++;
     } else {
-      this.currentSlideIndex = 0; // Loop back to start
+      this.currentSlideIndex = 0;
     }
   }
 
-  prevSlide() {
+  prevSlide(): void {
+    if (!this.selectedCert) return;
     if (this.currentSlideIndex > 0) {
       this.currentSlideIndex--;
     } else {
-      this.currentSlideIndex = this.selectedCert.gallery.length - 1; // Loop to end
+      this.currentSlideIndex = this.selectedCert.gallery.length - 1;
     }
   }
 }

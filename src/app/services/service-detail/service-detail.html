@@ -1,0 +1,62 @@
+<app-navbar />
+
+@if (service(); as item) {
+  <article id="main-content" tabindex="-1">
+
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a routerLink="/">Home</a>
+      <span aria-hidden="true">/</span>
+      <a routerLink="/services">Services</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{{ item.title }}</span>
+    </nav>
+
+    <div class="detail-split">
+      <div class="detail-media">
+        <img [src]="item.image" [alt]="item.title" appImgFallback>
+      </div>
+
+      <div class="detail-body">
+        <span class="eyebrow">Our Services</span>
+        <h1>{{ item.title }}</h1>
+        <p class="detail-lede">{{ item.description }}</p>
+
+        <ul class="assurances">
+          <li><app-icon name="check-circle" [size]="20" /> Free site visit and written quotation</li>
+          <li><app-icon name="check-circle" [size]="20" /> SSM registered and CIDB licensed</li>
+          <li><app-icon name="check-circle" [size]="20" /> Serving the entire Klang Valley</li>
+        </ul>
+
+        <div class="detail-actions">
+          <a class="btn-primary" [href]="quoteLink()" target="_blank" rel="noopener">
+            <app-icon name="message-circle" [size]="18" /> Get a free quote
+          </a>
+          <a class="btn-secondary" routerLink="/projects">See our work</a>
+        </div>
+      </div>
+    </div>
+
+    @if (others().length) {
+      <section class="others">
+        <h2>Other services</h2>
+        <div class="others-grid">
+          @for (other of others(); track other.id) {
+            <a class="other-card" [routerLink]="['/services', toSlug(other)]">
+              <img [src]="other.image" [alt]="other.title" loading="lazy" appImgFallback>
+              <span>{{ other.title }}</span>
+            </a>
+          }
+        </div>
+      </section>
+    }
+  </article>
+} @else {
+  <section class="not-found" id="main-content" tabindex="-1">
+    <h1>Service not found</h1>
+    <p>That service may have been renamed or removed.</p>
+    <a routerLink="/services" class="btn-primary">Browse all services</a>
+  </section>
+}
+
+<app-footer />
+<app-whatsapp-fab />

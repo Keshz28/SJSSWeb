@@ -1,0 +1,149 @@
+<div class="admin-page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Certificates</h1>
+      <p class="page-desc">{{ certificates.length }} certificate(s) — shown on the About page</p>
+    </div>
+    <button class="btn-primary" (click)="openAdd()">+ Add Certificate</button>
+  </div>
+
+  <!-- Company tabs -->
+  <div class="tab-bar">
+    <button class="tab-btn" [class.active]="activeTab === 'SJ'" (click)="activeTab = 'SJ'">
+      SJ Sunrise Services
+      <span class="tab-count">{{ sjCount }}</span>
+    </button>
+    <button class="tab-btn" [class.active]="activeTab === 'Sinar'" (click)="activeTab = 'Sinar'">
+      Sinar Jasa Trading
+      <span class="tab-count">{{ sinarCount }}</span>
+    </button>
+  </div>
+
+  <div class="table-card">
+    @if (filtered.length === 0) {
+      <div class="empty-state">No certificates for this company yet. Click "Add Certificate" to get started.</div>
+    } @else {
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Logo</th>
+            <th>Title</th>
+            <th>Description</th>
+            <th class="center">Pages</th>
+            <th class="center">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (cert of filtered; track cert.id) {
+            <tr>
+              <td>
+                @if (cert.thumb) {
+                  <img [src]="cert.thumb" [alt]="cert.title" class="thumb-preview" />
+                } @else {
+                  <div class="thumb-placeholder">No img</div>
+                }
+              </td>
+              <td><span class="item-title">{{ cert.title }}</span></td>
+              <td><span class="desc-preview">{{ cert.description }}</span></td>
+              <td class="center"><span class="badge">{{ cert.gallery.length }}</span></td>
+              <td class="center">
+                <div class="action-btns">
+                  <button class="btn-edit" (click)="openEdit(cert)">Edit</button>
+                  <button class="btn-delete" (click)="confirmDelete(cert.id)">Delete</button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>
+
+<!-- Add / Edit Modal -->
+@if (showModal) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2 class="modal-title">{{ isEditing ? 'Edit Certificate' : 'Add Certificate' }}</h2>
+        <button class="modal-close" (click)="closeModal()">&#10005;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Title <span class="required">*</span></label>
+            <input type="text" class="form-input" [(ngModel)]="form.title" placeholder="e.g. Sinar Jasa - SSM" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Company</label>
+            <select class="form-select" [(ngModel)]="form.company" name="company">
+              <option value="SJ">SJ Sunrise Services</option>
+              <option value="Sinar">Sinar Jasa Trading</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Logo / Thumbnail</label>
+          <app-media-input [(value)]="form.thumb" folder="certificates" kind="image"
+                           placeholder="/assets/Images/ssm_logo.png" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea class="form-input form-textarea" [(ngModel)]="form.description" placeholder="Short description of this certificate..."></textarea>
+        </div>
+
+        <div class="gallery-section">
+          <div class="gallery-header">
+            <label class="form-label">Certificate Images</label>
+            <button class="btn-add-media" (click)="addGalleryItem()">+ Add Image</button>
+          </div>
+          @if (form.gallery.length === 0) {
+            <div class="gallery-empty">No images added. Click "Add Image" to add certificate pages.</div>
+          }
+          @for (item of form.gallery; track $index; let i = $index) {
+            <div class="gallery-item">
+              <div class="gallery-item-index">{{ i + 1 }}</div>
+              <select class="form-select small-select" [(ngModel)]="item.type" [name]="'type_' + i">
+                <option value="image">Image</option>
+                <option value="video">Video</option>
+              </select>
+              <app-media-input class="gallery-url" [(value)]="item.url" folder="certificates"
+                               kind="any" [compact]="true" placeholder="/assets/Images/cert-page.png"
+                               (uploaded)="item.type = $event" />
+              <div class="gallery-item-actions">
+                <button class="btn-icon" (click)="moveUp(i)" [disabled]="i === 0">&#8593;</button>
+                <button class="btn-icon" (click)="moveDown(i)" [disabled]="i === form.gallery.length - 1">&#8595;</button>
+                <button class="btn-icon danger" (click)="removeGalleryItem(i)">&#10005;</button>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-cancel" (click)="closeModal()">Cancel</button>
+        <button class="btn-save" (click)="save()" [disabled]="!form.title.trim()">
+          {{ isEditing ? 'Save Changes' : 'Add Certificate' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Delete Confirm -->
+@if (deleteConfirmId !== null) {
+  <div class="modal-overlay" (click)="cancelDelete()">
+    <div class="confirm-dialog" (click)="$event.stopPropagation()">
+      <div class="confirm-icon">&#9888;</div>
+      <h3 class="confirm-title">Delete Certificate?</h3>
+      <p class="confirm-msg">This will remove the certificate from the About page. This action cannot be undone.</p>
+      <div class="confirm-actions">
+        <button class="btn-cancel" (click)="cancelDelete()">Cancel</button>
+        <button class="btn-danger" (click)="doDelete()">Yes, Delete</button>
+      </div>
+    </div>
+  </div>
+}

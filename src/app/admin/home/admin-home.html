@@ -1,0 +1,273 @@
+<div class="admin-page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Home Page</h1>
+      <p class="page-desc">Curate the featured projects, client reviews and before &amp; after sliders shown on the landing page</p>
+    </div>
+    @if (savedFlash()) {
+      <span class="saved-pill">&#10003; Saved</span>
+    }
+  </div>
+
+  <!-- ══ FEATURED PROJECTS ══ -->
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <h2 class="panel-title">Featured Projects</h2>
+        <p class="panel-desc">
+          The {{ maxFeatured }} cards shown above the "View All Projects" button.
+          Pick from projects you have already added — the card uses that project's
+          thumbnail and title, and links to its detail page.
+        </p>
+      </div>
+      <button class="btn-primary" (click)="addFeatured()" [disabled]="!canAddFeatured()">
+        + Add Card
+      </button>
+    </div>
+
+    @if (featuredIds().length === 0) {
+      <div class="empty-state">
+        No featured cards — the home page shows the heading and the "View All Projects" button on their own until you add one.
+      </div>
+    } @else {
+      <div class="slot-list">
+        @for (id of featuredIds(); track $index; let i = $index) {
+          <div class="slot">
+            <div class="slot-index">{{ i + 1 }}</div>
+
+            @if (featuredRows()[i]; as project) {
+              @if (project.thumb) {
+                <img [src]="project.thumb" [alt]="project.title" class="slot-thumb" />
+              } @else {
+                <div class="slot-thumb placeholder">No img</div>
+              }
+            } @else {
+              <div class="slot-thumb placeholder">No img</div>
+            }
+
+            <select class="form-select wide" [ngModel]="id" (ngModelChange)="setFeatured(i, $event)" [name]="'featured_' + i">
+              @for (project of optionsFor(i); track project.id) {
+                <option [ngValue]="project.id">{{ project.title }}</option>
+              }
+            </select>
+
+            <span class="slot-cat">{{ featuredRows()[i]?.category || '—' }}</span>
+
+            <div class="slot-actions">
+              <button class="btn-icon" (click)="moveFeatured(i, -1)" title="Move left" [disabled]="i === 0">&#8593;</button>
+              <button class="btn-icon" (click)="moveFeatured(i, 1)" title="Move right" [disabled]="i === featuredIds().length - 1">&#8595;</button>
+              <button class="btn-icon danger" (click)="removeFeatured(i)" title="Remove from home page">&#10005;</button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </section>
+
+  <!-- ══ CLIENT REVIEWS ══ -->
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <h2 class="panel-title">Client Reviews</h2>
+        <p class="panel-desc">
+          {{ reviews().length }} review(s).
+          @if (reviews().length > reviewsPerView) {
+            <strong>Auto-scroll is on</strong> — the reviews rotate by themselves and pause when a visitor hovers or focuses them.
+          } @else {
+            They sit in a static row. Add more than {{ reviewsPerView }} to turn on auto-scroll.
+          }
+        </p>
+      </div>
+      <button class="btn-primary" (click)="openAddReview()">+ Add Review</button>
+    </div>
+
+    @if (reviews().length === 0) {
+      <div class="empty-state">No reviews yet. The Client Reviews section is hidden on the home page until you add one.</div>
+    } @else {
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th class="narrow">Order</th>
+            <th>Rating</th>
+            <th>Review</th>
+            <th>Client</th>
+            <th class="center">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (review of reviews(); track review.id; let i = $index) {
+            <tr>
+              <td class="narrow">
+                <div class="order-btns">
+                  <button class="btn-icon" (click)="moveReview(i, -1)" title="Move up" [disabled]="i === 0">&#8593;</button>
+                  <button class="btn-icon" (click)="moveReview(i, 1)" title="Move down" [disabled]="i === reviews().length - 1">&#8595;</button>
+                </div>
+              </td>
+              <td><span class="stars">{{ stars(review.rating) }}</span></td>
+              <td><span class="quote-preview">"{{ review.quote }}"</span></td>
+              <td>
+                <span class="client-name">{{ review.name }}</span>
+                <span class="client-place">{{ review.location }}</span>
+              </td>
+              <td class="center">
+                <div class="action-btns">
+                  <button class="btn-edit" (click)="openEditReview(review)">Edit</button>
+                  <button class="btn-delete" (click)="confirmDelete('review', review.id)">Delete</button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+
+  <!-- ══ BEFORE & AFTER ══ -->
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <h2 class="panel-title">Before &amp; After</h2>
+        <p class="panel-desc">
+          Up to {{ maxTransformations }} draggable sliders. Each one needs the place it shows
+          plus a before and an after photo of the same view.
+        </p>
+      </div>
+      <button class="btn-primary" (click)="openAddTransformation()" [disabled]="transformations().length >= maxTransformations">
+        + Add Transformation
+      </button>
+    </div>
+
+    @if (transformations().length === 0) {
+      <div class="empty-state">No transformations yet. The Before &amp; After section is hidden on the home page until you add one.</div>
+    } @else {
+      <div class="ba-list">
+        @for (item of transformations(); track item.id) {
+          <div class="ba-item">
+            <div class="ba-pair">
+              <figure class="ba-shot">
+                <img [src]="item.beforeSrc" [alt]="item.caption + ' before'" />
+                <figcaption>Before</figcaption>
+              </figure>
+              <figure class="ba-shot">
+                <img [src]="item.afterSrc" [alt]="item.caption + ' after'" />
+                <figcaption>After</figcaption>
+              </figure>
+            </div>
+            <div class="ba-meta">
+              <span class="ba-caption">{{ item.caption }}</span>
+              <span class="ba-path">{{ item.beforeSrc }}</span>
+              <span class="ba-path">{{ item.afterSrc }}</span>
+            </div>
+            <div class="action-btns">
+              <button class="btn-edit" (click)="openEditTransformation(item)">Edit</button>
+              <button class="btn-delete" (click)="confirmDelete('transformation', item.id)">Delete</button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </section>
+</div>
+
+<!-- Review modal -->
+@if (showReviewModal()) {
+  <div class="modal-overlay" (click)="closeReviewModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2 class="modal-title">{{ isEditing() ? 'Edit Review' : 'Add Review' }}</h2>
+        <button class="modal-close" (click)="closeReviewModal()">&#10005;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="review-name">Client Name <span class="required">*</span></label>
+          <input id="review-name" type="text" class="form-input" [(ngModel)]="reviewForm.name" name="reviewName" placeholder="e.g. Raj Kumaran" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="review-place">Project / Location</label>
+          <input id="review-place" type="text" class="form-input" [(ngModel)]="reviewForm.location" name="reviewLocation" placeholder="e.g. Sari Alamanda, Sungai Choh" />
+          <span class="form-hint">Shown in small text under the client's name</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="review-rating">Rating</label>
+          <select id="review-rating" class="form-select" [(ngModel)]="reviewForm.rating" name="reviewRating">
+            @for (rating of ratingOptions; track rating) {
+              <option [ngValue]="rating">{{ stars(rating) }} ({{ rating }})</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="review-quote">Review <span class="required">*</span></label>
+          <textarea id="review-quote" class="form-input form-textarea" [(ngModel)]="reviewForm.quote" name="reviewQuote" placeholder="What the client said..."></textarea>
+          <span class="form-hint">Quotation marks are added automatically — leave them out</span>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-cancel" (click)="closeReviewModal()">Cancel</button>
+        <button class="btn-save" (click)="saveReview()" [disabled]="!reviewForm.name.trim() || !reviewForm.quote.trim()">
+          {{ isEditing() ? 'Save Changes' : 'Add Review' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Transformation modal -->
+@if (showTransformationModal()) {
+  <div class="modal-overlay" (click)="closeTransformationModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2 class="modal-title">{{ isEditing() ? 'Edit Transformation' : 'Add Transformation' }}</h2>
+        <button class="modal-close" (click)="closeTransformationModal()">&#10005;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="ba-caption">Place Shown <span class="required">*</span></label>
+          <input id="ba-caption" type="text" class="form-input" [(ngModel)]="transformationForm.caption" name="baCaption" placeholder="e.g. Full home renovation — Rawang, Selangor" />
+          <span class="form-hint">Printed under the slider</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Before Photo <span class="required">*</span></label>
+          <app-media-input [(value)]="transformationForm.beforeSrc" folder="before-after" kind="image"
+                           placeholder="/assets/Images/before.jpg" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">After Photo <span class="required">*</span></label>
+          <app-media-input [(value)]="transformationForm.afterSrc" folder="before-after" kind="image"
+                           placeholder="/assets/Images/after.jpg" />
+          <span class="form-hint">Shoot both photos from the same spot — the slider wipes one over the other</span>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-cancel" (click)="closeTransformationModal()">Cancel</button>
+        <button class="btn-save" (click)="saveTransformation()"
+                [disabled]="!transformationForm.caption.trim() || !transformationForm.beforeSrc.trim() || !transformationForm.afterSrc.trim()">
+          {{ isEditing() ? 'Save Changes' : 'Add Transformation' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Delete confirmation -->
+@if (pendingDelete(); as pending) {
+  <div class="modal-overlay" (click)="cancelDelete()">
+    <div class="confirm-dialog" (click)="$event.stopPropagation()">
+      <div class="confirm-icon">&#9888;</div>
+      <h3 class="confirm-title">{{ pending.kind === 'review' ? 'Delete Review?' : 'Delete Transformation?' }}</h3>
+      <p class="confirm-msg">This removes it from the home page straight away. This action cannot be undone.</p>
+      <div class="confirm-actions">
+        <button class="btn-cancel" (click)="cancelDelete()">Cancel</button>
+        <button class="btn-danger" (click)="doDelete()">Yes, Delete</button>
+      </div>
+    </div>
+  </div>
+}

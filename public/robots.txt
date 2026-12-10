@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# The admin panel holds no public content.
+Disallow: /admin
+
+Sitemap: https://sjsunriseservices.com/sitemap.xml

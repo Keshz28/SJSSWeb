@@ -41,3 +41,6 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Pre-compression media backups (see scripts/compress-media.ps1)
+/src/assets/_originals

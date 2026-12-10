@@ -1,0 +1,72 @@
+<div class="admin-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-logo">SJ</div>
+      <div class="brand-text">
+        <span class="brand-name">Admin Panel</span>
+        <span class="brand-sub">SJ Sunrise Services</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <p class="nav-section-label">MAIN</p>
+      <a routerLink="/admin/dashboard" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">&#9632;</span>
+        <span>Dashboard</span>
+      </a>
+
+      <p class="nav-section-label">CONTENT</p>
+      <a routerLink="/admin/home" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">&#9750;</span>
+        <span>Home Page</span>
+      </a>
+      <a routerLink="/admin/projects" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">&#9670;</span>
+        <span>Projects</span>
+      </a>
+      <a routerLink="/admin/services" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">&#9733;</span>
+        <span>Services</span>
+      </a>
+      <a routerLink="/admin/certificates" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">&#10022;</span>
+        <span>Certificates</span>
+      </a>
+
+      <p class="nav-section-label">PEOPLE</p>
+      <a routerLink="/admin/team" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">&#9650;</span>
+        <span>Team Directory</span>
+      </a>
+
+      <p class="nav-section-label">SYSTEM</p>
+      <a routerLink="/admin/activity" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">&#9654;</span>
+        <span>Activity Log</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a href="/" target="_blank" class="view-site-btn">
+        <span>&#8599;</span> View Live Site
+      </a>
+      <button (click)="logout()" class="logout-btn">
+        <span>&#8594;</span> Logout
+      </button>
+    </div>
+  </aside>
+
+  <div class="main-wrapper">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="topbar-greeting">Welcome back, Sukesh</span>
+      </div>
+      <div class="topbar-right">
+        <span class="topbar-badge">Administrator</span>
+      </div>
+    </header>
+    <main class="page-content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

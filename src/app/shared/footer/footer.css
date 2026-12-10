@@ -1,0 +1,20 @@
+/* Layout for the footer lives in the global stylesheet so the markup that
+   was previously inlined per page keeps rendering identically. Only the
+   component-local refinements sit here. */
+
+.footer-section :is(.info-item, .socials) .icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--gold);
+  flex-shrink: 0;
+  margin-right: 15px;
+}
+
+.footer-section .info-item p {
+  margin: 0;
+}
+
+.footer-nav-links {
+  display: flex;
+  gap: 25px;
+}

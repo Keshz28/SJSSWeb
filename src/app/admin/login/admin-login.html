@@ -1,0 +1,57 @@
+<div class="login-page">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="login-logo">SJ</div>
+      <h1 class="login-title">Admin Portal</h1>
+      <p class="login-subtitle">SJ Sunrise Services &amp; Sinar Jasa Trading</p>
+    </div>
+
+    <form (ngSubmit)="login()" #loginForm="ngForm" class="login-form">
+      <div class="form-group">
+        <label class="form-label" for="admin-email">Email</label>
+        <input
+          id="admin-email"
+          type="email"
+          class="form-input"
+          [ngModel]="email()"
+          (ngModelChange)="email.set($event)"
+          name="email"
+          placeholder="you@example.com"
+          autocomplete="username"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="admin-password">Password</label>
+        <input
+          id="admin-password"
+          type="password"
+          class="form-input"
+          [ngModel]="password()"
+          (ngModelChange)="password.set($event)"
+          name="password"
+          placeholder="Enter your password"
+          autocomplete="current-password"
+          required
+        />
+      </div>
+
+      @if (error()) {
+        <div class="error-msg" role="alert">{{ error() }}</div>
+      }
+
+      <button type="submit" class="login-btn" [disabled]="loading() || !email() || !password()">
+        @if (loading()) {
+          <span class="spinner"></span> Signing in...
+        } @else {
+          Sign In
+        }
+      </button>
+    </form>
+
+    <p class="login-footer">
+      <a href="/" class="back-link">&#8592; Back to website</a>
+    </p>
+  </div>
+</div>

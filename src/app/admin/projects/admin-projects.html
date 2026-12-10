@@ -1,0 +1,154 @@
+<div class="admin-page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Projects</h1>
+      <p class="page-desc">{{ projects.length }} project(s) — manage your portfolio</p>
+    </div>
+    <button class="btn-primary" (click)="openAdd()">+ Add Project</button>
+  </div>
+
+  <!-- Projects Table -->
+  <div class="table-card">
+    @if (projects.length === 0) {
+      <div class="empty-state">
+        <p>No projects yet. Click "Add Project" to get started.</p>
+      </div>
+    } @else {
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Thumbnail</th>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Description</th>
+            <th class="center">Images</th>
+            <th class="center">Videos</th>
+            <th class="center">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (project of projects; track project.id) {
+            <tr>
+              <td>
+                @if (project.thumb) {
+                  <img [src]="project.thumb" [alt]="project.title" class="thumb-preview" />
+                } @else {
+                  <div class="thumb-placeholder">No img</div>
+                }
+              </td>
+              <td><span class="project-title">{{ project.title }}</span></td>
+              <td><span class="badge badge-cat">{{ project.category || '—' }}</span></td>
+              <td><span class="desc-preview">{{ project.description }}</span></td>
+              <td class="center"><span class="badge badge-blue">{{ imageCount(project) }}</span></td>
+              <td class="center"><span class="badge badge-purple">{{ videoCount(project) }}</span></td>
+              <td class="center">
+                <div class="action-btns">
+                  <button class="btn-edit" (click)="openEdit(project)">Edit</button>
+                  <button class="btn-delete" (click)="confirmDelete(project.id)">Delete</button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>
+
+<!-- Add / Edit Modal -->
+@if (showModal) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2 class="modal-title">{{ isEditing ? 'Edit Project' : 'Add New Project' }}</h2>
+        <button class="modal-close" (click)="closeModal()">&#10005;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Project Title <span class="required">*</span></label>
+          <input type="text" class="form-input" [(ngModel)]="form.title" placeholder="e.g. Sari Alamanda, Sungai Choh" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Thumbnail Image</label>
+          <app-media-input [(value)]="form.thumb" folder="projects" kind="image"
+                           placeholder="/assets/Images/my-project-thumb.jpg" />
+          <span class="form-hint">Upload a photo, or paste a path if the file already ships with the site</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="project-category">Category</label>
+          <select id="project-category" class="form-select" [(ngModel)]="form.category">
+            @for (category of categories; track category) {
+              <option [value]="category">{{ category }}</option>
+            }
+          </select>
+          <span class="form-hint">Controls which filter the project appears under on the Projects page</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea class="form-input form-textarea" [(ngModel)]="form.description" placeholder="Brief description of the project..."></textarea>
+        </div>
+
+        <!-- Gallery Items -->
+        <div class="gallery-section">
+          <div class="gallery-header">
+            <label class="form-label">Gallery (Images &amp; Videos)</label>
+            <button class="btn-add-media" (click)="addGalleryItem()">+ Add Media</button>
+          </div>
+
+          @if (form.gallery.length === 0) {
+            <div class="gallery-empty">No media added yet. Click "Add Media" to add images or videos.</div>
+          }
+
+          @for (item of form.gallery; track $index; let i = $index) {
+            <div class="gallery-item">
+              <div class="gallery-item-index">{{ i + 1 }}</div>
+              <select class="form-select" [(ngModel)]="item.type" [name]="'type_' + i">
+                <option value="image">Image</option>
+                <option value="video">Video</option>
+              </select>
+              <app-media-input
+                class="gallery-url"
+                [(value)]="item.url"
+                folder="projects"
+                kind="any"
+                [compact]="true"
+                placeholder="/assets/Videos/MyVideo.mp4"
+                (uploaded)="item.type = $event" />
+              <div class="gallery-item-actions">
+                <button class="btn-icon" (click)="moveUp(i)" title="Move up" [disabled]="i === 0">&#8593;</button>
+                <button class="btn-icon" (click)="moveDown(i)" title="Move down" [disabled]="i === form.gallery.length - 1">&#8595;</button>
+                <button class="btn-icon danger" (click)="removeGalleryItem(i)" title="Remove">&#10005;</button>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-cancel" (click)="closeModal()">Cancel</button>
+        <button class="btn-save" (click)="save()" [disabled]="!form.title.trim()">
+          {{ isEditing ? 'Save Changes' : 'Add Project' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Delete Confirm Dialog -->
+@if (deleteConfirmId !== null) {
+  <div class="modal-overlay" (click)="cancelDelete()">
+    <div class="confirm-dialog" (click)="$event.stopPropagation()">
+      <div class="confirm-icon">&#9888;</div>
+      <h3 class="confirm-title">Delete Project?</h3>
+      <p class="confirm-msg">This will permanently remove the project and all its gallery items. This action cannot be undone.</p>
+      <div class="confirm-actions">
+        <button class="btn-cancel" (click)="cancelDelete()">Cancel</button>
+        <button class="btn-danger" (click)="doDelete()">Yes, Delete</button>
+      </div>
+    </div>
+  </div>
+}

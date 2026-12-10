@@ -1,0 +1,94 @@
+<div class="dashboard">
+  <div class="page-header">
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-desc">Overview of your website content</p>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card accent-rose">
+      <div class="stat-icon">&#9670;</div>
+      <div class="stat-body">
+        <span class="stat-value">{{ projectCount }}</span>
+        <span class="stat-label">Projects</span>
+      </div>
+    </div>
+    <div class="stat-card accent-orange">
+      <div class="stat-icon">&#9733;</div>
+      <div class="stat-body">
+        <span class="stat-value">{{ serviceCount }}</span>
+        <span class="stat-label">Services</span>
+      </div>
+    </div>
+    <div class="stat-card accent-violet">
+      <div class="stat-icon">&#9650;</div>
+      <div class="stat-body">
+        <span class="stat-value">{{ teamCount }}</span>
+        <span class="stat-label">Team Members</span>
+      </div>
+    </div>
+    <div class="stat-card accent-cyan">
+      <div class="stat-icon">&#9654;</div>
+      <div class="stat-body">
+        <span class="stat-value">{{ totalMediaCount }}</span>
+        <span class="stat-label">Media Files</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">Quick Actions</div>
+  <div class="quick-actions">
+    <a routerLink="/admin/home" class="action-card">
+      <div class="action-icon cyan">&#9750;</div>
+      <div class="action-body">
+        <span class="action-name">Manage Home Page</span>
+        <span class="action-desc">Choose the featured projects, client reviews and before &amp; after sliders</span>
+      </div>
+      <span class="action-arrow">&#8594;</span>
+    </a>
+    <a routerLink="/admin/projects" class="action-card">
+      <div class="action-icon rose">&#9670;</div>
+      <div class="action-body">
+        <span class="action-name">Manage Projects</span>
+        <span class="action-desc">Add, edit or remove projects and their media gallery</span>
+      </div>
+      <span class="action-arrow">&#8594;</span>
+    </a>
+    <a routerLink="/admin/services" class="action-card">
+      <div class="action-icon orange">&#9733;</div>
+      <div class="action-body">
+        <span class="action-name">Manage Services</span>
+        <span class="action-desc">Update service listings, descriptions and images</span>
+      </div>
+      <span class="action-arrow">&#8594;</span>
+    </a>
+    <a routerLink="/admin/certificates" class="action-card">
+      <div class="action-icon cyan">&#10022;</div>
+      <div class="action-body">
+        <span class="action-name">Manage Certificates</span>
+        <span class="action-desc">Add or update SSM, CIDB and other company certificates</span>
+      </div>
+      <span class="action-arrow">&#8594;</span>
+    </a>
+    <a routerLink="/admin/team" class="action-card">
+      <div class="action-icon violet">&#9650;</div>
+      <div class="action-body">
+        <span class="action-name">Manage Team</span>
+        <span class="action-desc">Add or update team member profiles and contact info</span>
+      </div>
+      <span class="action-arrow">&#8594;</span>
+    </a>
+    <a routerLink="/admin/activity" class="action-card">
+      <div class="action-icon orange">&#9654;</div>
+      <div class="action-body">
+        <span class="action-name">Activity Log</span>
+        <span class="action-desc">View a timestamped history of all recent changes</span>
+      </div>
+      <span class="action-arrow">&#8594;</span>
+    </a>
+  </div>
+
+  <div class="info-banner">
+    <span class="info-icon">&#9432;</span>
+    <span>Changes are saved to Firebase Firestore and reflected instantly for all visitors worldwide.</span>
+  </div>
+</div>

@@ -1,0 +1,45 @@
+<figure class="ba">
+  <div
+    #frame
+    class="ba-frame"
+    (click)="onFrameClick($event)"
+    (pointermove)="onPointerMove($event)">
+
+    <!-- Base layer: the finished result. -->
+    <img class="ba-img" [src]="afterSrc()" [alt]="afterAlt()" loading="lazy" decoding="async" appImgFallback>
+
+    <!-- Clipped overlay: the original state. clip-path rather than width, so the
+         image stays pinned to the frame instead of squashing as it is revealed. -->
+    <div class="ba-clip" [style.clipPath]="'inset(0 ' + (100 - position()) + '% 0 0)'">
+      <img class="ba-img" [src]="beforeSrc()" [alt]="beforeAlt()" loading="lazy" decoding="async" appImgFallback>
+    </div>
+
+    <span class="ba-tag ba-tag-before" [class.is-hidden]="position() < 14">Before</span>
+    <span class="ba-tag ba-tag-after"  [class.is-hidden]="position() > 86">After</span>
+
+    <!-- The divider is the control; everything else is presentation. -->
+    <div class="ba-divider" [style.left.%]="position()" aria-hidden="true"></div>
+
+    <button
+      type="button"
+      class="ba-handle"
+      [style.left.%]="position()"
+      (pointerdown)="startDrag($event)"
+      (keydown)="onKeydown($event)"
+      role="slider"
+      aria-label="Reveal more of the before or after photo"
+      [attr.aria-valuenow]="position()"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      [attr.aria-valuetext]="position() + '% before, ' + (100 - position()) + '% after'">
+      <span class="ba-grip">
+        <span class="ba-chev ba-chev-l"></span>
+        <span class="ba-chev ba-chev-r"></span>
+      </span>
+    </button>
+  </div>
+
+  @if (caption()) {
+    <figcaption class="ba-caption">{{ caption() }}</figcaption>
+  }
+</figure>

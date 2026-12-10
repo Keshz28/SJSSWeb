@@ -1,0 +1,87 @@
+.fab-stack {
+  position: fixed;
+  right: clamp(14px, 3vw, 28px);
+  bottom: clamp(14px, 3vw, 28px);
+  z-index: var(--z-fab);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.fab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 56px;
+  min-height: 56px; /* comfortably over the 44px touch-target minimum */
+  padding: 0 18px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: var(--r-pill);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+  transition: transform var(--t-base) ease, box-shadow var(--t-base) ease,
+              background var(--t-base) ease;
+}
+
+/* --- WhatsApp --- */
+.fab-wa {
+  /* WhatsApp brand green, darkened to #128C7E so white text clears 4.5:1
+     (the familiar #25D366 would sit at roughly 1.8:1). */
+  background: #128C7E;
+  color: #ffffff;
+}
+
+.fab-wa:hover {
+  background: #0E6F63;
+  transform: translateY(-3px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+}
+
+.fab-label { white-space: nowrap; }
+
+/* --- Back to top: the glass member of the pair --- */
+.fab-top {
+  padding: 0;
+  width: 52px;
+  min-width: 52px;
+  min-height: 52px;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border-color: rgba(255, 255, 255, 0.6);
+  color: var(--ink);
+  animation: fabIn var(--t-base) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fab-top app-icon { transform: rotate(180deg); }
+
+.fab-top:hover {
+  background: rgba(255, 255, 255, 0.95);
+  transform: translateY(-3px);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .fab-top { background: #ffffff; }
+}
+
+@keyframes fabIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.9); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* On phones the label costs more than it earns — the mark is well understood. */
+@media (max-width: 600px) {
+  .fab-label { display: none; }
+  .fab-wa { padding: 0; width: 56px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fab { transition: none; }
+  .fab-top { animation: none; }
+}

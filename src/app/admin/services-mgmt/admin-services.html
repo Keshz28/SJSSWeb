@@ -1,0 +1,107 @@
+<div class="admin-page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Services</h1>
+      <p class="page-desc">{{ services.length }} service(s) — manage your offerings</p>
+    </div>
+    <button class="btn-primary" (click)="openAdd()">+ Add Service</button>
+  </div>
+
+  <div class="table-card">
+    @if (services.length === 0) {
+      <div class="empty-state">No services yet. Click "Add Service" to get started.</div>
+    } @else {
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Image</th>
+            <th>Title</th>
+            <th>Description</th>
+            <th class="center">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (service of services; track service.id) {
+            <tr>
+              <td>
+                @if (service.image) {
+                  <img [src]="service.image" [alt]="service.title" class="thumb-preview" />
+                } @else {
+                  <div class="thumb-placeholder">No img</div>
+                }
+              </td>
+              <td><span class="service-title">{{ service.title }}</span></td>
+              <td><span class="desc-preview">{{ service.description }}</span></td>
+              <td class="center">
+                <div class="action-btns">
+                  <button class="btn-edit" (click)="openEdit(service)">Edit</button>
+                  <button class="btn-delete" (click)="confirmDelete(service.id)">Delete</button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>
+
+<!-- Add / Edit Modal -->
+@if (showModal) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2 class="modal-title">{{ isEditing ? 'Edit Service' : 'Add New Service' }}</h2>
+        <button class="modal-close" (click)="closeModal()">&#10005;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Service Title <span class="required">*</span></label>
+          <input type="text" class="form-input" [(ngModel)]="form.title" placeholder="e.g. Building Maintenance" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Card Image</label>
+          <app-media-input [(value)]="form.image" folder="services" kind="image"
+                           placeholder="/assets/Images/my-service.jpg" />
+          <span class="form-hint">Image shown on the services page card</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea class="form-input form-textarea" [(ngModel)]="form.description" placeholder="Describe what this service includes..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Gallery / Detail Image</label>
+          <app-media-input [(value)]="form.galleryImage" folder="services" kind="image"
+                           placeholder="/assets/Images/my-service-large.jpg" />
+          <span class="form-hint">Larger image shown in the service detail popup (optional)</span>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-cancel" (click)="closeModal()">Cancel</button>
+        <button class="btn-save" (click)="save()" [disabled]="!form.title.trim()">
+          {{ isEditing ? 'Save Changes' : 'Add Service' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Delete Confirm -->
+@if (deleteConfirmId !== null) {
+  <div class="modal-overlay" (click)="cancelDelete()">
+    <div class="confirm-dialog" (click)="$event.stopPropagation()">
+      <div class="confirm-icon">&#9888;</div>
+      <h3 class="confirm-title">Delete Service?</h3>
+      <p class="confirm-msg">This will permanently remove the service from the website. This action cannot be undone.</p>
+      <div class="confirm-actions">
+        <button class="btn-cancel" (click)="cancelDelete()">Cancel</button>
+        <button class="btn-danger" (click)="doDelete()">Yes, Delete</button>
+      </div>
+    </div>
+  </div>
+}

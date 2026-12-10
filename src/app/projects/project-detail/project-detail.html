@@ -1,0 +1,111 @@
+<app-navbar />
+
+@if (project(); as item) {
+  <article id="main-content" tabindex="-1">
+
+    <header class="detail-header">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a routerLink="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a routerLink="/projects">Projects</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ item.title }}</span>
+      </nav>
+
+      @if (item.category) {
+        <span class="detail-tag">{{ item.category }}</span>
+      }
+      <h1>{{ item.title }}</h1>
+      <p class="detail-lede">{{ item.description }}</p>
+    </header>
+
+    <section class="detail-gallery" aria-label="Project gallery">
+      <div class="gallery-stage"
+           (keydown)="onGalleryKeydown($event)"
+           (touchstart)="onTouchStart($event)"
+           (touchend)="onTouchEnd($event)"
+           tabindex="0"
+           role="group"
+           aria-label="Use the left and right arrow keys to browse">
+
+        @if (item.gallery.length > 1) {
+          <button class="stage-arrow left" (click)="prevSlide()" aria-label="Previous item">
+            <app-icon name="chevron-left" [size]="24" />
+          </button>
+        }
+
+        @if (currentSlide(); as slide) {
+          @if (slide.type === 'image') {
+            <img [src]="slide.url" class="stage-media" [alt]="item.title" appImgFallback>
+          } @else {
+            <video [src]="slide.url" class="stage-media"
+                   controls muted playsinline preload="metadata"></video>
+          }
+        } @else {
+          <p class="gallery-empty">No media has been added for this project yet.</p>
+        }
+
+        @if (item.gallery.length > 1) {
+          <button class="stage-arrow right" (click)="nextSlide()" aria-label="Next item">
+            <app-icon name="chevron-right" [size]="24" />
+          </button>
+        }
+      </div>
+
+      @if (item.gallery.length > 1) {
+        <div class="thumb-strip">
+          @for (slide of item.gallery; track $index) {
+            <button
+              type="button"
+              class="thumb"
+              [class.active]="currentSlideIndex() === $index"
+              [attr.aria-current]="currentSlideIndex() === $index"
+              [attr.aria-label]="'Show item ' + ($index + 1) + ' of ' + item.gallery.length"
+              (click)="goToSlide($index)">
+              @if (slide.type === 'image') {
+                <img [src]="slide.url" alt="" loading="lazy" appImgFallback>
+              } @else {
+                <span class="thumb-video"><app-icon name="chevron-right" [size]="16" /></span>
+              }
+            </button>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="detail-cta">
+      <h2>Want something like this?</h2>
+      <p>Free site visit and a transparent quotation, anywhere in the Klang Valley.</p>
+      <a class="btn-primary" [href]="quoteLink()" target="_blank" rel="noopener">
+        <app-icon name="message-circle" [size]="18" /> Ask about this project
+      </a>
+    </section>
+
+    @if (related().length) {
+      <section class="related">
+        <h2>More {{ item.category }} work</h2>
+        <div class="related-grid">
+          @for (other of related(); track other.id) {
+            <a class="related-card" [routerLink]="['/projects', toSlug(other)]">
+              <img [src]="other.thumb" [alt]="other.title" loading="lazy" appImgFallback>
+              <span>{{ other.title }}</span>
+            </a>
+          }
+        </div>
+      </section>
+    }
+
+    <p class="back-row">
+      <a routerLink="/projects" class="btn-secondary">← All projects</a>
+    </p>
+  </article>
+} @else {
+  <section class="not-found" id="main-content" tabindex="-1">
+    <h1>Project not found</h1>
+    <p>That project may have been renamed or removed.</p>
+    <a routerLink="/projects" class="btn-primary">Browse all projects</a>
+  </section>
+}
+
+<app-footer />
+<app-whatsapp-fab />

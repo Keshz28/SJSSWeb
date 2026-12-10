@@ -1,0 +1,170 @@
+<div class="admin-page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Team Directory</h1>
+      <p class="page-desc">{{ team.length }} member(s) — SJ Sunrise ({{ sjMembers.length }}) &amp; Sinar Jasa ({{ sinarMembers.length }})</p>
+    </div>
+    <button class="btn-primary" (click)="openAdd()">+ Add Member</button>
+  </div>
+
+  <!-- SJ Sunrise Services -->
+  <div class="section-label">SJ Sunrise Services</div>
+  <div class="table-card" style="margin-bottom: 24px;">
+    @if (sjMembers.length === 0) {
+      <div class="empty-state">No members for SJ Sunrise Services.</div>
+    } @else {
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Photo</th>
+            <th>Name</th>
+            <th>Role</th>
+            <th>Phone</th>
+            <th>Email</th>
+            <th class="center">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (member of sjMembers; track member.id) {
+            <tr>
+              <td>
+                @if (member.thumb) {
+                  <img [src]="member.thumb" [alt]="member.name" class="avatar" />
+                } @else {
+                  <div class="avatar-placeholder">{{ member.name[0] }}</div>
+                }
+              </td>
+              <td><span class="member-name">{{ member.name }}</span></td>
+              <td><span class="member-role">{{ member.role }}</span></td>
+              <td><span class="member-contact">{{ member.phone }}</span></td>
+              <td><span class="member-contact">{{ member.email }}</span></td>
+              <td class="center">
+                <div class="action-btns">
+                  <button class="btn-edit" (click)="openEdit(member)">Edit</button>
+                  <button class="btn-delete" (click)="confirmDelete(member.id)">Delete</button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+
+  <!-- Sinar Jasa Trading -->
+  <div class="section-label">Sinar Jasa Trading</div>
+  <div class="table-card">
+    @if (sinarMembers.length === 0) {
+      <div class="empty-state">No members for Sinar Jasa Trading.</div>
+    } @else {
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Photo</th>
+            <th>Name</th>
+            <th>Role</th>
+            <th>Phone</th>
+            <th>Email</th>
+            <th class="center">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (member of sinarMembers; track member.id) {
+            <tr>
+              <td>
+                @if (member.thumb) {
+                  <img [src]="member.thumb" [alt]="member.name" class="avatar" />
+                } @else {
+                  <div class="avatar-placeholder">{{ member.name[0] }}</div>
+                }
+              </td>
+              <td><span class="member-name">{{ member.name }}</span></td>
+              <td><span class="member-role">{{ member.role }}</span></td>
+              <td><span class="member-contact">{{ member.phone }}</span></td>
+              <td><span class="member-contact">{{ member.email }}</span></td>
+              <td class="center">
+                <div class="action-btns">
+                  <button class="btn-edit" (click)="openEdit(member)">Edit</button>
+                  <button class="btn-delete" (click)="confirmDelete(member.id)">Delete</button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>
+
+<!-- Add / Edit Modal -->
+@if (showModal) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2 class="modal-title">{{ isEditing ? 'Edit Team Member' : 'Add Team Member' }}</h2>
+        <button class="modal-close" (click)="closeModal()">&#10005;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Full Name <span class="required">*</span></label>
+            <input type="text" class="form-input" [(ngModel)]="form.name" placeholder="e.g. Mr. Sukesh Surase" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Company <span class="required">*</span></label>
+            <select class="form-select" [(ngModel)]="form.company" name="company">
+              <option value="SJ">SJ Sunrise Services</option>
+              <option value="Sinar">Sinar Jasa Trading</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Role / Position</label>
+          <input type="text" class="form-input" [(ngModel)]="form.role" placeholder="e.g. Operations Manager" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Phone</label>
+            <input type="text" class="form-input" [(ngModel)]="form.phone" placeholder="+60 10-000 0000" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-input" [(ngModel)]="form.email" placeholder="name@example.com" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Profile Photo</label>
+          <app-media-input [(value)]="form.thumb" folder="team" kind="image"
+                           placeholder="/assets/Images/ProfilePhoto.jpg" />
+          <span class="form-hint">Leave empty to show initials as avatar</span>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-cancel" (click)="closeModal()">Cancel</button>
+        <button class="btn-save" (click)="save()" [disabled]="!form.name.trim()">
+          {{ isEditing ? 'Save Changes' : 'Add Member' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Delete Confirm -->
+@if (deleteConfirmId !== null) {
+  <div class="modal-overlay" (click)="cancelDelete()">
+    <div class="confirm-dialog" (click)="$event.stopPropagation()">
+      <div class="confirm-icon">&#9888;</div>
+      <h3 class="confirm-title">Remove Member?</h3>
+      <p class="confirm-msg">This will remove the team member from the directory. This action cannot be undone.</p>
+      <div class="confirm-actions">
+        <button class="btn-cancel" (click)="cancelDelete()">Cancel</button>
+        <button class="btn-danger" (click)="doDelete()">Yes, Remove</button>
+      </div>
+    </div>
+  </div>
+}

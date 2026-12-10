@@ -1,0 +1,54 @@
+<div class="media-input" [class.compact]="compact()">
+  <!-- Preview + drop target -->
+  <label class="drop-zone"
+         [class.is-dragging]="dragging()"
+         [class.has-media]="!!value()"
+         (dragover)="onDragOver($event)"
+         (dragleave)="onDragLeave()"
+         (drop)="onDrop($event)">
+
+    <input type="file" class="file-input" [accept]="accept" (change)="onFilePicked($event)" [disabled]="uploading()" />
+
+    @if (uploading()) {
+      <div class="uploading">
+        <div class="bar"><span [style.width.%]="progress()"></span></div>
+        <span class="pct">{{ progress() }}%</span>
+        @if (slowHint()) {
+          <span class="slow-hint">Still waiting for the server…</span>
+        }
+        <button type="button" class="btn-cancel-upload" (click)="cancelUpload($event)">Cancel</button>
+      </div>
+    } @else if (value()) {
+      @if (isVideo) {
+        <video class="preview" [src]="value()" muted playsinline preload="metadata"></video>
+        <span class="badge-kind">Video</span>
+      } @else {
+        <img class="preview" [src]="value()" alt="" />
+      }
+      <span class="replace-hint">Click or drop to replace</span>
+    } @else {
+      <span class="drop-copy">
+        <strong>Click to upload</strong>
+        <span>or drag a file here</span>
+      </span>
+    }
+  </label>
+
+  <div class="media-fields">
+    <input type="text"
+           class="form-input"
+           [ngModel]="value()"
+           (ngModelChange)="value.set($event)"
+           (paste)="onPaste($event)"
+           [placeholder]="placeholder()"
+           [disabled]="uploading()" />
+
+    @if (value() && !uploading()) {
+      <button type="button" class="btn-clear" (click)="clear()" title="Clear">&#10005;</button>
+    }
+  </div>
+
+  @if (error()) {
+    <p class="media-error">{{ error() }}</p>
+  }
+</div>
