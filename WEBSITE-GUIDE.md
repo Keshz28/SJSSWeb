@@ -13,7 +13,7 @@ Last updated: 2026-08-03
 | Thing | Answer |
 |---|---|
 | Framework | Angular 21 (standalone components, **zoneless**, SSR + prerender) |
-| Language | TypeScript, plain CSS (no Tailwind, no SCSS) |
+| Language | TypeScript, CSS + **Tailwind CSS v4** utilities (no SCSS) — see §2a |
 | Public pages | Home, Services, Projects, About, Contact (+ detail pages) |
 | Admin panel | `/admin` — password-protected content editor |
 | Login system | **Firebase Authentication** (project `sjss-website-9229`) |
@@ -51,12 +51,55 @@ SJSSWeb/
 ├── scripts/
 │   ├── generate-sitemap.mjs    ← rebuilds sitemap.xml + robots.txt (runs on `npm run build`)
 │   └── compress-media.ps1      ← shrinks the video files (needs ffmpeg installed)
+├── .postcssrc.json             ← enables Tailwind CSS (see §2a)
 ├── firestore.rules             ← database security rules
 └── angular.json / package.json / tsconfig*.json
 ```
 
 Every component is 3 files with the same name: `.ts` (logic), `.html` (markup),
 `.css` (styles for that component only).
+
+---
+
+## 2a. Styling: Tailwind CSS (added 2026-12-10)
+
+Tailwind v4 was added for the redesign. It runs **alongside** the existing CSS;
+nothing was converted, so the site looks exactly as before.
+
+| Piece | Where |
+|---|---|
+| PostCSS plugin config | [.postcssrc.json](.postcssrc.json) — Angular picks it up automatically |
+| Tailwind setup + brand theme | Top of [src/styles.css](src/styles.css) (`@import` + `@theme` blocks) |
+| Brand tokens (the real values) | Still the `:root` blocks in `src/styles.css` |
+
+**Rules for new work:**
+
+- Write new or rebuilt markup with utility classes in the `.html` file:
+  `class="bg-gold text-on-gold font-heading rounded-md shadow-md"`.
+- **Only brand colours exist.** Tailwind's default palette is switched off, so
+  `text-blue-500` generates nothing. Available colours are the tokens with a
+  `--color-` prefix, e.g. `bg-gold`, `text-gold-ink`, `text-ink-muted`,
+  `border-rule`, `bg-footer-bg`, `text-adm-ink`. The gold contrast rules in §9
+  still apply (`text-gold` on white is wrong; use `text-gold-ink`).
+- Fonts: `font-heading` (Montserrat), `font-body` (Open Sans). Radii:
+  `rounded-sm|md|lg|pill`. Shadows: `shadow-sm|md|lg`. Page width: `max-w-page`.
+- To change a brand colour, edit its `:root` token. Every utility points at the
+  token, so the old CSS and the Tailwind classes change together.
+
+**Two things that will confuse you if you don't know them:**
+
+1. **Existing CSS beats Tailwind.** Tailwind's output lives in CSS cascade
+   layers; the old CSS is unlayered, and unlayered CSS always wins. If a utility
+   "does nothing", an old component rule is styling that element. When you
+   migrate a section, delete its old CSS from the component `.css` file.
+2. **Preflight (Tailwind's reset) is not loaded.** The old pages depend on
+   browser default margins, heading sizes and list bullets. Once every page is
+   on utilities, switch the two `@import` lines to a single
+   `@import 'tailwindcss';` and remove the old reset in `src/styles.css`.
+
+Tailwind only generates classes it finds written out in full in `src/`, so
+never build class names by string concatenation (`'bg-' + colour`); use
+`[class.bg-gold]="x"` or full class strings instead.
 
 ---
 
@@ -379,7 +422,7 @@ Console → Storage → Rules.
 | Change the WhatsApp number | `BUSINESS.whatsapp` in `site.config.ts`, `whatsappNumber` in [contact.ts:19](src/app/contact/contact.ts#L19), and the FAB component |
 | Change hero headline or any marketing copy | The relevant `*.html` file (see §3) |
 | Change hero background videos | `videos[]` in [home.ts:50](src/app/home/home.ts#L50) + drop files in `src/assets/Videos/Landing_Page/` |
-| Change a colour | `:root` tokens in [src/styles.css](src/styles.css) — never in a component CSS |
+| Change a colour | `:root` tokens in [src/styles.css](src/styles.css) — never in a component CSS. Tailwind classes follow automatically (§2a) |
 | Change fonts | `<link>` tags in [src/index.html](src/index.html) (do **not** use `@import` in CSS — it blocks first paint) |
 | Add a new page | Create a component folder, add a route in [app.routes.ts](src/app/app.routes.ts), add a nav link in [navbar.html](src/app/shared/navbar/navbar.html) and [footer.html](src/app/shared/footer/footer.html) |
 | Change page titles / Google descriptions | `data.seo` on each route in [app.routes.ts](src/app/app.routes.ts) |

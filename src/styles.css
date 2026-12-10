@@ -1,5 +1,93 @@
 /* Fonts are loaded non-blocking from index.html — do not re-add @import here,
-   it serialises the font request behind this stylesheet's own download. */
+   it serialises the font request behind this stylesheet's own download.
+   (The two Tailwind @imports below are different: they are inlined at build
+   time by @tailwindcss/postcss and never reach the browser as requests.) */
+
+/* ===================================================================
+   TAILWIND CSS v4 — added for the redesign (see WEBSITE-GUIDE.md §2a)
+
+   Preflight (Tailwind's CSS reset) is deliberately NOT imported: the
+   existing pages rely on browser-default margins, list styles and
+   heading sizes, and the reset would change all of them at once. Only
+   the theme and utilities are loaded.
+
+   Cascade layers: everything Tailwind emits sits in @layer, and all the
+   existing CSS below is unlayered — so existing CSS always wins over a
+   utility class. New/rebuilt markup should use utilities; when a section
+   is migrated, delete its old component CSS so the utilities take effect.
+   =================================================================== */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+/* Brand palette only — Tailwind's default colours (blue-500 etc.) are
+   removed so off-brand colours can't creep in. `inline` makes each utility
+   reference the runtime token, e.g. bg-gold → background-color: var(--gold),
+   so changing a token below still re-themes everything. */
+@theme inline {
+  --color-*: initial;
+  --color-white: #FFFFFF;
+  --color-black: #000000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --color-gold: var(--gold);
+  --color-gold-ink: var(--gold-ink);
+  --color-gold-deep: var(--gold-deep);
+  --color-gold-light: var(--gold-light);
+  --color-gold-wash: var(--gold-wash);
+  --color-gold-border: var(--gold-border);
+  --color-on-gold: var(--on-gold);
+  --color-on-gold-muted: var(--on-gold-muted);
+
+  --color-bg: var(--bg);
+  --color-bg-alt: var(--bg-alt);
+  --color-bg-header: var(--bg-header);
+
+  --color-ink: var(--ink);
+  --color-ink-body: var(--ink-body);
+  --color-ink-muted: var(--ink-muted);
+  --color-rule: var(--rule);
+
+  --color-footer-bg: var(--footer-bg);
+  --color-footer-ink: var(--footer-ink);
+  --color-footer-ink-dim: var(--footer-ink-dim);
+  --color-footer-rule: var(--footer-rule);
+
+  --color-on-media: var(--on-media);
+  --color-on-media-muted: var(--on-media-muted);
+  --color-media-bed: var(--media-bed);
+  --color-danger: var(--danger);
+
+  --color-adm-bg: var(--adm-bg);
+  --color-adm-surface: var(--adm-surface);
+  --color-adm-surface-sunk: var(--adm-surface-sunk);
+  --color-adm-border: var(--adm-border);
+  --color-adm-border-strong: var(--adm-border-strong);
+  --color-adm-ink: var(--adm-ink);
+  --color-adm-muted: var(--adm-muted);
+  --color-adm-accent: var(--adm-accent);
+  --color-adm-accent-hover: var(--adm-accent-hover);
+  --color-adm-danger: var(--adm-danger);
+
+  --font-heading: 'Montserrat', sans-serif;
+  --font-body: 'Open Sans', sans-serif;
+
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-pill: var(--r-pill);
+
+  --container-page: var(--page-max);
+}
+
+/* Same values as the --shadow-* tokens further down. Not `inline`, because
+   Tailwind parses shadow values at build time to support shadow-color. */
+@theme {
+  --shadow-sm: 0 4px 20px rgba(0,0,0,0.06);
+  --shadow-md: 0 12px 35px rgba(0,0,0,0.10);
+  --shadow-lg: 0 20px 60px rgba(0,0,0,0.12);
+}
 
 /* ===================================================================
    DESIGN TOKENS
