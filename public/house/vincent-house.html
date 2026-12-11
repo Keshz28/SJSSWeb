@@ -916,6 +916,49 @@ function applyArch(k){
   A.kitchenFloor.needsUpdate=true;
   if(S._bathTex){ A.bath.map=S._bathTex; A.bath.roughness=.3; } else { A.bath.map=MARBLE_FLOOR; A.bath.roughness=.15; }
   A.bath.needsUpdate=true;
+  applyFinishes();
+}
+
+/* ===== Finish picker (SJSS website): floor / walls / kitchen top on top of the current style =====
+   FIN holds the visitor's picks (null = the style's own finish). Textures are made on first use. */
+var FIN={floor:null,walls:null,top:null}, FIN_TEX={};
+function finTex(key,make){ return FIN_TEX[key]||(FIN_TEX[key]=make()); }
+function graniteTex(){ return canvasTex(512,512,(g,W,H)=>{ const r=rng(77); g.fillStyle='#1c1b1a'; g.fillRect(0,0,W,H);
+  for(let k=0;k<14000;k++){ const v=r(); g.fillStyle=v<.5?`rgba(255,255,255,${r()*.16})`:(v<.85?`rgba(120,110,100,${r()*.3})`:`rgba(200,170,120,${r()*.22})`); const z=1+r()*2.4; g.fillRect(r()*W,r()*H,z,z); } }); }
+const FINISHES={
+  floor:{
+    oak:       ()=>({map:FLOOR_TEX.scandi, r:.55}),
+    walnut:    ()=>({map:FLOOR_TEX.lux, r:.5}),
+    marble:    ()=>({map:finTex('marbleTile',()=>{ const t=marbleTex(11), g=t.image.getContext('2d'), W=t.image.width; g.strokeStyle='rgba(150,142,132,.55)'; g.lineWidth=3; for(let i=0;i<=2;i++){ const v=i*W/2; g.beginPath(); g.moveTo(v,0); g.lineTo(v,W); g.moveTo(0,v); g.lineTo(W,v); g.stroke(); } t.needsUpdate=true; return t; }), r:.15}),
+    porcelain: ()=>({map:finTex('porcelain',()=>tileTex('#bdbab4','#9b978f',4,8)), r:.3}),
+  },
+  walls:{ white:'#f2efe9', sage:'#c9d2bd', sand:'#e2d5c1', grey:'#d2d3d0', clay:'#e3c6b4' },
+  top:{
+    quartz:  ()=>({color:'#f4f2ed', map:null, r:.22, m:0}),
+    marble:  ()=>({color:'#ffffff', map:MARBLE, r:.12, m:0}),
+    granite: ()=>({color:'#ffffff', map:finTex('granite',graniteTex), r:.18, m:.05}),
+    wood:    ()=>({color:'#c48d58', map:GRAIN, r:.55, m:0}),
+  },
+};
+function applyFinishes(){
+  if(!FIN) return;
+  const f=FIN.floor&&FINISHES.floor[FIN.floor];
+  if(f){ const o=f(); for(const m of [A.floor,A.kitchenFloor]){ m.map=o.map; m.color.set('#ffffff'); m.roughness=o.r; m.needsUpdate=true; } }
+  const w=FIN.walls&&FINISHES.walls[FIN.walls];
+  if(w) A.wall.color.set(w);
+  const st=built[current]; if(!st) return;
+  const c=st.M.counter;
+  if(!c.userData.orig) c.userData.orig={color:c.color.getHex(), map:c.map, r:c.roughness, m:c.metalness};
+  const t=FIN.top&&FINISHES.top[FIN.top], o=t?t():null, b=c.userData.orig;
+  if(o){ c.color.set(o.color); c.map=o.map; c.roughness=o.r; c.metalness=o.m; }
+  else { c.color.setHex(b.color); c.map=b.map; c.roughness=b.r; c.metalness=b.m; }
+  c.needsUpdate=true;
+}
+function setFinish(part,value){
+  if(!(part in FIN)) return;
+  FIN[part]=value||null;
+  applyArch(current);          // restores the style's own finishes, then re-applies FIN
+  renderer.shadowMap.needsUpdate=true;
 }
 function setStyle(k){
   current=k; for(const kk of STYLE_KEYS) if(built[kk]) built[kk].group.visible=(kk===k);
@@ -1083,13 +1126,15 @@ setTimeout(()=>{ ensureStyle('lux'); setTimeout(()=>{ ensureStyle('family'); app
       flyTo({pos:new THREE.Vector3(cx,24,cz+19),tgt:new THREE.Vector3(cx,0,cz)},2.2);
       post({type:'room',name:d.name});
     }
+    if(d.type==='finish') setFinish(d.part,d.value);
+    if(d.type==='finishReset'){ FIN.floor=FIN.walls=FIN.top=null; setFinish('floor',null); }
     if(d.type==='overview') document.getElementById('bOver').click();
     if(d.type==='tour') startTour();
   });
   post({type:'ready',rooms:ROOMS.map(r=>r[0])});
 }
 // expose for testing
-window.__house={get mode(){return mode;},startWalk,startTour,setStyle,flyTo,VIEW,camera,keys,walkPos,colliders,tourCurve,roomAt,ensureStyle,
+window.__house={get mode(){return mode;},setFinish,FIN,startWalk,startTour,setStyle,flyTo,VIEW,camera,keys,walkPos,colliders,tourCurve,roomAt,ensureStyle,
   setEvening:v=>{evening=eveningTarget=v; applyLighting();}, setTourT:v=>{tourT=v;}, renderer};
 </script>
 </body>

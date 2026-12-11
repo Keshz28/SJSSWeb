@@ -6,6 +6,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ThemeService } from '../../shared/theme.service';
 import { DataService } from '../../admin/services/data.service';
 import { toSlug } from '../../shared/slug';
+import { BUSINESS } from '../../shared/site.config';
 
 /** What we would do in each room: a tip, plus DataService service ids. */
 const ROOM_WORK: Record<string, { tip: string; ids: number[] }> = {
@@ -25,6 +26,35 @@ const ROOM_WORK: Record<string, { tip: string; ids: number[] }> = {
   'Corridor':     { tip: 'Lighting points and finishing touches.', ids: [4, 2] },
   'Passage':      { tip: 'Lighting points and finishing touches.', ids: [4, 2] },
 };
+/**
+ * The finish picker. Keys must match FINISHES in public/house/vincent-house.html.
+ * `swatch` is a CSS background used for the little preview tile.
+ */
+type Part = 'floor' | 'walls' | 'top';
+interface FinishOption { key: string; label: string; swatch: string; }
+interface FinishPart { part: Part; label: string; room: string; options: FinishOption[]; }
+const FINISHES: FinishPart[] = [
+  { part: 'floor', label: 'Flooring', room: 'Living Room', options: [
+    { key: 'oak',       label: 'Light oak',      swatch: 'repeating-linear-gradient(90deg,#d6b68b 0 14px,#c9a676 14px 16px,#dcbf96 16px 30px,#c9a676 30px 32px)' },
+    { key: 'walnut',    label: 'Dark walnut',    swatch: 'repeating-linear-gradient(90deg,#5a3c29 0 14px,#3f2a1d 14px 16px,#644431 16px 30px,#3f2a1d 30px 32px)' },
+    { key: 'marble',    label: 'Marble tiles',   swatch: 'linear-gradient(135deg,transparent 40%,rgba(120,112,104,.45) 42%,transparent 46%),linear-gradient(#f1eee9,#e4e0d9)' },
+    { key: 'porcelain', label: 'Grey porcelain', swatch: 'linear-gradient(#9b978f 0 0) 50% 0/2px 100% no-repeat,linear-gradient(#9b978f 0 0) 0 50%/100% 2px no-repeat,#bdbab4' },
+  ]},
+  { part: 'walls', label: 'Wall colour', room: 'Living Room', options: [
+    { key: 'white', label: 'Warm white', swatch: '#f2efe9' },
+    { key: 'sage',  label: 'Sage',       swatch: '#c9d2bd' },
+    { key: 'sand',  label: 'Sand',       swatch: '#e2d5c1' },
+    { key: 'grey',  label: 'Soft grey',  swatch: '#d2d3d0' },
+    { key: 'clay',  label: 'Clay',       swatch: '#e3c6b4' },
+  ]},
+  { part: 'top', label: 'Kitchen top', room: 'Kitchen', options: [
+    { key: 'quartz',  label: 'White quartz',  swatch: '#f4f2ed' },
+    { key: 'marble',  label: 'Marble',        swatch: 'linear-gradient(120deg,transparent 45%,rgba(120,112,104,.5) 47%,transparent 50%),#f3f0eb' },
+    { key: 'granite', label: 'Black granite', swatch: 'radial-gradient(circle at 30% 40%,rgba(255,255,255,.35) 0 1px,transparent 2px) 0 0/7px 7px,radial-gradient(circle at 70% 70%,rgba(200,170,120,.4) 0 1px,transparent 2px) 0 0/9px 9px,#1c1b1a' },
+    { key: 'wood',    label: 'Solid wood',    swatch: 'repeating-linear-gradient(100deg,#c48d58 0 6px,#b37c49 6px 8px)' },
+  ]},
+];
+
 const CHIPS = ['Living Room', 'Kitchen', 'Dining', 'Bedroom 1', 'Toilet 1', 'Laundry Area', 'Front Porch'];
 const HOUSE_URL = '/house/vincent-house.html?embed=1';
 
@@ -53,6 +83,20 @@ export class HouseTourComponent {
   private destroyRef = inject(DestroyRef);
 
   readonly chips = CHIPS;
+  readonly finishes = FINISHES;
+  readonly tab = signal<'rooms' | 'finishes'>('rooms');
+  readonly picks = signal<Partial<Record<Part, string>>>({});
+
+  /** "Hi SJ Sunrise, I tried these finishes…" as a ready-to-send WhatsApp link. */
+  readonly picksLink = computed(() => {
+    const p = this.picks();
+    const lines = FINISHES
+      .filter((f) => p[f.part])
+      .map((f) => `• ${f.label}: ${f.options.find((o) => o.key === p[f.part])?.label}`);
+    if (!lines.length) return null;
+    const text = `Hi SJ Sunrise! I tried these finishes in the 3D house on your website:\n${lines.join('\n')}\nCan you quote me for something like this?`;
+    return `${BUSINESS.whatsapp}?text=${encodeURIComponent(text)}`;
+  });
   readonly src = signal<SafeResourceUrl | null>(null);
   readonly covered = signal(true);
   readonly room = signal<string | null>(null);
@@ -94,6 +138,9 @@ export class HouseTourComponent {
         if (d.type === 'ready') {
           this.ready = true;
           this.post({ type: 'evening', value: this.theme.theme() === 'dark' ? 1 : 0 });
+          // Anything clicked while the house was still loading.
+          for (const [part, value] of Object.entries(this.picks())) this.post({ type: 'finish', part, value });
+          const r = this.room(); if (r) this.post({ type: 'room', name: r });
         }
         if (d.type === 'room' && d.name) this.room.set(d.name);
       };
@@ -119,6 +166,25 @@ export class HouseTourComponent {
     this.covered.set(false);
     this.room.set(name);
     this.post({ type: 'room', name });
+  }
+
+  pickFinish(f: FinishPart, key: string): void {
+    this.load();
+    this.covered.set(false);
+    const next = { ...this.picks() };
+    if (next[f.part] === key) delete next[f.part]; else next[f.part] = key;   // tap again to undo
+    this.picks.set(next);
+    this.post({ type: 'finish', part: f.part, value: next[f.part] ?? null });
+    if (this.room() !== f.room) { this.room.set(f.room); this.post({ type: 'room', name: f.room }); }
+  }
+
+  labelFor(f: FinishPart, key: string): string {
+    return f.options.find((o) => o.key === key)?.label ?? '';
+  }
+
+  resetFinishes(): void {
+    this.picks.set({});
+    this.post({ type: 'finishReset' });
   }
 
   private post(msg: Record<string, unknown>): void {

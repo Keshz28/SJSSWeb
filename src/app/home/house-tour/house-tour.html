@@ -12,8 +12,37 @@
     </button>
   </div>
 
-  <aside class="explorer" aria-label="Room explorer">
-    <p class="sj-eyebrow">Room explorer</p>
+  <aside class="explorer" aria-label="Room explorer and finish picker">
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" [attr.aria-selected]="tab() === 'rooms'" (click)="tab.set('rooms')">Rooms</button>
+      <button type="button" role="tab" [attr.aria-selected]="tab() === 'finishes'" (click)="tab.set('finishes')">Finishes <span class="new">New</span></button>
+    </div>
+
+    @if (tab() === 'finishes') {
+    <div role="tabpanel" class="finishes">
+      <p class="hint">Try our finishes on this house. Tap a swatch and watch the room change live.</p>
+      @for (f of finishes; track f.part) {
+        <fieldset>
+          <legend class="sj-mono">{{ f.label }}@if (picks()[f.part]; as k) { <span>· {{ labelFor(f, k) }}</span> }</legend>
+          <div class="swatches">
+            @for (o of f.options; track o.key) {
+              <button type="button" class="sw" [style.background]="o.swatch" [attr.aria-pressed]="picks()[f.part] === o.key"
+                      [attr.aria-label]="f.label + ': ' + o.label" [title]="o.label" (click)="pickFinish(f, o.key)"></button>
+            }
+          </div>
+        </fieldset>
+      }
+      <div class="fin-actions">
+        @if (picksLink(); as link) {
+          <a class="sj-btn sj-btn--gold" [href]="link" target="_blank" rel="noopener"><span>Send my picks on WhatsApp</span></a>
+          <button type="button" class="reset" (click)="resetFinishes()">Reset</button>
+        } @else {
+          <p class="tip">Pick at least one finish, then send it to us for a quote.</p>
+        }
+      </div>
+    </div>
+    } @else {
+    <div role="tabpanel">
     <p class="hint">Pick a room. The camera flies there, and you'll see what we'd do in it.</p>
     <div class="chips">
       @for (c of chips; track c) {
@@ -34,5 +63,7 @@
         <p class="tip">Tip: in Walk mode, the room you're standing in shows up here automatically.</p>
       }
     </div>
+    </div>
+    }
   </aside>
 </div>
