@@ -167,8 +167,8 @@ export const DEFAULT_HOME: HomeContent = {
     { id: 5, rating: 5, name: 'Nurul Aisyah',  location: 'Damansara Intan',                    quote: 'We had a burst pipe on a Friday and they were on site the same afternoon. Proper repair, proper invoice, and they followed up the week after.' },
   ],
   transformations: [
-    { id: 1, caption: 'Full home renovation — Rawang, Selangor', beforeSrc: '/assets/Images/AboutImg.jpg',   afterSrc: '/assets/Images/renovation_img.jpg' },
-    { id: 2, caption: 'Plumbing & maintenance upgrade — Puchong', beforeSrc: '/assets/Images/plumbing_img.jpg', afterSrc: '/assets/Images/maintanance_img.jpg' },
+    // Same house type on the same estate: a standard unit, and one of ours finished.
+    { id: 1, caption: 'Sari Alamanda, Sungai Choh — standard unit vs. our finished renovation', beforeSrc: '/assets/Images/projects/alamanda-before.jpg', afterSrc: '/assets/Images/projects/alamanda-after.jpg' },
   ],
 };
 

@@ -104,12 +104,13 @@
 
 /* ---------- before / after ---------- */
 .ba { padding: 120px 0; background: var(--bg-alt); }
-.ba-tabs { max-width: var(--site-max); margin: 0 auto 18px; padding: 0 var(--gutter); display: flex; flex-wrap: wrap; gap: 8px; }
+.ba-tabs { max-width: var(--site-max); margin: 0 auto 18px; padding: 0 var(--gutter); display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .ba-tabs button { border: 2px solid var(--ink); background: transparent; color: var(--ink); padding: 10px 18px; cursor: pointer;
   font: 800 13px var(--font-display); font-stretch: 85%; text-transform: uppercase; letter-spacing: .06em; }
 .ba-tabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); }
-.ba-stage { position: relative; max-width: var(--site-max); width: calc(100% - var(--gutter) * 2); margin: 0 auto;
-  height: min(78vh, 720px); overflow: hidden; user-select: none; touch-action: pan-y; background: var(--media-bed); }
+/* Shaped like the house photos (about 1.12 : 1) so the whole house shows; never taller than 80% of the screen. */
+.ba-stage { position: relative; width: min(calc(100% - var(--gutter) * 2), calc(min(80vh, 780px) * 1.12)); margin: 0 auto;
+  aspect-ratio: 1200 / 1072; overflow: hidden; user-select: none; touch-action: pan-y; background: var(--media-bed); }
 .ba-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .ba-before { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0); }
 .ba-tag { position: absolute; top: 18px; padding: 6px 10px; font-size: 12px; background: #111; color: #F2EEE3; z-index: 2; }
@@ -121,7 +122,7 @@
   box-shadow: 0 0 0 6px color-mix(in srgb, var(--gold) 35%, transparent); }
 .ba-range { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; z-index: 3; }
 .ba-range:focus-visible + * , .ba-stage:has(.ba-range:focus-visible) { outline: 3px solid var(--focus-ring); outline-offset: 4px; }
-.ba-caption { max-width: var(--site-max); margin: 14px auto 0; padding: 0 var(--gutter); font-size: 12px; color: var(--ink-muted); text-transform: uppercase; }
+.ba-caption { max-width: var(--site-max); margin: 14px auto 0; padding: 0 var(--gutter); text-align: center; font-size: 12px; color: var(--ink-muted); text-transform: uppercase; }
 
 /* ---------- map ---------- */
 .map-sec { padding: 120px 0; }
@@ -227,7 +228,6 @@
   .step { width: auto; }
   .reviews-track { grid-auto-columns: 85%; }
   .mandala { width: 600px; height: 600px; margin: -300px 0 0 -300px; }
-  .ba-stage { height: 60vh; }
 }
 @media (prefers-reduced-motion: reduce) {
   .marquee-track, .mandala, .scroll-cue i { animation: none; }

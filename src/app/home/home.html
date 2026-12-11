@@ -37,7 +37,7 @@
     <div class="marquee">
       <div class="marquee-track sj-display">
         @for (pass of [0, 1]; track pass) {
-          @for (s of whatWeDo(); track s.id) {
+          @for (s of services(); track s.id) {
             <span [attr.aria-hidden]="pass === 1 ? 'true' : null">{{ s.title }}</span><i aria-hidden="true">✦</i>
           }
         }
@@ -51,7 +51,7 @@
     <div class="stat" appReveal="up" [revealDelay]="0"><b class="sj-display" [appCountUp]="10" suffix="+"></b><span class="sj-mono">Years on site</span></div>
     <div class="stat" appReveal="up" [revealDelay]="100"><b class="sj-display" [appCountUp]="200" suffix="+"></b><span class="sj-mono">Projects completed</span></div>
     <div class="stat" appReveal="up" [revealDelay]="200"><b class="sj-display" [appCountUp]="30" suffix="+"></b><span class="sj-mono">Homes in Alamanda alone</span></div>
-    <div class="stat" appReveal="up" [revealDelay]="300"><b class="sj-display" [appCountUp]="whatWeDo().length"></b><span class="sj-mono">Trades under one roof</span></div>
+    <div class="stat" appReveal="up" [revealDelay]="300"><b class="sj-display" [appCountUp]="services().length"></b><span class="sj-mono">Trades under one roof</span></div>
   </section>
 
   <!-- ============ SERVICES ============ -->
@@ -61,7 +61,7 @@
       <h2 class="sj-display big" data-wipe>One call.<br>Every trade.</h2>
     </div>
     <ol class="svc-list">
-      @for (s of whatWeDo(); track s.id; let i = $index) {
+      @for (s of services(); track s.id; let i = $index) {
         <li>
           <a [routerLink]="['/services', toSlug(s)]" [attr.data-img]="s.image">
             <span class="sj-mono n">{{ (i + 1).toString().padStart(2, '0') }}</span>

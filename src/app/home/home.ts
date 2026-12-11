@@ -15,7 +15,7 @@ import { ImgFallbackDirective } from '../shared/img-fallback.directive';
 import { NavbarComponent } from '../shared/navbar/navbar';
 import { FooterComponent } from '../shared/footer/footer';
 import { WhatsappFabComponent } from '../shared/whatsapp-fab/whatsapp-fab';
-import { DataService, Project, REVIEWS_PER_VIEW, Service } from '../admin/services/data.service';
+import { DataService, DEFAULT_HOME, Project, REVIEWS_PER_VIEW, Service } from '../admin/services/data.service';
 import { toSlug } from '../shared/slug';
 import { isRealPhoto } from '../shared/project-media';
 import { PlanCoverComponent } from '../shared/plan-cover/plan-cover';
@@ -75,12 +75,6 @@ export class HomeComponent {
 
   readonly services = this.data.services;
 
-  /**
-   * Services shown under "What we do" (and the marquee). Temple altars are left
-   * out here on purpose: they get their own band further down the page.
-   */
-  readonly whatWeDo = computed(() => this.services().filter((s) => !/temple/i.test(s.title)));
-
   readonly featuredProjects = computed<Project[]>(() => {
     const projects = this.data.projects();
     return this.data.home().featuredProjectIds
@@ -89,7 +83,17 @@ export class HomeComponent {
   });
 
   readonly testimonials    = computed(() => this.data.home().testimonials);
-  readonly transformations = computed(() => this.data.home().transformations);
+  /**
+   * Before/after pairs from Admin → Home Page. Pairs built from stock pictures
+   * aren't real jobs, so they're skipped; if nothing real is left, the real pair
+   * that ships with the site is shown instead.
+   */
+  readonly transformations = computed(() => {
+    const real = (list: typeof DEFAULT_HOME.transformations) =>
+      list.filter((t) => isRealPhoto(t.beforeSrc) && isRealPhoto(t.afterSrc));
+    const fromAdmin = real(this.data.home().transformations);
+    return fromAdmin.length ? fromAdmin : real(DEFAULT_HOME.transformations);
+  });
 
   /** Past one row of reviews there is something to scroll, so the carousel runs. */
   readonly reviewsScroll = computed(() => this.testimonials().length > REVIEWS_PER_VIEW);

@@ -89,7 +89,7 @@ export interface ProjectArea {
 }
 
 export const PROJECT_AREAS: ProjectArea[] = [
-  { name: 'Sari Alamanda', locality: 'Sungai Choh, Hulu Selangor', lat: 3.3695, lng: 101.5665, label: '30+', note: '30+ completed homes' },
+  { name: 'Sari Alamanda', locality: 'Sungai Choh, Hulu Selangor', lat: 3.3679, lng: 101.5703, label: '30+', note: '30+ completed homes' },
   { name: 'Taman Anggerik', locality: 'Bukit Beruntung', lat: 3.4243, lng: 101.5567, label: '2', note: '2 completed homes' },
   { name: 'Our office', locality: 'Puchong, Selangor', lat: 3.025, lng: 101.617, label: 'HQ', note: 'Head office', hq: true },
 ];
