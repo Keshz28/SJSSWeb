@@ -1132,6 +1132,21 @@ setTimeout(()=>{ ensureStyle('lux'); setTimeout(()=>{ ensureStyle('family'); app
     if(d.type==='tour') startTour();
   });
   post({type:'ready',rooms:ROOMS.map(r=>r[0])});
+
+  /* ?shot=<name>: a fixed, UI-free view, used to render the illustration stills
+     the website shows on projects that have no site photos yet. */
+  const SHOTS={
+    living:  {style:'lux',    evening:1, pos:[17.2,5.4,59.5], tgt:[26,3,46]},
+    kitchen: {style:'lux',    evening:0, pos:[30,5.6,27.5],   tgt:[35,2.6,38]},
+    cutaway: {style:'scandi', evening:0, pos:[44,40,80],      tgt:[17,0,40]},
+    dining:  {style:'family', evening:0, pos:[1.5,5.2,29.5],  tgt:[9,2.8,45]},
+  };
+  const shot=SHOTS[Q.get('shot')];
+  if(shot){
+    const st=document.createElement('style'); st.textContent='body > *:not(canvas){display:none!important}'; document.head.appendChild(st);
+    ensureStyle(shot.style); setStyle(shot.style); evening=eveningTarget=shot.evening; applyLighting();
+    flyTo({pos:new THREE.Vector3(...shot.pos),tgt:new THREE.Vector3(...shot.tgt)},0.05);
+  }
 }
 // expose for testing
 window.__house={get mode(){return mode;},setFinish,FIN,startWalk,startTour,setStyle,flyTo,VIEW,camera,keys,walkPos,colliders,tourCurve,roomAt,ensureStyle,

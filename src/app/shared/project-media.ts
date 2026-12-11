@@ -55,7 +55,20 @@ export function withSitePhotos<T extends { title: string; thumb: string; gallery
   };
 }
 
-/** Projects with a real cover photo first; otherwise keeps the given order. */
-export function photosFirst<T extends { thumb: string }>(list: T[]): T[] {
-  return [...list.filter((p) => isRealPhoto(p.thumb)), ...list.filter((p) => !isRealPhoto(p.thumb))];
+/** Real photos first, then 3D-illustrated projects, then datasheet covers; stable otherwise. */
+export function photosFirst<T extends { id: number; thumb: string; category?: string }>(list: T[]): T[] {
+  const rank = (p: T) => (isRealPhoto(p.thumb) ? 0 : illustrationFor(p) ? 1 : 2);
+  return list.map((p, i) => ({ p, i })).sort((a, b) => rank(a.p) - rank(b.p) || a.i - b.i).map((x) => x.p);
+}
+
+/**
+ * 3D illustrations rendered from the Vincent House model (public/house, ?shot=…).
+ * Shown, clearly labelled, on Residential projects that have no site photo yet.
+ * The model is a house, so other categories keep the datasheet cover.
+ */
+const ILLUSTRATIONS = ['living', 'cutaway', 'dining', 'kitchen'].map((n) => `/assets/Images/illustrations/house-${n}.jpg`);
+
+export function illustrationFor(p: { id: number; thumb?: string; category?: string }): string | null {
+  if (isRealPhoto(p.thumb) || p.category !== 'Residential') return null;
+  return ILLUSTRATIONS[Math.abs(p.id) % ILLUSTRATIONS.length];
 }

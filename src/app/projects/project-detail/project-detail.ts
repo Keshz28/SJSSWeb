@@ -10,7 +10,7 @@ import { FooterComponent } from '../../shared/footer/footer';
 import { WhatsappFabComponent } from '../../shared/whatsapp-fab/whatsapp-fab';
 import { SeoService } from '../../shared/seo.service';
 import { findBySlug, toSlug } from '../../shared/slug';
-import { isRealPhoto } from '../../shared/project-media';
+import { isRealPhoto, photosFirst } from '../../shared/project-media';
 import { SpecCoverComponent } from '../../shared/spec-cover/spec-cover';
 import { BUSINESS } from '../../shared/site.config';
 
@@ -61,11 +61,10 @@ export class ProjectDetailComponent {
   readonly related = computed(() => {
     const current = this.project();
     if (!current) return [];
-    return this.data
+    const others = this.data
       .projects()
-      .filter((p) => p.id !== current.id && p.category === current.category)
-      .sort((a, b) => Number(isRealPhoto(b.thumb)) - Number(isRealPhoto(a.thumb)))
-      .slice(0, 3);
+      .filter((p) => p.id !== current.id && p.category === current.category);
+    return photosFirst(others).slice(0, 3);
   });
 
   readonly currentSlideIndex = signal(0);
