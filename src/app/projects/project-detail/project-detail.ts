@@ -10,6 +10,8 @@ import { FooterComponent } from '../../shared/footer/footer';
 import { WhatsappFabComponent } from '../../shared/whatsapp-fab/whatsapp-fab';
 import { SeoService } from '../../shared/seo.service';
 import { findBySlug, toSlug } from '../../shared/slug';
+import { isRealPhoto } from '../../shared/project-media';
+import { PlanCoverComponent } from '../../shared/plan-cover/plan-cover';
 import { BUSINESS } from '../../shared/site.config';
 
 /** Horizontal distance that separates a swipe from a tap. */
@@ -31,6 +33,7 @@ const SWIPE_THRESHOLD = 50;
     NavbarComponent,
     FooterComponent,
     WhatsappFabComponent,
+    PlanCoverComponent,
   ],
   templateUrl: './project-detail.html',
   styleUrl: './project-detail.css',
@@ -42,12 +45,17 @@ export class ProjectDetailComponent {
 
   readonly whatsapp = BUSINESS.whatsapp;
   readonly toSlug = toSlug;
+  readonly isRealPhoto = isRealPhoto;
 
   private slug = toSignal(this.route.paramMap.pipe(map((p) => p.get('slug') ?? '')), {
     initialValue: '',
   });
 
-  readonly project = computed(() => findBySlug(this.data.projects(), this.slug()));
+  readonly project = computed(() => {
+    const p = findBySlug(this.data.projects(), this.slug());
+    // Stock pictures aren't this job, so they don't belong in its gallery.
+    return p && { ...p, gallery: p.gallery.filter((g) => g.type === 'video' || isRealPhoto(g.url)) };
+  });
 
   /** Other work to look at, so a detail page is never a dead end. */
   readonly related = computed(() => {

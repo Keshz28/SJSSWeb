@@ -11,6 +11,8 @@ import { NavbarComponent } from '../shared/navbar/navbar';
 import { FooterComponent } from '../shared/footer/footer';
 import { WhatsappFabComponent } from '../shared/whatsapp-fab/whatsapp-fab';
 import { toSlug } from '../shared/slug';
+import { isRealPhoto } from '../shared/project-media';
+import { PlanCoverComponent } from '../shared/plan-cover/plan-cover';
 
 type Filter = ProjectCategory | 'All';
 
@@ -24,6 +26,7 @@ type Filter = ProjectCategory | 'All';
     NavbarComponent,
     FooterComponent,
     WhatsappFabComponent,
+    PlanCoverComponent,
   ],
   templateUrl: './projects.html',
   styleUrl: './projects.css',
@@ -35,6 +38,7 @@ export class ProjectsComponent {
   readonly projectList = this.dataService.projects;
 
   readonly toSlug = toSlug;
+  readonly isRealPhoto = isRealPhoto;
 
   readonly activeFilter = signal<Filter>('All');
 

@@ -276,3 +276,6 @@ article,
 
 /* Touch: bigger tap area on breadcrumb links, same visual spacing. */
 @media (pointer: coarse) { .breadcrumb a { display: inline-block; padding: 12px 4px; margin: -12px -4px; } }
+
+.related-img { position: relative; display: block; height: 140px; overflow: hidden; }
+.related-img img { height: 100%; }

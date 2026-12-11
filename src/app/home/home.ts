@@ -17,6 +17,8 @@ import { FooterComponent } from '../shared/footer/footer';
 import { WhatsappFabComponent } from '../shared/whatsapp-fab/whatsapp-fab';
 import { DataService, Project, REVIEWS_PER_VIEW, Service } from '../admin/services/data.service';
 import { toSlug } from '../shared/slug';
+import { isRealPhoto } from '../shared/project-media';
+import { PlanCoverComponent } from '../shared/plan-cover/plan-cover';
 import { BUSINESS } from '../shared/site.config';
 import { loadMotion, prefersReducedMotion } from '../shared/motion';
 import { BlueprintComponent } from './blueprint/blueprint';
@@ -55,7 +57,7 @@ const TAGLINES: Record<number, string> = {
   imports: [
     RouterLink, RevealDirective, CountUpDirective, ImgFallbackDirective,
     NavbarComponent, FooterComponent, WhatsappFabComponent,
-    BlueprintComponent, HouseTourComponent, ProjectMapComponent,
+    BlueprintComponent, HouseTourComponent, ProjectMapComponent, PlanCoverComponent,
   ],
   templateUrl: './home.html',
   styleUrl: './home.css',
@@ -68,9 +70,16 @@ export class HomeComponent {
   private host = inject(ElementRef<HTMLElement>);
 
   readonly toSlug = toSlug;
+  readonly isRealPhoto = isRealPhoto;
   readonly whatsapp = BUSINESS.whatsapp;
 
   readonly services = this.data.services;
+
+  /**
+   * Services shown under "What we do" (and the marquee). Temple altars are left
+   * out here on purpose: they get their own band further down the page.
+   */
+  readonly whatWeDo = computed(() => this.services().filter((s) => !/temple/i.test(s.title)));
 
   readonly featuredProjects = computed<Project[]>(() => {
     const projects = this.data.projects();

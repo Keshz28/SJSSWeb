@@ -37,7 +37,7 @@
     <div class="marquee">
       <div class="marquee-track sj-display">
         @for (pass of [0, 1]; track pass) {
-          @for (s of services(); track s.id) {
+          @for (s of whatWeDo(); track s.id) {
             <span [attr.aria-hidden]="pass === 1 ? 'true' : null">{{ s.title }}</span><i aria-hidden="true">✦</i>
           }
         }
@@ -51,7 +51,7 @@
     <div class="stat" appReveal="up" [revealDelay]="0"><b class="sj-display" [appCountUp]="10" suffix="+"></b><span class="sj-mono">Years on site</span></div>
     <div class="stat" appReveal="up" [revealDelay]="100"><b class="sj-display" [appCountUp]="200" suffix="+"></b><span class="sj-mono">Projects completed</span></div>
     <div class="stat" appReveal="up" [revealDelay]="200"><b class="sj-display" [appCountUp]="30" suffix="+"></b><span class="sj-mono">Homes in Alamanda alone</span></div>
-    <div class="stat" appReveal="up" [revealDelay]="300"><b class="sj-display" [appCountUp]="services().length"></b><span class="sj-mono">Trades under one roof</span></div>
+    <div class="stat" appReveal="up" [revealDelay]="300"><b class="sj-display" [appCountUp]="whatWeDo().length"></b><span class="sj-mono">Trades under one roof</span></div>
   </section>
 
   <!-- ============ SERVICES ============ -->
@@ -61,7 +61,7 @@
       <h2 class="sj-display big" data-wipe>One call.<br>Every trade.</h2>
     </div>
     <ol class="svc-list">
-      @for (s of services(); track s.id; let i = $index) {
+      @for (s of whatWeDo(); track s.id; let i = $index) {
         <li>
           <a [routerLink]="['/services', toSlug(s)]" [attr.data-img]="s.image">
             <span class="sj-mono n">{{ (i + 1).toString().padStart(2, '0') }}</span>
@@ -98,7 +98,7 @@
     <div class="work-grid" [class.is-pair]="featuredProjects().length === 2">
       @for (p of featuredProjects(); track p.id; let i = $index) {
         <a class="work-card" [routerLink]="['/projects', toSlug(p)]" appReveal="up" [revealDelay]="i * 120">
-          <div class="work-img"><img [src]="p.thumb" [alt]="p.title" loading="lazy" decoding="async" appImgFallback></div>
+          <div class="work-img">@if (isRealPhoto(p.thumb)) {<img [src]="p.thumb" [alt]="p.title" loading="lazy" decoding="async" appImgFallback>} @else {<app-plan-cover [seed]="p.id" [category]="p.category" />}</div>
           <div class="work-meta">
             @if (p.category) { <span class="sj-mono cat">{{ p.category }}</span> }
             <span class="sj-display title">{{ p.title }}</span>
@@ -209,8 +209,7 @@
       @for (a of mandalaBeads; track a) { <circle cx="100" cy="34" r="8" [attr.transform]="'rotate(' + a + ' 100 100)'" /> }
     </svg>
     <div class="altar-inner">
-      <div class="altar-img" appReveal="left"><img src="/assets/Images/temple_img.jpg" alt="Hand-crafted temple altar by SJ Sunrise Services" loading="lazy"></div>
-      <div appReveal="right">
+      <div appReveal="up">
         <p class="sj-eyebrow">08 / Specialist craft</p>
         <h2 class="sj-display big">Temple altars,<br><span class="gold-light">built with devotion.</span></h2>
         <p class="lede">Few contractors take on sacred work. We do, with the care, proportion and detail it deserves.</p>

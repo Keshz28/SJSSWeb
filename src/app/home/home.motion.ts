@@ -99,7 +99,7 @@ export function initHomeMotion(host: HTMLElement, m: Motion, hooks: HomeMotionHo
       const tr = q('.process-track');
       if (!tr) return;
       const dist = () => Math.max(0, tr.scrollWidth - window.innerWidth + 40);
-      gsap.timeline({ scrollTrigger: { trigger: '.process', start: 'top top', end: () => '+=' + dist(), pin: '.process-pin', scrub: 1, invalidateOnRefresh: true } })
+      gsap.timeline({ scrollTrigger: { trigger: '.process-pin', start: 'top top', end: () => '+=' + dist(), pin: '.process-pin', scrub: 1, invalidateOnRefresh: true } })
         .to(tr, { x: () => -dist(), ease: 'none' }, 0)
         .to('.ruler-fill', { scaleX: 1, ease: 'none' }, 0);
     });

@@ -32,7 +32,11 @@
   <!-- A real link, so each project is shareable, indexable and keyboard-native. -->
   <a class="project-card" [routerLink]="['/projects', toSlug(item)]">
     <div class="project-img-wrap">
-      <img [src]="item.thumb" alt="{{ item.title }}" class="main-img" loading="lazy" appImgFallback>
+      @if (isRealPhoto(item.thumb)) {
+        <img [src]="item.thumb" alt="{{ item.title }}" class="main-img" loading="lazy" appImgFallback>
+      } @else {
+        <app-plan-cover [seed]="item.id" [category]="item.category" />
+      }
       <div class="project-overlay">
         <span class="overlay-icon">+</span>
       </div>

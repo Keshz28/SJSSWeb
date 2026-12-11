@@ -129,6 +129,20 @@
 /* ---------- process ---------- */
 .process { padding: 120px 0; overflow: hidden; background: var(--bg-alt); }
 .process-pin { padding-top: 10px; }
+/* Desktop: the pinned panel is exactly one screen tall (below the floating navbar),
+   and everything inside scales with the screen height so the boxes' text is never cut off. */
+@media (min-width: 1001px) {
+  .process { padding: 0; }
+  .process-pin { height: 100vh; height: 100svh; box-sizing: border-box; padding: clamp(96px, 14vh, 120px) 0 clamp(20px, 4vh, 48px);
+    display: flex; flex-direction: column; justify-content: center; }
+  .process .section-head { margin-bottom: clamp(16px, 3.5vh, 40px); }
+  .process .big { font-size: clamp(40px, min(8.5vw, 10.5vh), 132px); }
+  .process .ruler { margin-bottom: clamp(16px, 3vh, 40px); }
+  .process .step { padding: clamp(18px, 3.2vh, 34px); }
+  .process .step .num { font-size: clamp(52px, 11vh, 120px); line-height: 1; }
+  .process .step h3 { font-size: clamp(24px, 4.2vh, 40px); margin: clamp(8px, 1.6vh, 18px) 0 clamp(6px, 1.2vh, 12px); }
+  .process .step p { font-size: clamp(14px, 2.1vh, 16px); }
+}
 .ruler { position: relative; max-width: var(--site-max); width: calc(100% - var(--gutter) * 2); margin: 0 auto 40px; height: 22px;
   background:
     repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 12px) bottom / 100% 8px no-repeat,
@@ -160,13 +174,13 @@
   --ink: #F2EEE3; --ink-body: #D3CDBE; --ink-muted: #A6A091; --hazard-b: #0D0D0C; }
 .altar .big { color: #F2EEE3; }
 .gold-light { color: var(--gold-light); }
-.mandala { position: absolute; width: 900px; height: 900px; right: -260px; top: 50%; margin-top: -450px; opacity: .22; animation: spin 90s linear infinite; }
+.mandala { position: absolute; width: 900px; height: 900px; left: 50%; top: 50%; margin: -450px 0 0 -450px; opacity: .22; animation: spin 90s linear infinite; }
 .mandala * { fill: none; stroke: #E8C86A; stroke-width: .3; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .altar-inner { position: relative; max-width: var(--site-max); margin: 0 auto; padding: 0 var(--gutter);
-  display: grid; grid-template-columns: 1fr 1.1fr; gap: 60px; align-items: center; }
-.altar-img { border: 2px solid var(--gold); padding: 10px; }
-.altar-img img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; }
+  max-width: 980px; text-align: center; }
+.altar .sj-eyebrow { justify-content: center; }
+.altar .lede { margin-left: auto; margin-right: auto; }
 .altar .sj-btn { margin-top: 30px; }
 
 /* ---------- CTA (gold) ---------- */
@@ -212,7 +226,7 @@
   .process-track { flex-direction: column; width: auto; }
   .step { width: auto; }
   .reviews-track { grid-auto-columns: 85%; }
-  .altar-inner { grid-template-columns: 1fr; }
+  .mandala { width: 600px; height: 600px; margin: -300px 0 0 -300px; }
   .ba-stage { height: 60vh; }
 }
 @media (prefers-reduced-motion: reduce) {
