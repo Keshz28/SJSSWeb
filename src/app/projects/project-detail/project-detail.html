@@ -42,7 +42,7 @@
                    controls muted playsinline preload="metadata"></video>
           }
         } @else {
-          <app-plan-cover [seed]="item.id" [category]="item.category" />
+          <app-spec-cover [project]="item" />
         }
 
         @if (item.gallery.length > 1) {
@@ -88,7 +88,7 @@
           @for (other of related(); track other.id) {
             <a class="related-card" [routerLink]="['/projects', toSlug(other)]">
               <div class="related-img">
-                @if (isRealPhoto(other.thumb)) {<img [src]="other.thumb" [alt]="other.title" loading="lazy" appImgFallback>} @else {<app-plan-cover [seed]="other.id" [category]="other.category" />}
+                @if (isRealPhoto(other.thumb)) {<img [src]="other.thumb" [alt]="other.title" loading="lazy" appImgFallback>} @else {<app-spec-cover [project]="other" />}
               </div>
               <span>{{ other.title }}</span>
             </a>

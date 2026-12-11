@@ -11,8 +11,8 @@ import { NavbarComponent } from '../shared/navbar/navbar';
 import { FooterComponent } from '../shared/footer/footer';
 import { WhatsappFabComponent } from '../shared/whatsapp-fab/whatsapp-fab';
 import { toSlug } from '../shared/slug';
-import { isRealPhoto } from '../shared/project-media';
-import { PlanCoverComponent } from '../shared/plan-cover/plan-cover';
+import { isRealPhoto, photosFirst } from '../shared/project-media';
+import { SpecCoverComponent } from '../shared/spec-cover/spec-cover';
 
 type Filter = ProjectCategory | 'All';
 
@@ -26,7 +26,7 @@ type Filter = ProjectCategory | 'All';
     NavbarComponent,
     FooterComponent,
     WhatsappFabComponent,
-    PlanCoverComponent,
+    SpecCoverComponent,
   ],
   templateUrl: './projects.html',
   styleUrl: './projects.css',
@@ -50,9 +50,9 @@ export class ProjectsComponent {
 
   readonly visibleProjects = computed(() => {
     const filter = this.activeFilter();
-    return filter === 'All'
+    return photosFirst(filter === 'All'
       ? this.projectList()
-      : this.projectList().filter((p) => p.category === filter);
+      : this.projectList().filter((p) => p.category === filter));
   });
 
   countFor(filter: Filter): number {

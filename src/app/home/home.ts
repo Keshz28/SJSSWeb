@@ -17,8 +17,8 @@ import { FooterComponent } from '../shared/footer/footer';
 import { WhatsappFabComponent } from '../shared/whatsapp-fab/whatsapp-fab';
 import { DataService, DEFAULT_HOME, Project, REVIEWS_PER_VIEW, Service } from '../admin/services/data.service';
 import { toSlug } from '../shared/slug';
-import { isRealPhoto } from '../shared/project-media';
-import { PlanCoverComponent } from '../shared/plan-cover/plan-cover';
+import { isRealPhoto, photosFirst } from '../shared/project-media';
+import { SpecCoverComponent } from '../shared/spec-cover/spec-cover';
 import { BUSINESS } from '../shared/site.config';
 import { loadMotion, prefersReducedMotion } from '../shared/motion';
 import { BlueprintComponent } from './blueprint/blueprint';
@@ -57,7 +57,7 @@ const TAGLINES: Record<number, string> = {
   imports: [
     RouterLink, RevealDirective, CountUpDirective, ImgFallbackDirective,
     NavbarComponent, FooterComponent, WhatsappFabComponent,
-    BlueprintComponent, HouseTourComponent, ProjectMapComponent, PlanCoverComponent,
+    BlueprintComponent, HouseTourComponent, ProjectMapComponent, SpecCoverComponent,
   ],
   templateUrl: './home.html',
   styleUrl: './home.css',
@@ -77,9 +77,10 @@ export class HomeComponent {
 
   readonly featuredProjects = computed<Project[]>(() => {
     const projects = this.data.projects();
-    return this.data.home().featuredProjectIds
+    // Photo projects first, so the big tile is never an empty-looking card.
+    return photosFirst(this.data.home().featuredProjectIds
       .map((id) => projects.find((p) => p.id === id))
-      .filter((p): p is Project => p !== undefined);
+      .filter((p): p is Project => p !== undefined));
   });
 
   readonly testimonials    = computed(() => this.data.home().testimonials);

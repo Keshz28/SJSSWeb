@@ -98,7 +98,7 @@
     <div class="work-grid" [class.is-pair]="featuredProjects().length === 2">
       @for (p of featuredProjects(); track p.id; let i = $index) {
         <a class="work-card" [routerLink]="['/projects', toSlug(p)]" appReveal="up" [revealDelay]="i * 120">
-          <div class="work-img">@if (isRealPhoto(p.thumb)) {<img [src]="p.thumb" [alt]="p.title" loading="lazy" decoding="async" appImgFallback>} @else {<app-plan-cover [seed]="p.id" [category]="p.category" />}</div>
+          <div class="work-img">@if (isRealPhoto(p.thumb)) {<img [src]="p.thumb" [alt]="p.title" loading="lazy" decoding="async" appImgFallback>} @else {<app-spec-cover [project]="p" />}</div>
           <div class="work-meta">
             @if (p.category) { <span class="sj-mono cat">{{ p.category }}</span> }
             <span class="sj-display title">{{ p.title }}</span>

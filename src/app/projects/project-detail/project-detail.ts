@@ -11,7 +11,7 @@ import { WhatsappFabComponent } from '../../shared/whatsapp-fab/whatsapp-fab';
 import { SeoService } from '../../shared/seo.service';
 import { findBySlug, toSlug } from '../../shared/slug';
 import { isRealPhoto } from '../../shared/project-media';
-import { PlanCoverComponent } from '../../shared/plan-cover/plan-cover';
+import { SpecCoverComponent } from '../../shared/spec-cover/spec-cover';
 import { BUSINESS } from '../../shared/site.config';
 
 /** Horizontal distance that separates a swipe from a tap. */
@@ -33,7 +33,7 @@ const SWIPE_THRESHOLD = 50;
     NavbarComponent,
     FooterComponent,
     WhatsappFabComponent,
-    PlanCoverComponent,
+    SpecCoverComponent,
   ],
   templateUrl: './project-detail.html',
   styleUrl: './project-detail.css',
@@ -64,6 +64,7 @@ export class ProjectDetailComponent {
     return this.data
       .projects()
       .filter((p) => p.id !== current.id && p.category === current.category)
+      .sort((a, b) => Number(isRealPhoto(b.thumb)) - Number(isRealPhoto(a.thumb)))
       .slice(0, 3);
   });
 

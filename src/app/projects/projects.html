@@ -35,7 +35,7 @@
       @if (isRealPhoto(item.thumb)) {
         <img [src]="item.thumb" alt="{{ item.title }}" class="main-img" loading="lazy" appImgFallback>
       } @else {
-        <app-plan-cover [seed]="item.id" [category]="item.category" />
+        <app-spec-cover [project]="item" />
       }
       <div class="project-overlay">
         <span class="overlay-icon">+</span>

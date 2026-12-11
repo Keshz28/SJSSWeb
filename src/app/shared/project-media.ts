@@ -3,7 +3,7 @@
  *
  * The original site used generic stock pictures as project covers. They don't
  * show SJ Sunrise's own work, so the public pages treat them as "no photo yet"
- * and draw a blueprint cover instead (see PlanCoverComponent). As soon as a real
+ * and draw a project datasheet cover instead (see SpecCoverComponent). As soon as a real
  * photo is uploaded in Admin → Projects, it replaces the blueprint automatically.
  */
 const STOCK_IMAGES = new Set([
@@ -24,4 +24,38 @@ const STOCK_IMAGES = new Set([
 export function isRealPhoto(url: string | null | undefined): boolean {
   const u = (url ?? '').trim();
   return u.length > 0 && !STOCK_IMAGES.has(u);
+}
+
+/**
+ * Real site photos shipped with the website, matched to projects by title.
+ *
+ * Used when the admin's record for that project has no real photo of its own,
+ * so the photos show up without anyone having to re-upload them. Once a real
+ * cover is uploaded in Admin → Projects, that one wins.
+ */
+const P = '/assets/Images/projects/';
+const SITE_PHOTOS: { match: RegExp; thumb: string; gallery: string[] }[] = [
+  {
+    match: /alamanda/i,
+    thumb: P + 'alamanda-living.jpg',
+    gallery: ['alamanda-living.jpg', 'alamanda-living-feature.jpg', 'alamanda-kitchen.jpg',
+              'alamanda-stair-mural.jpg', 'alamanda-porch.jpg', 'alamanda-after.jpg'].map((f) => P + f),
+  },
+];
+
+export function withSitePhotos<T extends { title: string; thumb: string; gallery: { type: string; url: string }[] }>(p: T): T {
+  const s = SITE_PHOTOS.find((x) => x.match.test(p.title));
+  if (!s) return p;
+  const have = new Set(p.gallery.map((g) => g.url));
+  const extra = s.gallery.filter((u) => !have.has(u)).map((url) => ({ type: 'image', url }));
+  return {
+    ...p,
+    thumb: isRealPhoto(p.thumb) ? p.thumb : s.thumb,
+    gallery: [...extra, ...p.gallery] as T['gallery'],
+  };
+}
+
+/** Projects with a real cover photo first; otherwise keeps the given order. */
+export function photosFirst<T extends { thumb: string }>(list: T[]): T[] {
+  return [...list.filter((p) => isRealPhoto(p.thumb)), ...list.filter((p) => !isRealPhoto(p.thumb))];
 }
