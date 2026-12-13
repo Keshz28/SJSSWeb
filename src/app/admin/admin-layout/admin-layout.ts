@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { RouterOutlet, RouterLink, RouterLinkActive, Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
+import { DataService } from '../services/data.service';
 
 @Component({
   selector: 'app-admin-layout',
@@ -10,7 +11,8 @@ import { AuthService } from '../services/auth.service';
   styleUrl: './admin-layout.css'
 })
 export class AdminLayoutComponent {
-  private auth = inject(AuthService);
+  readonly auth = inject(AuthService);
+  readonly data = inject(DataService);
   private router = inject(Router);
 
   async logout(): Promise<void> {

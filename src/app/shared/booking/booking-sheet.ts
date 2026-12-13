@@ -6,6 +6,7 @@ import { ModalDirective } from '../modal.directive';
 import { DataService } from '../../admin/services/data.service';
 import { BUSINESS, SERVICE_AREAS } from '../site.config';
 import { LangService } from '../i18n/lang.service';
+import { saveEnquiry } from '../enquiry';
 
 /** Site-visit hours: Monday to Saturday, 9am to 6pm (Malaysia time). */
 const SLOTS = [
@@ -117,6 +118,17 @@ export class BookingSheetComponent {
     const link = `${BUSINESS.whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`;
     this.sentLink.set(link);
     window.open(link, '_blank', 'noopener');
+    saveEnquiry({
+      kind: 'booking',
+      name: this.name.trim(),
+      area: this.area.trim(),
+      propertyType: this.type() ?? undefined,
+      work: this.work(),
+      visitDate: this.date()!,
+      visitSlot: this.slot() as 'morning' | 'midday' | 'afternoon',
+      notes: this.notes.trim() || undefined,
+      lang: this.i18n.lang(),
+    });
   }
 
   close(): void {

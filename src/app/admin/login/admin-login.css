@@ -119,3 +119,32 @@
 
 .back-link { color: var(--adm-muted); font-size: 0.8rem; text-decoration: none; transition: color 0.15s; }
 .back-link:hover { color: var(--adm-accent); }
+
+.form-hint { color: var(--adm-muted); font-size: 0.8rem; line-height: 1.5; }
+
+.notice-msg {
+  background: var(--adm-accent-soft);
+  color: var(--adm-ink);
+  padding: 10px 14px;
+  border-radius: 7px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.mode-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 18px;
+}
+.mode-links button {
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  color: var(--adm-accent);
+  font: 600 0.8rem 'Open Sans', sans-serif;
+  cursor: pointer;
+}
+.mode-links button:hover { text-decoration: underline; }
+.spinner.dark { border-color: var(--adm-border); border-top-color: var(--adm-accent); display: inline-block; vertical-align: middle; }

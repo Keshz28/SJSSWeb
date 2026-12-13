@@ -9,6 +9,10 @@ import { toSlug } from './shared/slug';
  * returning a 404.
  */
 export const serverRoutes: ServerRoute[] = [
+  // The admin depends on the signed-in session (an httpOnly cookie the server
+  // never sees at build time), so it renders only in the browser.
+  { path: 'admin', renderMode: RenderMode.Client },
+  { path: 'admin/**', renderMode: RenderMode.Client },
   {
     path: 'services/:slug',
     renderMode: RenderMode.Prerender,

@@ -1,3 +1,4 @@
+import { saveEnquiry } from '../shared/enquiry';
 import { LangService } from '../shared/i18n/lang.service';
 import { TPipe } from '../shared/i18n/t.pipe';
 import { BookingService } from '../shared/booking/booking.service';
@@ -103,6 +104,14 @@ export class ContactComponent {
 
     this.sentLink.set(url);
     window.open(url, '_blank');
+    saveEnquiry({
+      kind: 'quote',
+      name: this.form.name.trim(),
+      phone: this.form.phone.trim(),
+      work: this.form.service ? [this.form.service] : [],
+      notes: this.form.message.trim() || undefined,
+      lang: this.i18n.lang(),
+    });
   }
 
   /** Return to a blank form to send another enquiry. */

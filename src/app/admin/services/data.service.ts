@@ -1,10 +1,6 @@
 import { withSitePhotos, withoutWithdrawn } from '../../shared/project-media';
 import { Injectable, PLATFORM_ID, afterNextRender, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-// Firestore is imported dynamically (see `fsApi`) so the SDK stays out of the
-// initial bundle — the public site must not pay for it on first paint.
-import type { Firestore } from 'firebase/firestore';
-import { firebaseConfig, FIRESTORE_DATABASE_ID } from './firebase.config';
 
 export interface GalleryItem {
   type: 'image' | 'video';
@@ -89,11 +85,15 @@ export const MAX_TRANSFORMATIONS = 2;
 /** Reviews start auto-scrolling once there are more than one row of them. */
 export const REVIEWS_PER_VIEW = 3;
 
+export type ContentDoc = 'projects' | 'services' | 'team' | 'certificates' | 'home';
+
+/** One saved change, as recorded by the server (who and when). */
 export interface ActivityLog {
-  id: string;
+  id: number;
   action: string;
-  type: 'project' | 'service' | 'team' | 'certificate' | 'home';
-  timestamp: number;
+  doc: ContentDoc;
+  email: string | null;
+  changed_at: string;
 }
 
 export const DEFAULT_PROJECTS: Project[] = [
@@ -112,10 +112,9 @@ export const DEFAULT_PROJECTS: Project[] = [
       { type: 'video', url: '/assets/Videos/Alamanda8.mp4' },
       { type: 'video', url: '/assets/Videos/Alamanda9.mp4' },
       { type: 'video', url: '/assets/Videos/Alamanda10.mp4' },
-      { type: 'video', url: '/assets/Videos/Alamanda11.mp4' },
     ]
   },
-  { id: 2, title: 'Temple', category: 'Temple', thumb: '/assets/Images/temple_img.jpg', description: 'A complete renovation of the temple.', gallery: [{ type: 'video', url: '/assets/Videos/Temple1.mp4' }, { type: 'video', url: '/assets/Videos/Temple2.mp4' }, { type: 'video', url: '/assets/Videos/Temple3.mp4' }, { type: 'video', url: '/assets/Videos/Temple4.mp4' }, { type: 'video', url: '/assets/Videos/Temple5.mp4' }, { type: 'video', url: '/assets/Videos/Temple6.mp4' }] },
+  { id: 2, title: 'Temple', category: 'Temple', thumb: '/assets/Images/temple_img.jpg', description: 'A complete renovation of the temple.', gallery: [{ type: 'video', url: '/assets/Videos/Temple1.mp4' }, { type: 'video', url: '/assets/Videos/Temple2.mp4' }, { type: 'video', url: '/assets/Videos/Temple3.mp4' }, { type: 'video', url: '/assets/Videos/Temple4.mp4' }, { type: 'video', url: '/assets/Videos/Temple6.mp4' }] },
   { id: 3, title: 'LSH33, Sentul', category: 'Residential', thumb: '/assets/Images/image1.jpg', description: 'A modern residential project in Sentul.', gallery: [{ type: 'video', url: '/assets/Videos/LSH33.mp4' }] },
   { id: 4, title: 'M Residence, Country Homes, Rawang', category: 'Residential', thumb: '/assets/Images/Reno.jpg', description: 'Renovation and landscaping of residential property in Country Homes.', gallery: [{ type: 'video', url: '/assets/Videos/MResidents.mp4' }] },
   { id: 5, title: 'Industrial, Kuala Kubu Bharu', category: 'Industrial', thumb: '/assets/Images/engineringjobs_img.jpg', description: 'Renovation of residential units in Kuala Kubu Bharu.', gallery: [{ type: 'image', url: '/assets/Images/engineringjobs_img.jpg' }] },
@@ -264,13 +263,15 @@ const LS_PROJECTS     = 'sjss_projects';
 const LS_SERVICES     = 'sjss_services';
 const LS_TEAM         = 'sjss_team';
 const LS_CERTS        = 'sjss_certificates';
-const LS_ACTIVITY     = 'sjss_activity_log';
-const FS_COLL         = 'sjss_data';
 
 @Injectable({ providedIn: 'root' })
 export class DataService {
   private platformId = inject(PLATFORM_ID);
-  private _db: Firestore | null = null;
+  /** Labels for saves made in this tick, sent with the save (see `remoteSave`). */
+  private pending = new Map<ContentDoc, string[]>();
+
+  /** Last save failure, shown in the admin top bar until the next successful save. */
+  readonly saveError = signal('');
 
   private get isBrowser(): boolean { return isPlatformBrowser(this.platformId); }
 
@@ -299,54 +300,28 @@ export class DataService {
   }
 
   /**
-   * Loads the Firestore SDK on demand. Keeping this dynamic removes ~1.8 MB
-   * from the initial bundle for visitors who never touch the admin panel.
-   */
-  private async fsApi() {
-    const [appMod, fsMod] = await Promise.all([
-      import('firebase/app'),
-      import('firebase/firestore'),
-    ]);
-
-    if (!this._db) {
-      const app = appMod.getApps().length > 0 ? appMod.getApps()[0] : appMod.initializeApp(firebaseConfig);
-      this._db = fsMod.getFirestore(app, FIRESTORE_DATABASE_ID);
-    }
-
-    return { db: this._db, doc: fsMod.doc, getDoc: fsMod.getDoc, setDoc: fsMod.setDoc };
-  }
-
-  /**
-   * Syncs content from Firestore. Deliberately not awaited during bootstrap —
-   * blocking first paint on a network round trip is worse than a late refresh.
+   * Fetches the latest content from the API. Deliberately not awaited during
+   * bootstrap: blocking first paint on a network round trip is worse than a late
+   * refresh. On admin pages the uncached admin copy is used, so edits made a few
+   * seconds ago are never shown stale.
    */
   async initialize(): Promise<void> {
     if (!this.isBrowser) return;
-    if (firebaseConfig.apiKey.startsWith('PASTE_')) return;
-
     try {
-      const { db, doc, getDoc } = await this.fsApi();
-
-      const [pSnap, sSnap, tSnap, cSnap, hSnap] = await Promise.all([
-        getDoc(doc(db, FS_COLL, 'projects')),
-        getDoc(doc(db, FS_COLL, 'services')),
-        getDoc(doc(db, FS_COLL, 'team')),
-        getDoc(doc(db, FS_COLL, 'certificates')),
-        getDoc(doc(db, FS_COLL, 'home')),
-      ]);
-
-      // Seeding is a privileged write under firestore.rules, so it only succeeds
-      // for a signed-in admin. Anonymous visitors fall back to DEFAULT_* locally.
-      if (pSnap.exists()) { this.localSave(LS_PROJECTS, pSnap.data()['items']); } else { await this.seed('projects', DEFAULT_PROJECTS); }
-      if (sSnap.exists()) { this.localSave(LS_SERVICES, sSnap.data()['items']); } else { await this.seed('services', DEFAULT_SERVICES); }
-      if (tSnap.exists()) { this.localSave(LS_TEAM, tSnap.data()['items']); } else { await this.seed('team', DEFAULT_TEAM); }
-      if (cSnap.exists()) { this.localSave(LS_CERTS, cSnap.data()['items']); } else { await this.seed('certificates', DEFAULT_CERTIFICATES); }
-
-      // Home content is a single object rather than a list, so it is stored flat.
-      if (hSnap.exists()) { this.localSave(LS_HOME, normalizeHome(hSnap.data())); } else { await this.seedDoc('home', DEFAULT_HOME); }
-
+      let res = location.pathname.startsWith('/admin')
+        ? await fetch('/api/admin/content', { credentials: 'same-origin' })
+        : null;
+      if (!res?.ok) res = await fetch('/api/content');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const { docs } = (await res.json()) as { docs: Partial<Record<ContentDoc, any>> };
+      // Sections the database does not have yet keep the built-in defaults.
+      if (docs.projects) this.localSave(LS_PROJECTS, docs.projects.items);
+      if (docs.services) this.localSave(LS_SERVICES, docs.services.items);
+      if (docs.team) this.localSave(LS_TEAM, docs.team.items);
+      if (docs.certificates) this.localSave(LS_CERTS, docs.certificates.items);
+      if (docs.home) this.localSave(LS_HOME, normalizeHome(docs.home));
       this.refresh();
-    } catch (e) { console.warn('Firestore unavailable, using local data.', e); }
+    } catch (e) { console.warn('Content API unavailable, using local data.', e); }
   }
 
   private localLoad<T>(key: string, defaults: T): T {
@@ -358,21 +333,6 @@ export class DataService {
   private localSave<T>(key: string, data: T): void {
     if (!this.isBrowser) return;
     localStorage.setItem(key, JSON.stringify(data));
-  }
-
-  /** Writes starter content for a missing list document; a no-op when not authorised. */
-  private async seed(docId: string, items: unknown[]): Promise<void> {
-    return this.seedDoc(docId, { items });
-  }
-
-  /** Writes starter content for a missing document; a no-op when not authorised. */
-  private async seedDoc(docId: string, payload: object): Promise<void> {
-    try {
-      const { db, doc, setDoc } = await this.fsApi();
-      await setDoc(doc(db, FS_COLL, docId), { ...payload });
-    } catch {
-      /* Expected for anonymous visitors — local defaults are used instead. */
-    }
   }
 
   /** Maps a legacy asset path to its replacement, or null if it should be dropped. */
@@ -426,33 +386,59 @@ export class DataService {
     return { items: repaired, changed };
   }
 
-  private async firestoreSave(docId: string, items: unknown[]): Promise<void> {
+  private async firestoreSave(docId: ContentDoc, items: unknown[]): Promise<void> {
     return this.firestoreSaveDoc(docId, { items });
   }
 
-  private async firestoreSaveDoc(docId: string, payload: object): Promise<void> {
-    if (!this.isBrowser || firebaseConfig.apiKey.startsWith('PASTE_')) return;
+  /**
+   * Sends a section to the API. The add/update/delete methods call `log()` right
+   * after saving, in the same tick, so the save waits one microtask to pick up
+   * that description and stores it with the change.
+   */
+  private async firestoreSaveDoc(docId: ContentDoc, payload: object): Promise<void> {
+    if (!this.isBrowser) return;
+    await Promise.resolve();
+    const labels = this.pending.get(docId) ?? [];
+    this.pending.delete(docId);
+    const action = (labels.join('; ') || `Saved ${docId}`).slice(0, 300);
     try {
-      const { db, doc, setDoc } = await this.fsApi();
-      await setDoc(doc(db, FS_COLL, docId), { ...payload });
-    } catch (e) { console.warn('Firestore write failed.', e); }
+      const res = await fetch('/api/admin/content', {
+        method: 'PUT',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ doc: docId, data: payload, action }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.error || `HTTP ${res.status}`);
+      }
+      this.saveError.set('');
+    } catch (e) {
+      console.warn('Saving failed.', e);
+      this.saveError.set(`Your last change was NOT saved to the website: ${(e as Error).message}`);
+    }
   }
 
   // ── Activity Log ──
-  private log(action: string, type: ActivityLog['type']): void {
-    if (!this.isBrowser) return;
-    const logs: ActivityLog[] = this.localLoad(LS_ACTIVITY, []);
-    logs.unshift({ id: `${Date.now()}-${Math.random()}`, action, type, timestamp: Date.now() });
-    this.localSave(LS_ACTIVITY, logs.slice(0, 100));
+  private static readonly DOC_OF: Record<string, ContentDoc> = {
+    project: 'projects', service: 'services', team: 'team', certificate: 'certificates', home: 'home',
+  };
+
+  private log(action: string, type: 'project' | 'service' | 'team' | 'certificate' | 'home'): void {
+    const doc = DataService.DOC_OF[type];
+    this.pending.set(doc, [...(this.pending.get(doc) ?? []), action]);
   }
 
-  getActivityLog(): ActivityLog[] { return this.localLoad(LS_ACTIVITY, []); }
-  clearActivityLog(): void { this.localSave(LS_ACTIVITY, []); }
+  /** The latest 100 changes, newest first, with who made them. */
+  async getActivityLog(): Promise<ActivityLog[]> {
+    const res = await fetch('/api/admin/activity', { credentials: 'same-origin' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return (await res.json()).items;
+  }
 
   // ── Projects ──
   getProjects(): Project[] {
-    const { items, changed } = this.repair(this.localLoad(LS_PROJECTS, DEFAULT_PROJECTS));
-    if (changed) this.saveProjects(items);
+    const { items } = this.repair(this.localLoad(LS_PROJECTS, DEFAULT_PROJECTS));
     // Shipped site photos fill in where the stored record has none (not saved back).
     return items.map(withSitePhotos);
   }
@@ -479,8 +465,7 @@ export class DataService {
 
   // ── Services ──
   getServices(): Service[] {
-    const { items, changed } = this.repair(this.localLoad(LS_SERVICES, DEFAULT_SERVICES));
-    if (changed) this.saveServices(items);
+    const { items } = this.repair(this.localLoad(LS_SERVICES, DEFAULT_SERVICES));
     return items.map(withoutWithdrawn);
   }
   saveServices(services: Service[]): void { this.localSave(LS_SERVICES, services); this.services.set(services.map(withoutWithdrawn)); this.firestoreSave('services', services); }
@@ -506,8 +491,7 @@ export class DataService {
 
   // ── Team ──
   getTeam(): TeamMember[] {
-    const { items, changed } = this.repair(this.localLoad(LS_TEAM, DEFAULT_TEAM));
-    if (changed) this.saveTeam(items);
+    const { items } = this.repair(this.localLoad(LS_TEAM, DEFAULT_TEAM));
     return items;
   }
   saveTeam(team: TeamMember[]): void { this.localSave(LS_TEAM, team); this.team.set(team); this.firestoreSave('team', team); }
@@ -533,8 +517,7 @@ export class DataService {
 
   // ── Certificates ──
   getCertificates(): Certificate[] {
-    const { items, changed } = this.repair(this.localLoad(LS_CERTS, DEFAULT_CERTIFICATES));
-    if (changed) this.saveCertificates(items);
+    const { items } = this.repair(this.localLoad(LS_CERTS, DEFAULT_CERTIFICATES));
     return items;
   }
   saveCertificates(certs: Certificate[]): void { this.localSave(LS_CERTS, certs); this.certificates.set(certs); this.firestoreSave('certificates', certs); }

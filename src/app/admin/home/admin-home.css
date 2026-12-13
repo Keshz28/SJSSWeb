@@ -118,3 +118,7 @@
   .form-select.wide { flex: 1 1 100%; order: 3; }
   .ba-item { flex-wrap: wrap; }
 }
+
+/* Keep the header and Save button on screen on short screens; only the form scrolls. */
+.modal { max-height: calc(100dvh - 40px); display: flex; flex-direction: column; }
+.modal-body { overflow-y: auto; min-height: 0; }

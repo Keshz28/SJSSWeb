@@ -1,0 +1,32 @@
+.admin-page { max-width: 1000px; }
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+.page-title { color: var(--adm-ink); font-family: 'Montserrat', sans-serif; font-size: 1.5rem; font-weight: 700; margin: 0 0 4px; }
+.page-desc { color: var(--adm-muted); font-size: 0.82rem; margin: 0; }
+
+.filter { display: inline-flex; border: 1px solid var(--adm-border); border-radius: 8px; overflow: hidden; }
+.filter button { background: #fff; border: 0; padding: 8px 16px; font: 600 0.8rem 'Open Sans', sans-serif; color: var(--adm-muted); cursor: pointer; }
+.filter button.on { background: var(--adm-accent); color: #fff; }
+
+.error { background: var(--adm-danger-soft); color: var(--adm-danger); padding: 10px 14px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 16px; }
+
+.empty { background: #fff; border: 1px dashed var(--adm-border); border-radius: 12px; padding: 48px 24px; text-align: center; }
+.empty-title { color: var(--adm-ink); font-weight: 700; margin: 0 0 6px; }
+.empty-sub { color: var(--adm-muted); font-size: 0.85rem; margin: 0; }
+
+.list { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+.card { background: #fff; border: 1px solid var(--adm-border); border-left: 4px solid var(--adm-border); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+.card.st-new { border-left-color: var(--adm-accent); }
+.card.st-contacted { border-left-color: #d9a400; }
+.card.st-booked { border-left-color: #2e8b57; }
+.card.st-done, .card.st-spam { opacity: 0.65; }
+.card header { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--adm-muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+.card h2 { margin: 0; font: 700 1.05rem 'Montserrat', sans-serif; color: var(--adm-ink); }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; font-size: 0.84rem; }
+dt { color: var(--adm-muted); }
+dd { margin: 0; color: var(--adm-ink); overflow-wrap: anywhere; }
+dd.notes { white-space: pre-wrap; }
+.card footer { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--adm-border); font-size: 0.8rem; }
+.card footer label { display: inline-flex; align-items: center; gap: 6px; color: var(--adm-muted); }
+.card select { padding: 6px 8px; border: 1px solid var(--adm-border); border-radius: 6px; font: inherit; color: var(--adm-ink); text-transform: capitalize; min-height: 36px; }
+.card footer a { color: var(--adm-accent); font-weight: 700; text-decoration: none; }
+.card footer small { color: var(--adm-muted); width: 100%; }

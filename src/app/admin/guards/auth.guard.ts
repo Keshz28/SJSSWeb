@@ -6,10 +6,8 @@ export const authGuard: CanActivateFn = async () => {
   const auth = inject(AuthService);
   const router = inject(Router);
 
-  // Firebase restores the persisted session asynchronously — waiting avoids
-  // bouncing an already-signed-in admin back to the login screen on refresh.
+  // The session lives in an httpOnly cookie, so ask the server before deciding.
   if (await auth.waitForAuth()) return true;
 
-  router.navigate(['/admin/login']);
-  return false;
+  return router.createUrlTree(['/admin/login']);
 };

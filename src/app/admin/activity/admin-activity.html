@@ -2,14 +2,15 @@
   <div class="page-header">
     <div>
       <h1 class="page-title">Activity Log</h1>
-      <p class="page-desc">{{ logs.length }} recent action(s) — last 100 changes recorded</p>
+      <p class="page-desc">The last 100 changes to the website, and who made them</p>
     </div>
-    @if (logs.length > 0) {
-      <button class="btn-clear" (click)="showClearConfirm = true">Clear Log</button>
-    }
   </div>
 
-  @if (logs.length === 0) {
+  @if (loading()) {
+    <p class="page-desc">Loading…</p>
+  } @else if (error()) {
+    <div class="empty-card"><p class="empty-title">{{ error() }}</p></div>
+  } @else if (logs().length === 0) {
     <div class="empty-card">
       <div class="empty-icon">&#9632;</div>
       <p class="empty-title">No activity yet</p>
@@ -17,33 +18,18 @@
     </div>
   } @else {
     <div class="log-list">
-      @for (log of logs; track log.id) {
-        <div class="log-entry" [class]="'log-' + log.type">
-          <div class="log-icon" [class]="'icon-' + log.type">{{ typeIcon(log.type) }}</div>
+      @for (log of logs(); track log.id) {
+        <div class="log-entry" [class]="'log-' + type(log.doc)">
+          <div class="log-icon" [class]="'icon-' + type(log.doc)">{{ typeIcon(log.doc) }}</div>
           <div class="log-body">
             <span class="log-action">{{ log.action }}</span>
-            <span class="log-type-badge" [class]="'badge-' + log.type">{{ log.type }}</span>
+            <span class="log-type-badge" [class]="'badge-' + type(log.doc)">{{ log.email ?? 'setup' }}</span>
           </div>
-          <div class="log-time" [title]="fullTime(log.timestamp)">
-            {{ relativeTime(log.timestamp) }}
+          <div class="log-time" [title]="fullTime(log.changed_at)">
+            {{ relativeTime(log.changed_at) }}
           </div>
         </div>
       }
     </div>
   }
 </div>
-
-<!-- Clear Confirm -->
-@if (showClearConfirm) {
-  <div class="modal-overlay" (click)="showClearConfirm = false">
-    <div class="confirm-dialog" (click)="$event.stopPropagation()">
-      <div class="confirm-icon">&#9888;</div>
-      <h3 class="confirm-title">Clear Activity Log?</h3>
-      <p class="confirm-msg">This will permanently erase all recorded activity. This does not affect your content.</p>
-      <div class="confirm-actions">
-        <button class="btn-cancel" (click)="showClearConfirm = false">Cancel</button>
-        <button class="btn-danger" (click)="clearLog()">Yes, Clear</button>
-      </div>
-    </div>
-  </div>
-}

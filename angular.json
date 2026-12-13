@@ -36,7 +36,14 @@
               "entry": "src/server.ts"
             },
             "allowedCommonJsDependencies": [
-              "leaflet"
+              "leaflet",
+              "async-retry",
+              "throttleit",
+              "undici",
+              "@vercel/cli-exec",
+              "@vercel/cli-config",
+              "is-buffer",
+              "@vercel/oidc"
             ]
           },
           "configurations": {
@@ -65,6 +72,9 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": {
+            "proxyConfig": "proxy.conf.json"
+          },
           "configurations": {
             "production": {
               "buildTarget": "SJSSWeb:build:production"

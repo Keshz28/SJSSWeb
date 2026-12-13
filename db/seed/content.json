@@ -1,0 +1,403 @@
+{
+ "projects": {
+  "items": [
+   {
+    "id": 1,
+    "title": "Sari Alamanda, Sungai Choh, Housing Project",
+    "category": "Residential",
+    "thumb": "/assets/Images/projects/alamanda-living.jpg",
+    "description": "A complete renovation of the housing area including new amenities.",
+    "gallery": [
+     {
+      "type": "image",
+      "url": "/assets/Images/projects/alamanda-living.jpg"
+     },
+     {
+      "type": "image",
+      "url": "/assets/Images/projects/alamanda-living-feature.jpg"
+     },
+     {
+      "type": "image",
+      "url": "/assets/Images/projects/alamanda-kitchen.jpg"
+     },
+     {
+      "type": "image",
+      "url": "/assets/Images/projects/alamanda-stair-mural.jpg"
+     },
+     {
+      "type": "image",
+      "url": "/assets/Images/projects/alamanda-porch.jpg"
+     },
+     {
+      "type": "image",
+      "url": "/assets/Images/projects/alamanda-after.jpg"
+     },
+     {
+      "type": "video",
+      "url": "/assets/Videos/Alamanda1.mp4"
+     },
+     {
+      "type": "video",
+      "url": "/assets/Videos/Alamanda2.mp4"
+     },
+     {
+      "type": "video",
+      "url": "/assets/Videos/Alamanda3.mp4"
+     },
+     {
+      "type": "video",
+      "url": "/assets/Videos/Alamanda4.mp4"
+     },
+     {
+      "type": "video",
+      "url": "/assets/Videos/Alamanda5.mp4"
+     },
+     {
+      "type": "video",
+      "url": "/assets/Videos/Alamanda6.mp4"
+     },
+     {
+      "type": "video",
+      "url": "/assets/Videos/Alamanda7.mp4"
+     },
+     {
+      "type": "video",
+      "url": "/assets/Videos/Alamanda8.mp4"
+     },
+     {
+      "type": "video",
+      "url": "/assets/Videos/Alamanda9.mp4"
+     },
+     {
+      "type": "video",
+      "url": "/assets/Videos/Alamanda10.mp4"
+     }
+    ]
+   },
+   {
+    "id": 2,
+    "title": "Temple",
+    "category": "Temple",
+    "thumb": "/assets/Images/temple_img.jpg",
+    "description": "A complete renovation of the temple.",
+    "gallery": [
+     {
+      "type": "video",
+      "url": "/assets/Videos/Temple1.mp4"
+     },
+     {
+      "type": "video",
+      "url": "/assets/Videos/Temple2.mp4"
+     },
+     {
+      "type": "video",
+      "url": "/assets/Videos/Temple3.mp4"
+     },
+     {
+      "type": "video",
+      "url": "/assets/Videos/Temple4.mp4"
+     },
+     {
+      "type": "video",
+      "url": "/assets/Videos/Temple6.mp4"
+     }
+    ]
+   },
+   {
+    "id": 3,
+    "title": "LSH33, Sentul",
+    "category": "Residential",
+    "thumb": "/assets/Images/image1.jpg",
+    "description": "A modern residential project in Sentul.",
+    "gallery": [
+     {
+      "type": "video",
+      "url": "/assets/Videos/LSH33.mp4"
+     }
+    ]
+   },
+   {
+    "id": 4,
+    "title": "M Residence, Country Homes, Rawang",
+    "category": "Residential",
+    "thumb": "/assets/Images/Reno.jpg",
+    "description": "Renovation and landscaping of residential property in Country Homes.",
+    "gallery": [
+     {
+      "type": "video",
+      "url": "/assets/Videos/MResidents.mp4"
+     }
+    ]
+   },
+   {
+    "id": 5,
+    "title": "Industrial, Kuala Kubu Bharu",
+    "category": "Industrial",
+    "thumb": "/assets/Images/engineringjobs_img.jpg",
+    "description": "Renovation of residential units in Kuala Kubu Bharu.",
+    "gallery": [
+     {
+      "type": "image",
+      "url": "/assets/Images/engineringjobs_img.jpg"
+     }
+    ]
+   },
+   {
+    "id": 6,
+    "title": "Damansara Intan",
+    "category": "Commercial",
+    "thumb": "/assets/Images/services_img.jpg",
+    "description": "Renovation of office space in Damansara Intan.",
+    "gallery": [
+     {
+      "type": "video",
+      "url": "/assets/Videos/DamansaraIntan1.mp4"
+     }
+    ]
+   }
+  ]
+ },
+ "services": {
+  "items": [
+   {
+    "id": 1,
+    "title": "Engineering Jobs",
+    "image": "/assets/Images/engineringjobs_img.jpg",
+    "description": "We provide specialized recruitment and staffing solutions for engineering professionals across construction, civil, mechanical, and electrical projects.",
+    "galleryImage": "/assets/Images/engineringjobs_img.jpg"
+   },
+   {
+    "id": 2,
+    "title": "Building Maintenance",
+    "image": "/assets/Images/maintanance_img.jpg",
+    "description": "We offer comprehensive ongoing care for your property, including routine inspections, preventive repairs, and system upkeep to ensure everything runs smoothly.",
+    "galleryImage": "/assets/Images/maintanance_img.jpg"
+   },
+   {
+    "id": 3,
+    "title": "Renovation",
+    "image": "/assets/Images/renovation_img.jpg",
+    "description": "Our team handles complete transformation projects, from kitchen and bathroom remodels to office fit-outs and structural refurbishments.",
+    "galleryImage": "/assets/Images/renovation_img.jpg"
+   },
+   {
+    "id": 4,
+    "title": "Plumbing and Electrical",
+    "image": "/assets/Images/plumbing_img.jpg",
+    "description": "We install, repair, and maintain all critical systems—from pipes and fixtures to wiring, panels, and lighting—ensuring safety and functionality.",
+    "galleryImage": "/assets/Images/plumbing_img.jpg"
+   },
+   {
+    "id": 5,
+    "title": "Cleaning Services & Landscaping",
+    "image": "/assets/Images/cleaning_img.jpg",
+    "description": "We provide a full suite of property care, including deep cleaning, regular janitorial services, gardening, lawn maintenance, and hardscaping.",
+    "galleryImage": "/assets/Images/cleaning_img.jpg"
+   },
+   {
+    "id": 6,
+    "title": "Aircond Services",
+    "image": "/assets/Images/aircond_img.jpg",
+    "description": "We specialize in the installation, servicing, repair, and maintenance of all air conditioning and ventilation systems for optimal comfort.",
+    "galleryImage": "/assets/Images/aircond_img.jpg"
+   },
+   {
+    "id": 7,
+    "title": "Temple Altars",
+    "image": "",
+    "description": "We design, construct, and restore sacred temple altars and ritual spaces with traditional and modern craftsmanship with reverent detail.",
+    "galleryImage": ""
+   }
+  ]
+ },
+ "team": {
+  "items": [
+   {
+    "id": 1,
+    "name": "Mr. Surase Rajagopal",
+    "thumb": "",
+    "role": "Director",
+    "phone": "+60 19-377 7755",
+    "email": "sjsunriseservices@gmail.com",
+    "company": "SJ"
+   },
+   {
+    "id": 2,
+    "name": "Mr. Surase Rajagopal",
+    "thumb": "",
+    "role": "Executive Director",
+    "phone": "+60 19-377 7755",
+    "email": "sjsunriseservices@gmail.com",
+    "company": "Sinar"
+   },
+   {
+    "id": 3,
+    "name": "Mrs. Elan Selvi Govindasamy",
+    "thumb": "/assets/Images/ProfileSelvi.jpeg",
+    "role": "Director",
+    "phone": "+60 16-222 7448",
+    "email": "elanjash@gmail.com",
+    "company": "Sinar"
+   },
+   {
+    "id": 4,
+    "name": "Mr. Sukesh Surase",
+    "thumb": "/assets/Images/ProfileKesh.jpg",
+    "role": "Operations Manager",
+    "phone": "+60 10-285 3920",
+    "email": "surasesukesh@gmail.com",
+    "company": "Sinar"
+   },
+   {
+    "id": 5,
+    "name": "Ms. Jashveena Surase",
+    "thumb": "/assets/Images/ProfileJash.jpeg",
+    "role": "Accounts and Purchasing",
+    "phone": "+60 14-922 9908",
+    "email": "sinarjasatrading@yahoo.com",
+    "company": "Sinar"
+   },
+   {
+    "id": 6,
+    "name": "Mr. Vijai @ Jai",
+    "thumb": "",
+    "role": "Project Manager",
+    "phone": "+60 13-797 1200",
+    "email": "sinarjasatrading@yahoo.com",
+    "company": "Sinar"
+   },
+   {
+    "id": 7,
+    "name": "Mr. Gana",
+    "thumb": "",
+    "role": "Marketing Manager",
+    "phone": "+60 19-383 5514",
+    "email": "sinarjasatrading@yahoo.com",
+    "company": "Sinar"
+   }
+  ]
+ },
+ "certificates": {
+  "items": [
+   {
+    "id": 1,
+    "company": "Sinar",
+    "title": "Sinar Jasa - SSM",
+    "thumb": "/assets/Images/ssm_logo.png",
+    "description": "Registered with the Companies Commission of Malaysia (Sinar Jasa).",
+    "gallery": [
+     {
+      "type": "image",
+      "url": "/assets/Images/ssm1.png"
+     },
+     {
+      "type": "image",
+      "url": "/assets/Images/ssm2.png"
+     },
+     {
+      "type": "image",
+      "url": "/assets/Images/ssm3.png"
+     },
+     {
+      "type": "image",
+      "url": "/assets/Images/form_a1.png"
+     },
+     {
+      "type": "image",
+      "url": "/assets/Images/form_a2.png"
+     },
+     {
+      "type": "image",
+      "url": "/assets/Images/form_a3.png"
+     },
+     {
+      "type": "image",
+      "url": "/assets/Images/form_a4.png"
+     },
+     {
+      "type": "image",
+      "url": "/assets/Images/form_a5.png"
+     }
+    ]
+   },
+   {
+    "id": 2,
+    "company": "Sinar",
+    "title": "Sinar Jasa - CIDB",
+    "thumb": "/assets/Images/cidb_logo.png",
+    "description": "CIDB License for Sinar Jasa Trading.",
+    "gallery": [
+     {
+      "type": "image",
+      "url": "/assets/Images/cidb_logo.png"
+     }
+    ]
+   },
+   {
+    "id": 3,
+    "company": "SJ",
+    "title": "SJ Sunrise Services - SSM",
+    "thumb": "/assets/Images/ssm_logo.png",
+    "description": "Registered with the Companies Commission of Malaysia (SJ Sunrise Services).",
+    "gallery": [
+     {
+      "type": "image",
+      "url": "/assets/Images/ssm_logo.png"
+     }
+    ]
+   }
+  ]
+ },
+ "home": {
+  "featuredProjectIds": [
+   1,
+   4,
+   2
+  ],
+  "testimonials": [
+   {
+    "id": 1,
+    "quote": "The team was incredibly professional and finished the renovation on time. Our new home looks absolutely stunning. Would highly recommend!",
+    "name": "Raj Kumaran",
+    "location": "Sari Alamanda, Sungai Choh",
+    "rating": 5
+   },
+   {
+    "id": 2,
+    "quote": "Very transparent quotation, no hidden costs. The workmanship on our temple altar exceeded all expectations. A truly dedicated team.",
+    "name": "Priya Nair",
+    "location": "Temple Renovation, KL",
+    "rating": 5
+   },
+   {
+    "id": 3,
+    "quote": "Free site visit, detailed quote, and fast execution. CIDB certified so we felt safe throughout. Our office renovation was flawless.",
+    "name": "Ahmad Faris",
+    "location": "LSH33, Sentul",
+    "rating": 5
+   },
+   {
+    "id": 4,
+    "quote": "Kitchen and bathroom remodel finished in three weeks with no surprises on the final bill. The site was swept clean every evening before they left.",
+    "name": "Lim Wei Sheng",
+    "location": "M Residence, Country Homes, Rawang",
+    "rating": 5
+   },
+   {
+    "id": 5,
+    "quote": "We had a burst pipe on a Friday and they were on site the same afternoon. Proper repair, proper invoice, and they followed up the week after.",
+    "name": "Nurul Aisyah",
+    "location": "Damansara Intan",
+    "rating": 5
+   }
+  ],
+  "transformations": [
+   {
+    "id": 1,
+    "caption": "Sari Alamanda, Sungai Choh — standard unit vs. our finished renovation",
+    "beforeSrc": "/assets/Images/projects/alamanda-before.jpg",
+    "afterSrc": "/assets/Images/projects/alamanda-after.jpg"
+   }
+  ]
+ }
+}

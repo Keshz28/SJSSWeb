@@ -4,7 +4,7 @@ Everything you need to know about how this website works: where each part of the
 site lives in the code, where the data is stored, how the admin login works, and
 what to change when you want to change something.
 
-Last updated: 2026-08-03
+Last updated: 2026-12-13 (moved from Firebase to Vercel + Neon Postgres)
 
 ---
 
@@ -16,11 +16,12 @@ Last updated: 2026-08-03
 | Language | TypeScript, CSS + **Tailwind CSS v4** utilities (no SCSS) — see §2a |
 | Public pages | Home, Services, Projects, About, Contact (+ detail pages) |
 | Admin panel | `/admin` — password-protected content editor |
-| Login system | **Firebase Authentication** (project `sjss-website-9229`) |
-| Content database | **Firebase Firestore**, named database `sjrenovation9229`, collection `sjss_data` |
-| Images & videos | **Files inside the repo** at `src/assets/` — NOT in the database |
-| Contact form | No backend — it opens a pre-filled **WhatsApp** message |
-| Hosting | ⚠️ Not configured yet (see §11) |
+| Login system | The site's own sign-in (`/api/auth/*`), invite-only staff list — see §5 |
+| Content database | **Neon Postgres** (Singapore), table `site_content` — see §6 |
+| Server code | Small **Vercel Functions** in [`api/`](api/) — see §6a |
+| Images & videos | Shipped files in `src/assets/`, plus admin uploads in **Vercel Blob** |
+| Contact form + booking | Opens a pre-filled **WhatsApp** message *and* saves a copy to Admin → Bookings |
+| Hosting | **Vercel** (same account as the accounts system), region Singapore — see [DEPLOY.md](DEPLOY.md) |
 | Domain | ⚠️ Placeholder `https://sjsunriseservices.com` (see §11) |
 
 ---
@@ -35,7 +36,7 @@ SJSSWeb/
 │   ├── main.ts / main.server.ts / server.ts   ← bootstrap + SSR Express server
 │   ├── assets/
 │   │   ├── Images/             ← every photo, logo, certificate scan
-│   │   └── Videos/             ← project videos + Landing_Page/ hero clips
+│   │   └── Videos/             ← project videos (compressed, ~130 MB)
 │   └── app/
 │       ├── app.routes.ts       ← ALL public URLs are defined here
 │       ├── app.routes.server.ts← which pages get prerendered to static HTML
@@ -46,13 +47,25 @@ SJSSWeb/
 │       ├── about/              ← About / Qualifications page
 │       ├── contact/            ← Contact page
 │       ├── shared/             ← navbar, footer, WhatsApp button, directives, SEO, config
-│       └── admin/              ← the whole admin panel + Firebase services
+│       └── admin/              ← the whole admin panel + its services (content, sign-in, upload)
 ├── public/                     ← copied to site root: favicon.ico, robots.txt, sitemap.xml
+├── api/                        ← server code (Vercel Functions), see §6a
+│   ├── _lib/                   ← shared helpers: database, passwords, sessions, email, validation
+│   ├── content.mjs             ← GET  /api/content  (public site content)
+│   ├── enquiries.mjs           ← POST /api/enquiries (bookings + quote requests)
+│   ├── auth/[action].mjs       ← /api/auth/login, logout, signup, confirm, forgot, reset, me
+│   └── admin/                  ← signed-in only: content, activity, enquiries, upload
+├── db/
+│   ├── migrations/             ← database tables (SQL), applied by `npm run db:migrate`
+│   └── seed/content.json       ← starting content, loaded by `npm run db:seed`
 ├── scripts/
+│   ├── migrate.mjs / seed.mjs  ← database setup
+│   ├── dev-api.mjs / dev-db.mjs← run the API and a local Postgres on your Mac
 │   ├── generate-sitemap.mjs    ← rebuilds sitemap.xml + robots.txt (runs on `npm run build`)
 │   └── compress-media.ps1      ← shrinks the video files (needs ffmpeg installed)
 ├── .postcssrc.json             ← enables Tailwind CSS (see §2a)
-├── firestore.rules             ← database security rules
+├── vercel.json                 ← hosting settings (build, region, headers, page fallback)
+├── .env.example                ← list of settings/secrets; real values live in .env.local and Vercel
 └── angular.json / package.json / tsconfig*.json
 ```
 
@@ -217,7 +230,7 @@ File: [src/app/contact/contact.html](src/app/contact/contact.html), logic in
 | Part | Notes |
 |---|---|
 | Contact details block | Reads from `BUSINESS` in `site.config.ts` |
-| **Enquiry form** | ⚠️ **There is no server and no email.** Submitting builds a formatted message and opens `https://wa.me/60193777755?text=...`. Nothing is saved anywhere. See `sendToWhatsApp()` in [contact.ts:80](src/app/contact/contact.ts#L80) |
+| **Enquiry form** | Opens a pre-filled WhatsApp message to `+60 19-377 7755` and saves a copy to Admin → Bookings (see §4). See `sendToWhatsApp()` in [contact.ts](src/app/contact/contact.ts) |
 | Service dropdown options | `serviceOptions[]` in [contact.ts:42](src/app/contact/contact.ts#L42) — hardcoded, keep in sync with the real service list manually |
 | Google Map | Keyless embed built from the address in `BUSINESS`. No API key needed |
 | FAQ accordion | Questions and answers are hardcoded in `contact.html:175+` |
@@ -235,208 +248,143 @@ Code: [src/app/admin/](src/app/admin/), routes in
 
 | Admin page | URL | What it edits | File |
 |---|---|---|---|
-| Login | `/admin/login` | — | [login/admin-login.ts](src/app/admin/login/admin-login.ts) |
+| Login | `/admin/login` (also `/admin/confirm`, `/admin/reset` from email links) | Sign in, create account, forgot password | [login/admin-login.ts](src/app/admin/login/admin-login.ts) |
 | Dashboard | `/admin/dashboard` | Counts + shortcuts | [dashboard/](src/app/admin/dashboard/) |
+| Bookings | `/admin/bookings` | Site-visit bookings + quote requests from the website; set status | [bookings/admin-bookings.ts](src/app/admin/bookings/admin-bookings.ts) |
 | Home Page | `/admin/home` | Featured projects (max 3), client reviews, before/after (max 2) | [home/admin-home.ts](src/app/admin/home/admin-home.ts) |
 | Projects | `/admin/projects` | Add/edit/delete projects + galleries | [projects/admin-projects.ts](src/app/admin/projects/admin-projects.ts) |
 | Services | `/admin/services` | Add/edit/delete services | [services-mgmt/admin-services.ts](src/app/admin/services-mgmt/admin-services.ts) |
 | Certificates | `/admin/certificates` | SSM / CIDB documents per company | [certificates/admin-certificates.ts](src/app/admin/certificates/admin-certificates.ts) |
 | Team | `/admin/team` | Staff directory per company | [team/admin-team.ts](src/app/admin/team/admin-team.ts) |
-| Activity | `/admin/activity` | Change log (see caveat below) | [activity/admin-activity.ts](src/app/admin/activity/admin-activity.ts) |
+| Activity | `/admin/activity` | Last 100 content changes, with who made them | [activity/admin-activity.ts](src/app/admin/activity/admin-activity.ts) |
 
 Sidebar / shell: [admin-layout/admin-layout.html](src/app/admin/admin-layout/admin-layout.html).
 
 ### Uploading photos and videos
 
 Every media field in the admin panel is an **upload box**: click it or drag a
-file onto it. The file goes to Firebase Storage and the resulting public URL is
-saved into the database, so the change is live immediately — **no code change,
-no redeploy**.
+file onto it. The file goes straight from your browser to **Vercel Blob**
+storage and the resulting public URL is saved with the content, so the change is
+live within about 30 seconds: **no code change, no redeploy**.
 
 - Photos are automatically downscaled to 1920px on the long edge and
   recompressed before upload, so a 6 MB phone photo becomes a few hundred KB.
-  PNGs stay PNG (transparency is preserved for logos and scans); everything
-  else is saved as JPEG.
-- Videos are uploaded as-is — the browser cannot compress them. Run them through
-  `scripts/compress-media.ps1` first if they are large.
-- Files land under `uploads/<section>/` in the bucket
-  (`projects`, `services`, `team`, `certificates`, `before-after`).
-- The URL text box under each upload box stays editable. Existing
-  `/assets/Images/...` paths still work, and you can paste a URL from anywhere.
+  PNGs stay PNG (transparency is preserved for logos and scans).
+- Videos are uploaded as-is (the browser cannot compress them). Compress large
+  phone videos first. Limit: 200 MB per file; JPG/PNG/WebP/GIF/MP4/MOV/WebM only.
+- Files land under `uploads/<section>/` in the Blob store, with a random suffix
+  so names never clash.
+- The URL text box under each upload box stays editable. `/assets/...` paths
+  still work.
 
-**Requirements:** Cloud Storage must be enabled in the Firebase console, and
-[storage.rules](storage.rules) must be published. Uploads are only allowed for a
-signed-in admin; reads are public.
+How it's protected: [api/admin/upload.mjs](api/admin/upload.mjs) checks the
+admin's session and hands the browser a short-lived upload permission limited
+to those file types and sizes. Nobody else can upload.
 
-#### One-time: enabling Cloud Storage
+**Replacing a file does not delete the old one.** Tidy up occasionally at
+Vercel → Storage → your Blob store if space becomes a concern.
 
-1. Firebase Console → **Build → Storage → Get started**.
-2. **Bucket options:** keep **No-cost location** selected. The only no-cost
-   regions are in the US; `US-EAST1` is fine. Picking **All locations** (which
-   would allow Singapore) requires the paid Blaze plan and is not worth it here.
-   ⚠️ A bucket's location is permanent — moving it later means a new bucket.
-3. **Security rules:** choose **Start in production mode** (locked down). The
-   rules get replaced in the next step anyway.
-4. Go to the **Rules** tab, paste the contents of [storage.rules](storage.rules),
-   and press **Publish**.
-5. Verify with the `curl` below — it should now return `403` instead of `404`.
+### Bookings
 
-No code change or redeploy is needed: `storageBucket` is already set in
-[firebase.config.ts](src/app/admin/services/firebase.config.ts).
-
-**Billing:** Cloud Storage requires the **Blaze (pay-as-you-go)** plan — a card
-on file. The "No-cost location" choice in the setup dialog refers only to the
-bucket's *region*; it does not make the product free on Spark. On Blaze there is
-a standing free allowance (several GB stored, a large monthly download quota)
-that a site this size stays inside, so the realistic bill is zero — but it is
-metered, not capped. Set a budget alert at Google Cloud Console → Billing →
-Budgets & alerts.
-
-⚠️ An ad blocker will make the Firebase console fail with "An unknown error
-occurred" instead of showing the upgrade prompt. Disable it for
-`console.firebase.google.com` before troubleshooting anything else.
-
-**Videos** are what would actually consume the allowance. Keep large videos in
-`src/assets/Videos/` (bundled with the site, costs nothing) rather than
-uploading them through the admin panel.
-
-**Latency trade-off:** a US bucket means Malaysian visitors fetch uploaded
-photos from the US East coast. Automatic downscaling keeps this unnoticeable for
-photos. If it ever matters, the fix is a CDN in front of the bucket, not a
-different region.
-
-**If an upload fails, check the bucket exists first:**
-
-```bash
-curl -s -o /dev/null -w "%{http_code}\n" \
-  "https://firebasestorage.googleapis.com/v0/b/sjss-website-9229.firebasestorage.app/o?maxResults=1"
-```
-
-`404` = Cloud Storage has never been enabled (Console → Build → Storage → Get
-started). `403` = the bucket exists and the rules are doing their job — the
-problem is elsewhere. Uploads give up after ~25 seconds with an explanatory
-message rather than hanging; the Firebase SDK's own default is a silent
-10-minute retry, which is why this is deliberately overridden in
-[upload.service.ts](src/app/admin/services/upload.service.ts).
-
-**Replacing a file does not delete the old one.** The old upload stays in the
-bucket, unreferenced. Tidy up occasionally at Firebase Console → Storage if
-space becomes a concern.
-
-### ⚠️ The Activity log is per-browser only
-
-The change log is stored in `localStorage` under `sjss_activity_log`. It is
-**not** synced to Firestore, so it only shows changes made from the browser
-you're currently sitting at, and clearing browser data erases it.
+Every "Book a free site visit" and every Contact-page quote request opens
+WhatsApp as before **and** saves a copy to Admin → Bookings, so an enquiry is
+never lost if the visitor doesn't press send in WhatsApp. Mark each one
+*contacted*, *booked*, *done* or *spam*; the **Open** filter hides done and spam.
+Spam protection: a hidden "honeypot" field, a same-site check, and a limit of
+10 enquiries per hour per visitor.
 
 ---
 
-## 5. Login: where the username and password come from
+## 5. Login: staff accounts
 
-**They are not in the code.** They live in the Firebase Console.
+Same design as the accounts system. **Passwords are not in the code or in any
+console**: each staff member creates their own, and only a scrambled (scrypt)
+version is stored in the database.
 
-- Firebase project: **`sjss-website-9229`**
-- Console: <https://console.firebase.google.com/project/sjss-website-9229>
-- Section: **Authentication → Users**
-- Sign-in method: **Email/Password** (already enabled)
-- Existing admin account: **`surasesukesh@gmail.com`**
+- **Who may have an account** is the `ALLOWED_SIGNUP_EMAILS` setting in Vercel
+  (comma-separated emails, or `@domain.com` for a whole domain).
+- **Add a staff member:** add their email to `ALLOWED_SIGNUP_EMAILS` in Vercel
+  (Settings → Environment Variables), redeploy, then they go to `/admin/login` →
+  *New staff? Create an account*, choose a password, and click the link in the
+  confirmation email.
+- **Remove a staff member:** delete their email from `ALLOWED_SIGNUP_EMAILS` and
+  redeploy. Their access stops on their next click, even if they're signed in.
+- **Forgot password:** `/admin/login` → *Forgot password?* emails a link valid for
+  1 hour. Setting a new password signs out every other device.
+- Sessions last 30 days, or end after 7 days without use. Sign-in locks for
+  15 minutes after 10 wrong passwords.
+- Emails are sent through Gmail (an *app password* in the `SMTP_*` settings).
 
-### How to change the password
-Firebase Console → Authentication → Users → hover the account → ⋮ → **Reset
-password** (sends an email) or **Edit user** to set one directly.
-
-### How to add another admin
-Firebase Console → Authentication → Users → **Add user** → enter email +
-password. Any account that exists there can sign in to `/admin` and edit
-content — there are no roles or permission levels.
-
-### How to remove an admin
-Delete that user in the Firebase Console. Their access stops immediately.
-
-Relevant code: [src/app/admin/services/auth.service.ts](src/app/admin/services/auth.service.ts)
-(sign-in, session persistence, error messages) and
-[src/app/admin/guards/auth.guard.ts](src/app/admin/guards/auth.guard.ts) (blocks
-admin routes when signed out). Sessions persist in the browser
-(`browserLocalPersistence`), so you stay signed in across refreshes.
+Code: [api/auth/[action].mjs](api/auth/[action].mjs),
+[api/_lib/auth.mjs](api/_lib/auth.mjs),
+[auth.service.ts](src/app/admin/services/auth.service.ts),
+[auth.guard.ts](src/app/admin/guards/auth.guard.ts).
 
 ---
 
 ## 6. Where the data is stored
 
-There are **three** places, in this order of authority:
+### 1. Neon Postgres (the real database)
 
-### 1. Firestore (the real database)
+One Neon project (Postgres 17, Singapore). Tables, created by
+[db/migrations/](db/migrations/):
 
-- Firebase project: `sjss-website-9229`
-- **Database name: `sjrenovation9229`** — ⚠️ NOT `(default)`. This is a common
-  trap: if code calls `getFirestore(app)` without passing the database ID, every
-  read and write silently fails. The ID is exported as `FIRESTORE_DATABASE_ID`
-  in [firebase.config.ts](src/app/admin/services/firebase.config.ts).
-- Collection: **`sjss_data`**, with exactly 5 documents:
+| Table | What's in it |
+|---|---|
+| `site_content` | 5 rows (`projects`, `services`, `team`, `certificates`, `home`), each one JSON document, same shape as before |
+| `content_history` | A copy of every save: what changed, who, when (feeds Admin → Activity; also your undo history) |
+| `enquiries` | Bookings and quote requests from the website |
+| `auth.users`, `auth.sessions`, `auth.email_tokens`, `auth.rate_limits` | Staff accounts and sign-in |
 
-| Document | Shape | Feeds |
-|---|---|---|
-| `sjss_data/projects` | `{ items: Project[] }` | Projects page + detail pages |
-| `sjss_data/services` | `{ items: Service[] }` | Services page + detail pages |
-| `sjss_data/team` | `{ items: TeamMember[] }` | About → Directory |
-| `sjss_data/certificates` | `{ items: Certificate[] }` | About → Certificates |
-| `sjss_data/home` | `{ featuredProjectIds, testimonials, transformations }` | Home page sections 6–8 |
+Every save is checked against the expected shape before it is written
+([api/_lib/content.mjs](api/_lib/content.mjs)), so a bad save cannot break the
+public site. The database is only reachable through the API: row-level security
+is on for every table and `npm run db:migrate` checks this every time.
 
-You can view and hand-edit these at Firebase Console → Firestore Database (pick
-the `sjrenovation9229` database from the dropdown).
-
-**Security rules** — [firestore.rules](firestore.rules): anyone may **read**
-(the public site needs this), only a signed-in Firebase user may **write**.
-To change them, edit the file and either paste into the Console → Rules tab, or
-run `firebase deploy --only firestore:rules`.
+You can look at the data in the Neon console → Tables.
 
 ### 2. Browser localStorage (a cache)
 
 Keys: `sjss_projects`, `sjss_services`, `sjss_team`, `sjss_certificates`,
-`sjss_home`, `sjss_activity_log`.
-
-On load, the site reads Firestore and writes the result into localStorage; the
-page then renders from localStorage. This makes navigation instant, but means a
-visitor can be looking at a slightly stale copy until their next load. If content
-looks wrong in your browser but right in the database, clear site data.
+`sjss_home`. On load the site fetches `/api/content` and caches it here, which
+makes navigation instant. The public API response is cached by Vercel for 30
+seconds, so an admin edit reaches visitors within about half a minute.
 
 ### 3. Hardcoded defaults in the code (the safety net)
 
 `DEFAULT_PROJECTS`, `DEFAULT_SERVICES`, `DEFAULT_TEAM`, `DEFAULT_CERTIFICATES`,
-`DEFAULT_HOME` at the top of
-[src/app/admin/services/data.service.ts](src/app/admin/services/data.service.ts#L98).
+`DEFAULT_HOME` in
+[src/app/admin/services/data.service.ts](src/app/admin/services/data.service.ts).
+They're what the prerendered HTML is built from and what shows if the database
+is unreachable. **Editing them alone does not change the live site**: the
+database copy wins once it loads.
 
-These are what a brand-new visitor sees before Firestore responds, what gets
-seeded into an empty database, and what the prerendered static HTML is built
-from. **Editing them alone does not change the live site** — the Firestore copy
-wins once it loads. To truly change content, use the admin panel.
+### 4. Images and videos
 
-### 4. Images and videos — two places
-
-Whatever the source, the database only ever stores a **URL string**. There are
-two kinds:
+The database only ever stores a **URL string**:
 
 | Kind | Looks like | Where it lives | How to add |
 |---|---|---|---|
-| Bundled asset | `/assets/Images/temple_img.jpg` | `src/assets/`, committed to git | Copy the file in, redeploy |
-| Uploaded file | `https://firebasestorage.googleapis.com/...` | Firebase Storage bucket `sjss-website-9229.firebasestorage.app` | Admin panel upload box (see §4) |
+| Bundled asset | `/assets/Images/temple_img.jpg` | `src/assets/`, committed to git | Copy the file in, push |
+| Uploaded file | `https://….public.blob.vercel-storage.com/uploads/…` | Vercel Blob | Admin panel upload box |
 
-Both render identically on the public site. The original ~28 images and ~25
-videos are bundled assets (the videos are large — roughly 330 MB uncompressed;
-`scripts/compress-media.ps1` can shrink them once ffmpeg is installed). Anything
-added from the admin panel from now on is an upload.
+`src/assets/Images/main/` holds the structural section images written straight
+into the templates (hero, page banners); change those by replacing the file.
 
-**`src/assets/Images/main/` is deliberately not database-driven.** It holds the
-structural section images written straight into the templates — the home hero
-still and the four page-header banners (services, projects, about, contact).
-They ship with the code so a cold visit is never missing a main image, and they
-are referenced from the `.html` files, not from Firestore. To change one,
-replace the file and redeploy; there is no admin upload box for them.
+### 6a. The API (Vercel Functions)
 
-**Security rules** — [storage.rules](storage.rules): public read, signed-in
-admin write, capped at 200 MB per file and restricted to image and video
-content types. Deploy with `firebase deploy --only storage` or paste into
-Console → Storage → Rules.
+Plain JavaScript files in [api/](api/); each takes a web request and returns a
+response. They run in Singapore next to the database.
+
+| Endpoint | Who | What |
+|---|---|---|
+| `GET /api/content` | Anyone | All site content (cached 30 s) |
+| `POST /api/enquiries` | Anyone (same site, throttled) | Save a booking / quote request |
+| `/api/auth/*` | Anyone | Sign in, sign up (staff list only), confirm, forgot, reset, sign out |
+| `/api/admin/content` | Signed-in staff | Read / save a section |
+| `/api/admin/activity` | Signed-in staff | Change history |
+| `/api/admin/enquiries` | Signed-in staff | List bookings, change status |
+| `/api/admin/upload` | Signed-in staff | Permission to upload to Blob |
 
 ---
 
@@ -448,21 +396,22 @@ Console → Storage → Rules.
 | Change which 3 projects are featured on the home page | Admin → Home Page → Featured Projects |
 | Add a customer review | Admin → Home Page → Client Reviews |
 | Add a before/after pair | Admin → Home Page → Before & After (max 2) |
-| Add a staff member | Admin → Team |
+| Add a staff member to the directory | Admin → Team |
+| Give someone admin access | Add their email to `ALLOWED_SIGNUP_EMAILS` in Vercel (see §5) |
+| See booking requests | Admin → Bookings |
 | Upload a certificate scan | Admin panel → Certificates → drop the file on the upload box |
-| Add a photo or video anywhere | Drag it onto the upload box in the relevant admin form — it goes to Firebase Storage, no redeploy |
+| Add a photo or video anywhere | Drag it onto the upload box in the relevant admin form |
+| Undo a bad edit | Neon console → `content_history` has every previous version; copy the `data` back into `site_content` (or ask a developer) |
 | Change the phone number, email or address | [src/app/shared/site.config.ts](src/app/shared/site.config.ts) → `BUSINESS`, **and** the JSON-LD block in [src/index.html](src/index.html) |
-| Change the WhatsApp number | `BUSINESS.whatsapp` in `site.config.ts`, `whatsappNumber` in [contact.ts:19](src/app/contact/contact.ts#L19), and the FAB component |
+| Change the WhatsApp number | `BUSINESS.whatsapp` in `site.config.ts`, `whatsappNumber` in [contact.ts](src/app/contact/contact.ts), and the FAB component |
 | Change hero headline or any marketing copy | The relevant `*.html` file (see §3) |
+| Change a Bahasa Malaysia translation | [src/app/shared/i18n/ms.ts](src/app/shared/i18n/ms.ts) |
 | Change the project map pins | `PROJECT_AREAS` in [site.config.ts](src/app/shared/site.config.ts) |
-| Change a dark-mode colour | `[data-theme="dark"]` block in [src/styles.css](src/styles.css) |
-| Change a colour | `:root` tokens in [src/styles.css](src/styles.css) — never in a component CSS. Tailwind classes follow automatically (§2a) |
-| Change fonts | `<link>` tags in [src/index.html](src/index.html) (new design: Archivo + JetBrains Mono via `--font-display` / `--font-mono`; Montserrat/Open Sans still used by inner pages until they're redesigned) (do **not** use `@import` in CSS — it blocks first paint) |
-| Add a new page | Create a component folder, add a route in [app.routes.ts](src/app/app.routes.ts), add a nav link in [navbar.html](src/app/shared/navbar/navbar.html) and [footer.html](src/app/shared/footer/footer.html) |
+| Change a colour | `:root` tokens in [src/styles.css](src/styles.css) — never in a component CSS |
+| Add a new page | Create a component folder, add a route in [app.routes.ts](src/app/app.routes.ts), add nav links in navbar and footer |
 | Change page titles / Google descriptions | `data.seo` on each route in [app.routes.ts](src/app/app.routes.ts) |
-| Add a project category | `ProjectCategory` type + `PROJECT_CATEGORIES` in [data.service.ts:13](src/app/admin/services/data.service.ts#L13) |
-| Change FAQ questions | [contact.html](src/app/contact/contact.html) from line 175 |
-| Reset the admin password | Firebase Console → Authentication → Users |
+| Add a project category | `ProjectCategory` + `PROJECT_CATEGORIES` in data.service.ts **and** the list in [api/_lib/content.mjs](api/_lib/content.mjs) |
+| Change the database tables | Add a new file in `db/migrations/` (never edit an applied one), then `npm run db:migrate` |
 
 ---
 
@@ -470,54 +419,56 @@ Console → Storage → Rules.
 
 ```bash
 npm install          # first time only
-npm start            # dev server at http://localhost:4200
+npm start            # website at http://localhost:4200 (sends /api to :3001)
 npm run build        # regenerates sitemap, then production build into dist/
-npm test             # unit tests (Vitest)
 ```
 
-`npm run build` output goes to `dist/SJSSWeb/` with two folders:
-- `browser/` — static files + prerendered HTML
-- `server/server.mjs` — the Node/Express SSR server (`npm run serve:ssr:SJSSWeb`)
+To use the admin locally you also need the API and a database. Two extra
+terminals:
 
-**A production build needs internet access** (Angular inlines Google Fonts at
-build time).
+```bash
+npm run dev:db       # local Postgres (PGlite) on 127.0.0.1:5433, data in .pglite/
+npm run dev:api      # API functions on http://localhost:3001
+```
+
+with `.env.local` pointing at the local database (see `.env.example`), then once:
+`npm run db:migrate` and `npm run db:seed`. Without SMTP settings, sign-up and
+reset links are printed in the `dev:api` terminal instead of emailed.
+
+Database commands (use the Neon strings in `.env.local` for the real database):
+
+```bash
+npm run db:status    # what's applied / pending, changes nothing
+npm run db:migrate   # apply new migrations, then run the security check
+npm run db:seed      # fill EMPTY sections from db/seed/content.json (never overwrites)
+```
 
 ### Prerendering
-[app.routes.server.ts](src/app/app.routes.server.ts) prerenders every page to
-static HTML, including one page per default service and project (26 routes
-total). Items you add later via the admin panel are **not** prerendered — they
-are rendered on request instead, so they still work, just without a static file.
+Every public page is prerendered to static HTML (18 routes), including one page
+per default service and project. The admin is browser-only (it depends on the
+signed-in session). Items added later via the admin have no static file; Vercel
+serves the app shell and they render in the browser.
 
 ---
 
 ## 9. Notable technical gotchas
 
-These will bite whoever works on this next:
-
 1. **Zoneless Angular.** There is no `zone.js`. Any state changed *after an
-   `await`*, in a `setTimeout`, or in a subscription callback **must** be a
-   `signal()`, or the screen simply won't update. For two-way form binding to a
-   signal use `[ngModel]="sig()" (ngModelChange)="sig.set($event)"` — not
-   `[(ngModel)]="sig"`.
-2. **Named Firestore database.** Always pass `FIRESTORE_DATABASE_ID` to
-   `getFirestore()`. Forgetting it targets `(default)`, which doesn't exist.
-3. **Firestore SDK is dynamically imported** on purpose (`fsApi()` in
-   `data.service.ts`) — it keeps ~1.8 MB out of the initial bundle. Don't convert
-   it to a static top-level import.
-4. **Self-healing asset paths.** `ASSET_REWRITES` and `DEAD_ASSETS` in
-   `data.service.ts` silently fix old broken image paths stored in the database.
-   If you rename an asset, add a rewrite entry rather than expecting stored
-   records to update themselves.
-5. **The Firebase API key in `firebase.config.ts` is not a secret.** Firebase web
-   keys are public by design; the real protection is `firestore.rules`. Don't
-   panic that it's committed — but do keep the rules correct.
-6. **Caps are enforced in code**: 3 featured projects (`MAX_FEATURED`), 2
-   before/after pairs (`MAX_TRANSFORMATIONS`), 3 reviews visible at a time
-   (`REVIEWS_PER_VIEW`). Changing the number means changing the constant *and*
-   checking the grid CSS.
-7. **Gold `#C8A84A` is a surface colour, never text on white** (2.3:1 contrast).
-   Use `--gold-ink` (`#8A6526`) for gold-toned text, and `--on-gold` (`#1C1C1C`)
-   for text sitting on a gold fill.
+   `await`* **must** be a `signal()`, or the screen won't update. For forms use
+   `[ngModel]="sig()" (ngModelChange)="sig.set($event)"`.
+2. **Saves describe themselves.** `DataService` sends each save with the text
+   from its `log()` call (e.g. *Updated service "Renovation"*), which is what
+   Admin → Activity shows. Keep calling `log()` right after a save.
+3. **Self-healing asset paths.** `ASSET_REWRITES` and `DEAD_ASSETS` in
+   `data.service.ts` fix old broken image paths when content is read.
+4. **Content shape is enforced twice**: TypeScript interfaces in
+   `data.service.ts` and the server check in `api/_lib/content.mjs`. A new field
+   must be added to both, or the server will drop it on save.
+5. **Caps are enforced in code**: 3 featured projects, 2 before/after pairs.
+6. **Gold `#C8A84A` is a surface colour, never text on white** (2.3:1 contrast).
+   Use `--gold-ink` for gold-toned text.
+7. **PGlite (local database) serves one connection at a time**, which is why
+   `.env.local` sets `DATABASE_POOL_MAX=1`. Neon has no such limit.
 
 ---
 
@@ -525,59 +476,47 @@ These will bite whoever works on this next:
 
 | Service | What it's for | Where to manage |
 |---|---|---|
-| **Firebase** (`sjss-website-9229`) | Admin login + content database + media storage | <https://console.firebase.google.com/project/sjss-website-9229> |
-| **Google Fonts** | Montserrat + Open Sans | No account — loaded from `index.html` |
-| **Google Maps** | Office map on Contact page | No account, no API key (keyless embed URL) |
-| **WhatsApp** (`+60 19-377 7755`) | Receives every contact-form enquiry | The phone itself |
-| **GitHub** | Source code (`main` branch) | The repository |
-| Analytics | `measurementId: G-XXRE3DZ35E` is present in the Firebase config but **Google Analytics is not actually initialised in the code** | Would need `firebase/analytics` wiring to work |
+| **Vercel** (same account as the accounts system) | Hosting, API functions, Blob uploads, settings/secrets | <https://vercel.com/dashboard> |
+| **Neon** | Postgres database (Singapore) | <https://console.neon.tech> |
+| **Gmail app password** | Sends sign-up and reset emails | Google Account → Security → App passwords |
+| **Google Fonts** | Fonts | No account |
+| **Google Maps** | Office map on Contact page | No account, no API key |
+| **WhatsApp** (`+60 19-377 7755`) | Receives every enquiry | The phone itself |
+| **GitHub** | Source code (`main` branch deploys) | <https://github.com/Keshz28/SJSSWeb> |
+
+The old Firebase project (`sjss-website-9229`) is no longer used by the code.
+Keep it until the new site has been live for a while, then delete it.
 
 ---
 
 ## 11. Outstanding items / known gaps
 
-These are real and worth acting on:
-
-1. **No hosting configured.** There is no `firebase.json`, no Vercel/Netlify
-   config, no CI. The site builds locally but nothing deploys it. Because the
-   build produces an SSR Node server, hosting needs either a Node host
-   (Firebase App Hosting, Render, Railway, a VPS) or a switch to fully static
-   output.
-2. **Domain is a placeholder.** `SITE_URL` in
-   [src/app/shared/site.config.ts](src/app/shared/site.config.ts) is
-   `https://sjsunriseservices.com`. It also appears hardcoded in the JSON-LD
-   block of [src/index.html](src/index.html). Update **both** once the real
-   domain is registered, then re-run `npm run build` to regenerate the sitemap.
-3. **Contact form enquiries are not recorded anywhere.** If the WhatsApp message
-   isn't sent (popup blocked, WhatsApp not installed), the enquiry is lost. A
-   real form backend would be the single biggest functional improvement.
-4. **Uploaded files are never deleted.** Replacing a photo leaves the previous
-   one orphaned in the Storage bucket. Harmless, but it accumulates — see §4.
-5. **SSM / CIDB numbers are blank** in `CREDENTIALS` and the panel stays hidden
-   until they're filled in. This was a deliberate decision, not an oversight.
-6. **Certificates 2 and 3** (Sinar CIDB, SJ SSM) still show the issuing body's
-   logo instead of the real scanned document.
-7. **Videos are uncompressed** (~330 MB). Run `scripts/compress-media.ps1` after
-   installing ffmpeg; originals are backed up to `src/assets/_originals` (gitignored).
-8. **Activity log is browser-local**, not a real audit trail (see §4).
-9. **Admin pages are prerendered too** (`/admin/*` appears in
-   `prerendered-routes.json`). They're harmless static shells — the guard runs
-   client-side and the database rules are the real protection — but they should
-   ideally be excluded from prerendering and from the sitemap.
+1. **Domain.** Until you buy one, the site lives at its `*.vercel.app` address.
+   When you do: add it in Vercel → Domains, then update `SITE_URL` in
+   [site.config.ts](src/app/shared/site.config.ts), the JSON-LD in
+   [src/index.html](src/index.html), and the `APP_URL` setting in Vercel. See
+   [DEPLOY.md](DEPLOY.md) §6.
+2. **Vercel plan.** The free Hobby plan is for non-commercial use; a business
+   site should be on Pro (about USD 20/month), as for the accounts system.
+3. **Uploaded files are never deleted** when replaced (see §4).
+4. **SSM / CIDB numbers are blank**; the panel stays hidden until filled in.
+5. **Certificates 2 and 3** still show the issuing body's logo, not the scan.
 
 ---
 
 ## 12. Emergency / recovery notes
 
-- **Locked out of admin:** reset the password in the Firebase Console. Console
-  access is via the Google account that owns the Firebase project.
-- **Content vanished or looks wrong:** check Firebase Console → Firestore →
-  `sjrenovation9229` → `sjss_data`. That is the source of truth. If a document
-  is deleted, the next signed-in admin visit re-seeds it from the code defaults.
-- **A visitor reports stale content:** their localStorage cache. Hard refresh or
-  clear site data.
-- **Everything renders but nothing saves:** almost always the Firestore rules or
-  the named-database ID. Check the browser console for `Firestore unavailable`.
-- **Site is fine but images are broken:** the file isn't in `src/assets/` or
-  wasn't included in the last deploy. Check the path casing — Linux hosts are
-  case-sensitive even though Windows isn't.
+- **Locked out of admin:** `/admin/login` → *Forgot password?*. If email isn't
+  arriving, check the `SMTP_*` settings in Vercel and the function logs.
+- **Someone's access must stop now:** remove their email from
+  `ALLOWED_SIGNUP_EMAILS` and redeploy.
+- **A bad edit went live:** the previous version is in `content_history` (Neon
+  console). Copy its `data` back into the matching `site_content` row.
+- **Content vanished entirely:** `npm run db:seed` refills empty sections from
+  `db/seed/content.json`; `--force` replaces everything (old copies are kept in
+  `content_history`).
+- **Everything renders but nothing saves:** the red bar at the top of the admin
+  says why. Usually an expired sign-in (refresh) or a database problem (Vercel →
+  project → Logs).
+- **Site is fine but images are broken:** the file isn't in `src/assets/` or the
+  path casing is wrong (Vercel is case-sensitive, macOS isn't).

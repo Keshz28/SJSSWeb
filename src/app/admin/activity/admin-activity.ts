@@ -1,6 +1,7 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DataService, ActivityLog } from '../services/data.service';
+import { DataService, ActivityLog, ContentDoc } from '../services/data.service';
+import { relativeTime } from '../shared/relative-time';
 
 @Component({
   selector: 'app-admin-activity',
@@ -12,43 +13,32 @@ import { DataService, ActivityLog } from '../services/data.service';
 export class AdminActivityComponent implements OnInit {
   private data = inject(DataService);
 
-  logs: ActivityLog[] = [];
-  showClearConfirm = false;
+  readonly logs = signal<ActivityLog[]>([]);
+  readonly loading = signal(true);
+  readonly error = signal('');
 
-  ngOnInit(): void {
-    this.logs = this.data.getActivityLog();
+  readonly relativeTime = relativeTime;
+
+  async ngOnInit(): Promise<void> {
+    try {
+      this.logs.set(await this.data.getActivityLog());
+    } catch {
+      this.error.set('Could not load the activity log. Refresh to try again.');
+    } finally {
+      this.loading.set(false);
+    }
   }
 
-  clearLog(): void {
-    this.data.clearActivityLog();
-    this.logs = [];
-    this.showClearConfirm = false;
+  fullTime(iso: string): string {
+    return new Date(iso).toLocaleString('en-MY');
   }
 
-  relativeTime(timestamp: number): string {
-    const diff = Date.now() - timestamp;
-    const mins  = Math.floor(diff / 60000);
-    const hours = Math.floor(diff / 3600000);
-    const days  = Math.floor(diff / 86400000);
-    if (mins < 1)   return 'Just now';
-    if (mins < 60)  return `${mins}m ago`;
-    if (hours < 24) return `${hours}h ago`;
-    if (days < 7)   return `${days}d ago`;
-    return new Date(timestamp).toLocaleDateString('en-MY', { day: 'numeric', month: 'short', year: 'numeric' });
+  /** CSS class suffix used by the existing styles. */
+  type(doc: ContentDoc): string {
+    return ({ projects: 'project', services: 'service', team: 'team', certificates: 'certificate', home: 'home' })[doc];
   }
 
-  fullTime(timestamp: number): string {
-    return new Date(timestamp).toLocaleString('en-MY');
-  }
-
-  typeIcon(type: ActivityLog['type']): string {
-    const icons: Record<ActivityLog['type'], string> = {
-      project:     '◈',
-      service:     '★',
-      team:        '▲',
-      certificate: '✦',
-      home:        '⌂'
-    };
-    return icons[type];
+  typeIcon(doc: ContentDoc): string {
+    return ({ projects: '◈', services: '★', team: '▲', certificates: '✦', home: '⌂' })[doc];
   }
 }

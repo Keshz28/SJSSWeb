@@ -63,3 +63,7 @@
 .confirm-actions { display: flex; gap: 10px; justify-content: center; }
 .btn-danger { background: var(--adm-danger); color: #fff; border: none; padding: 9px 22px; border-radius: 6px; font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: background 0.15s; }
 .btn-danger:hover { background: var(--adm-danger); }
+
+/* Keep the header and Save button on screen on short screens; only the form scrolls. */
+.modal { max-height: calc(100dvh - 40px); display: flex; flex-direction: column; }
+.modal-body { overflow-y: auto; min-height: 0; }

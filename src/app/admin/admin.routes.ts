@@ -9,9 +9,12 @@ import { AdminServicesManagementComponent } from './services-mgmt/admin-services
 import { AdminTeamComponent } from './team/admin-team';
 import { AdminCertificatesComponent } from './certificates/admin-certificates';
 import { AdminActivityComponent } from './activity/admin-activity';
+import { AdminBookingsComponent } from './bookings/admin-bookings';
 
 export const adminRoutes: Routes = [
   { path: 'login', component: AdminLoginComponent },
+  { path: 'confirm', component: AdminLoginComponent, data: { mode: 'confirm' } },
+  { path: 'reset', component: AdminLoginComponent, data: { mode: 'reset' } },
   {
     path: '',
     component: AdminLayoutComponent,
@@ -19,6 +22,7 @@ export const adminRoutes: Routes = [
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'dashboard',    component: AdminDashboardComponent },
+      { path: 'bookings',     component: AdminBookingsComponent },
       { path: 'home',         component: AdminHomeComponent },
       { path: 'projects',     component: AdminProjectsComponent },
       { path: 'services',     component: AdminServicesManagementComponent },

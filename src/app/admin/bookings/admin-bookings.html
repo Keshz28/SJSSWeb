@@ -1,0 +1,56 @@
+<div class="admin-page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Bookings &amp; enquiries</h1>
+      <p class="page-desc">Site-visit bookings and quote requests from the website{{ newCount() ? ' · ' + newCount() + ' new' : '' }}</p>
+    </div>
+    <div class="filter" role="group" aria-label="Show">
+      <button type="button" [class.on]="filter() === 'open'" (click)="filter.set('open')">Open</button>
+      <button type="button" [class.on]="filter() === 'all'" (click)="filter.set('all')">All</button>
+    </div>
+  </div>
+
+  @if (error()) { <div class="error" role="alert">{{ error() }}</div> }
+
+  @if (loading()) {
+    <p class="page-desc">Loading…</p>
+  } @else if (shown().length === 0) {
+    <div class="empty">
+      <p class="empty-title">Nothing here yet</p>
+      <p class="empty-sub">When someone books a site visit or asks for a quote on the website, it shows up here.</p>
+    </div>
+  } @else {
+    <div class="list">
+      @for (e of shown(); track e.id) {
+        <article class="card" [class]="'st-' + e.status">
+          <header>
+            <span class="kind">{{ e.kind === 'booking' ? 'Site visit' : 'Quote request' }}</span>
+            <time [title]="e.created_at">{{ relativeTime(e.created_at) }}</time>
+          </header>
+          <h2>{{ e.name }}</h2>
+          <dl>
+            @if (visit(e)) { <dt>Visit</dt><dd>{{ visit(e) }}</dd> }
+            @if (e.area) { <dt>Area</dt><dd>{{ e.area }}</dd> }
+            @if (e.property_type) { <dt>Property</dt><dd>{{ e.property_type }}</dd> }
+            @if (e.work.length) { <dt>Work</dt><dd>{{ e.work.join(', ') }}</dd> }
+            @if (e.phone) { <dt>Phone</dt><dd>{{ e.phone }}</dd> }
+            @if (e.notes) { <dt>Notes</dt><dd class="notes">{{ e.notes }}</dd> }
+            <dt>Language</dt><dd>{{ e.lang === 'ms' ? 'Bahasa Malaysia' : 'English' }}</dd>
+          </dl>
+          <footer>
+            <label>
+              Status
+              <select (change)="setStatus(e, $any($event.target).value)">
+                @for (s of statuses; track s) { <option [value]="s" [selected]="s === e.status">{{ s }}</option> }
+              </select>
+            </label>
+            @if (whatsapp(e); as link) {
+              <a [href]="link" target="_blank" rel="noopener">WhatsApp {{ e.name.split(' ')[0] }}</a>
+            }
+            @if (e.updated_by) { <small>last changed by {{ e.updated_by }}</small> }
+          </footer>
+        </article>
+      }
+    </div>
+  }
+</div>

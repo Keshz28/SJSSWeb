@@ -1,9 +1,5 @@
 import { Injectable, PLATFORM_ID, inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-// Loaded on demand, like the Firestore SDK — the public site must not pay for
-// the storage bundle just to look at a photo.
-import type { FirebaseStorage } from 'firebase/storage';
-import { firebaseConfig } from './firebase.config';
 
 export type ProgressFn = (percent: number) => void;
 
@@ -15,54 +11,25 @@ const JPEG_QUALITY = 0.82;
 export const LARGE_FILE_WARN_BYTES = 50 * 1024 * 1024;
 
 /**
- * The SDK retries a failing upload for ten minutes by default, which makes a
- * bucket that does not exist look exactly like a slow connection. Failing in
- * twenty seconds turns a mystery into an error message.
- */
-const MAX_RETRY_MS = 20_000;
-
-/**
- * Uploads admin media to Firebase Storage and hands back a public URL that
- * goes straight into Firestore.
+ * Uploads admin media to Vercel Blob and hands back a public URL that goes
+ * straight into the content.
  *
- * This is what makes the admin panel self-service: before it existed, every
- * image field was a path into `src/assets`, so adding a photo meant a code
- * change and a redeploy. Uploaded files need neither.
+ * The file goes directly from the browser to Blob storage; /api/admin/upload only
+ * checks the admin's session and issues a short-lived upload token, so large
+ * videos never pass through (or exceed the size limit of) a server function.
  */
 @Injectable({ providedIn: 'root' })
 export class UploadService {
   private platformId = inject(PLATFORM_ID);
-  private _storage: FirebaseStorage | null = null;
 
   get isConfigured(): boolean {
-    return isPlatformBrowser(this.platformId) && !firebaseConfig.apiKey.startsWith('PASTE_');
-  }
-
-  private async storageApi() {
-    const [appMod, storageMod] = await Promise.all([
-      import('firebase/app'),
-      import('firebase/storage'),
-    ]);
-
-    if (!this._storage) {
-      const app = appMod.getApps().length > 0 ? appMod.getApps()[0] : appMod.initializeApp(firebaseConfig);
-      this._storage = storageMod.getStorage(app);
-      this._storage.maxUploadRetryTime = MAX_RETRY_MS;
-      this._storage.maxOperationRetryTime = MAX_RETRY_MS;
-    }
-
-    return {
-      storage: this._storage,
-      ref: storageMod.ref,
-      uploadBytesResumable: storageMod.uploadBytesResumable,
-      getDownloadURL: storageMod.getDownloadURL,
-    };
+    return isPlatformBrowser(this.platformId);
   }
 
   /**
-   * Uploads a file and resolves with its public download URL.
+   * Uploads a file and resolves with its public URL.
    *
-   * Images are downscaled and recompressed first — originals straight off a
+   * Images are downscaled and recompressed first: originals straight off a
    * phone are several megabytes each, which would make the public gallery
    * unusable on mobile data.
    */
@@ -71,40 +38,40 @@ export class UploadService {
     folder: string,
     options: { onProgress?: ProgressFn; signal?: AbortSignal } = {}
   ): Promise<string> {
-    if (!this.isConfigured) {
-      throw new Error('Firebase is not configured, so uploads are unavailable.');
-    }
+    if (!this.isConfigured) throw new Error('Uploads are only available in the browser.');
 
     const { onProgress, signal } = options;
     if (signal?.aborted) throw new Error('Upload cancelled.');
 
     const payload = file.type.startsWith('image/') ? await shrinkImage(file) : file;
-    const { storage, ref, uploadBytesResumable, getDownloadURL } = await this.storageApi();
-    const path = `uploads/${folder}/${Date.now()}-${safeName(file.name, payload.type)}`;
-    const task = uploadBytesResumable(ref(storage, path), payload, { contentType: payload.type });
+    // Loaded on demand so the public site never downloads the upload client.
+    const { upload } = await import('@vercel/blob/client');
+    const safeFolder = folder.toLowerCase().replace(/[^a-z-]+/g, '-') || 'misc';
+    const blob = await uploadOrExplain(() => upload(`uploads/${safeFolder}/${safeName(file.name, payload.type)}`, payload, {
+      access: 'public',
+      handleUploadUrl: '/api/admin/upload',
+      contentType: payload.type,
+      multipart: payload.size > 20 * 1024 * 1024,
+      abortSignal: signal,
+      onUploadProgress: ({ percentage }) => onProgress?.(Math.round(percentage)),
+    }));
+    return blob.url;
+  }
+}
 
-    return new Promise<string>((resolve, reject) => {
-      const cancel = () => task.cancel();
-      signal?.addEventListener('abort', cancel, { once: true });
-      const done = () => signal?.removeEventListener('abort', cancel);
-
-      task.on(
-        'state_changed',
-        (snapshot) => {
-          const percent = snapshot.totalBytes > 0
-            ? Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100)
-            : 0;
-          onProgress?.(percent);
-        },
-        (error) => { done(); reject(error); },
-        () => {
-          getDownloadURL(task.snapshot.ref).then(
-            (url) => { done(); resolve(url); },
-            (error) => { done(); reject(error); }
-          );
-        }
-      );
-    });
+/** Swaps the upload library's technical errors for ones staff can act on. */
+async function uploadOrExplain<T>(run: () => Promise<T>): Promise<T> {
+  try {
+    return await run();
+  } catch (e) {
+    const message = (e as Error)?.message ?? '';
+    if (/client token/i.test(message))
+      throw new Error('The upload could not start. Your sign-in may have expired (refresh the page), or uploads are not set up yet.');
+    if (/content type|not allowed/i.test(message))
+      throw new Error('This kind of file cannot be uploaded. Use a JPG, PNG, WebP or GIF photo, or an MP4, MOV or WebM video.');
+    if (/too large|maximum size/i.test(message))
+      throw new Error('This file is too large (the limit is 200 MB). Shorten or compress the video first.');
+    throw e;
   }
 }
 
