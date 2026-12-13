@@ -1,0 +1,55 @@
+<div class="journey" [style.--progress]="(active() + 1) / stages.length">
+  <!-- Sticky photo panel (desktop only) -->
+  <div class="stage-panel" aria-hidden="true">
+    <div class="frame">
+      @for (s of stages; track s.title; let i = $index) {
+        <div class="scene" [class.on]="active() === i">
+          @if (s.plan) {
+            <svg class="plan" viewBox="0 0 400 500" [class.draw]="active() === i">
+              <rect x="40" y="40" width="320" height="420" />
+              <path d="M40 180H210V40M210 180H360M150 180V300H40M150 300H360M260 300V460M40 380H150V460" />
+              <path class="dim" d="M40 20H360M20 40V460" />
+              <text x="200" y="14">20' 0"</text>
+              <text x="96" y="114">BED</text><text x="262" y="114">BED</text>
+              <text x="70" y="246">KITCHEN</text><text x="230" y="246">DINING</text>
+              <text x="170" y="390">LIVING</text><text x="60" y="425">PORCH</text>
+            </svg>
+          } @else {
+            <img class="main" [src]="s.images[0]" alt="" loading="lazy" decoding="async">
+            @if (s.images[1]) { <img class="inset" [src]="s.images[1]" alt="" loading="lazy" decoding="async"> }
+          }
+        </div>
+      }
+      <span class="counter sj-mono">{{ pad(active()) }} / {{ pad(stages.length - 1) }}</span>
+    </div>
+  </div>
+
+  <!-- The story -->
+  <ol class="steps">
+    <span class="rail" aria-hidden="true"><span class="fill"></span></span>
+    @for (s of stages; track s.title; let i = $index) {
+      <li class="step" [attr.data-i]="i" [class.on]="active() === i">
+        <span class="num sj-mono">{{ pad(i) }} · {{ s.tag }}</span>
+        <h3 class="sj-display">{{ s.title }}</h3>
+        <p>{{ s.text }}</p>
+        <!-- Inline photos (phones only) -->
+        <div class="inline">
+          @if (s.plan) {
+            <svg class="plan draw" viewBox="0 0 400 500" aria-hidden="true">
+              <rect x="40" y="40" width="320" height="420" />
+              <path d="M40 180H210V40M210 180H360M150 180V300H40M150 300H360M260 300V460M40 380H150V460" />
+            </svg>
+          } @else {
+            @for (src of s.images.slice(0, 2); track src) {
+              <img [src]="src" [alt]="s.title" loading="lazy" decoding="async">
+            }
+          }
+        </div>
+      </li>
+    }
+    <li class="step end" [attr.data-i]="stages.length - 1">
+      <a class="sj-btn sj-btn--gold" [href]="cta" target="_blank" rel="noopener"><span>Start yours: free site visit</span></a>
+      <p class="note sj-mono">Photos and frames from our own Sari Alamanda site videos.</p>
+    </li>
+  </ol>
+</div>

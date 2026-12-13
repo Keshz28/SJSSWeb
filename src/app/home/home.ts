@@ -19,6 +19,7 @@ import { DataService, DEFAULT_HOME, Project, REVIEWS_PER_VIEW, Service } from '.
 import { toSlug } from '../shared/slug';
 import { isRealPhoto, photosFirst } from '../shared/project-media';
 import { SpecCoverComponent } from '../shared/spec-cover/spec-cover';
+import { JourneyComponent } from './journey/journey';
 import { BUSINESS } from '../shared/site.config';
 import { loadMotion, prefersReducedMotion } from '../shared/motion';
 import { BlueprintComponent } from './blueprint/blueprint';
@@ -57,7 +58,7 @@ const TAGLINES: Record<number, string> = {
   imports: [
     RouterLink, RevealDirective, CountUpDirective, ImgFallbackDirective,
     NavbarComponent, FooterComponent, WhatsappFabComponent,
-    BlueprintComponent, HouseTourComponent, ProjectMapComponent, SpecCoverComponent,
+    BlueprintComponent, HouseTourComponent, ProjectMapComponent, SpecCoverComponent, JourneyComponent,
   ],
   templateUrl: './home.html',
   styleUrl: './home.css',

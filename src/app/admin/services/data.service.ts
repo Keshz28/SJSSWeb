@@ -1,4 +1,4 @@
-import { withSitePhotos } from '../../shared/project-media';
+import { withSitePhotos, withoutWithdrawn } from '../../shared/project-media';
 import { Injectable, PLATFORM_ID, afterNextRender, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 // Firestore is imported dynamically (see `fsApi`) so the SDK stays out of the
@@ -280,7 +280,7 @@ export class DataService {
    * local/remote storage after hydration.
    */
   readonly projects     = signal<Project[]>(DEFAULT_PROJECTS.map(withSitePhotos));
-  readonly services     = signal<Service[]>(DEFAULT_SERVICES);
+  readonly services     = signal<Service[]>(DEFAULT_SERVICES.map(withoutWithdrawn));
   readonly team         = signal<TeamMember[]>(DEFAULT_TEAM);
   readonly certificates = signal<Certificate[]>(DEFAULT_CERTIFICATES);
   readonly home         = signal<HomeContent>(DEFAULT_HOME);
@@ -481,9 +481,9 @@ export class DataService {
   getServices(): Service[] {
     const { items, changed } = this.repair(this.localLoad(LS_SERVICES, DEFAULT_SERVICES));
     if (changed) this.saveServices(items);
-    return items;
+    return items.map(withoutWithdrawn);
   }
-  saveServices(services: Service[]): void { this.localSave(LS_SERVICES, services); this.services.set(services); this.firestoreSave('services', services); }
+  saveServices(services: Service[]): void { this.localSave(LS_SERVICES, services); this.services.set(services.map(withoutWithdrawn)); this.firestoreSave('services', services); }
 
   addService(service: Omit<Service, 'id'>): void {
     const list = this.getServices();

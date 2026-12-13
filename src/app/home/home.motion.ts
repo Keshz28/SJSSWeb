@@ -135,7 +135,7 @@ export function initHomeMotion(host: HTMLElement, m: Motion, hooks: HomeMotionHo
       const xTo = gsap.quickTo(float, 'left', { duration: 0.5, ease: 'power3' });
       const yTo = gsap.quickTo(float, 'top', { duration: 0.5, ease: 'power3' });
       qa<HTMLAnchorElement>('.svc-list a').forEach((a) => {
-        listen(a, 'mouseenter', () => { img.src = a.dataset['img'] ?? ''; float.classList.add('on'); });
+        listen(a, 'mouseenter', () => { const src = a.dataset['img'] ?? ''; if (!src) return; img.src = src; float.classList.add('on'); });
         listen(a, 'mouseleave', () => float.classList.remove('on'));
       });
       listen(window, 'mousemove', ((e: MouseEvent) => { xTo(e.clientX + 180); yTo(e.clientY); }) as EventListener);
