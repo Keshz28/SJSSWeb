@@ -1,3 +1,4 @@
+import { BookingService } from '../booking/booking.service';
 import {
   Component,
   DOCUMENT,
@@ -29,6 +30,7 @@ import { BUSINESS } from '../site.config';
 export class NavbarComponent {
   private router = inject(Router);
   private doc = inject(DOCUMENT);
+  readonly booking = inject(BookingService);
 
   /** Home lets the hero show through until the user scrolls; inner pages don't. */
   readonly overlayHero = input(false);

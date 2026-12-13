@@ -48,7 +48,7 @@
       </li>
     }
     <li class="step end" [attr.data-i]="stages.length - 1">
-      <a class="sj-btn sj-btn--gold" [href]="cta" target="_blank" rel="noopener"><span>Start yours: free site visit</span></a>
+      <a class="sj-btn sj-btn--gold" [href]="cta" target="_blank" rel="noopener" (click)="booking.open('Renovation', $event)"><span>Start yours: book a free site visit</span></a>
       <p class="note sj-mono">Photos and frames from our own Sari Alamanda site videos.</p>
     </li>
   </ol>

@@ -31,7 +31,7 @@
           <a class="btn-primary" [href]="quoteLink()" target="_blank" rel="noopener">
             <app-icon name="message-circle" [size]="18" /> Get a free quote
           </a>
-          <a class="btn-secondary" routerLink="/projects">See our work</a>
+          <button type="button" class="btn-secondary" (click)="booking.open(item.title)">Book a site visit</button>
         </div>
       </div>
     </div>

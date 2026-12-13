@@ -233,11 +233,12 @@
     <div class="cta-inner">
       <h2 class="sj-display mega">Let's build<br>something.</h2>
       <div class="cta-row">
-        <a class="sj-btn sj-btn--xl cta-primary" [href]="whatsapp" target="_blank" rel="noopener"><span>WhatsApp +60 19-377 7755</span></a>
+        <a class="sj-btn sj-btn--xl cta-primary" [href]="whatsapp" target="_blank" rel="noopener" (click)="booking.open(null, $event)"><span>Book a free site visit</span></a>
+        <a class="sj-btn sj-btn--xl cta-ghost" [href]="whatsapp" target="_blank" rel="noopener"><span>WhatsApp us</span></a>
         <a class="sj-btn sj-btn--xl cta-ghost" href="tel:+60193777755"><span>Call us</span></a>
         <a class="sj-btn sj-btn--xl cta-ghost" routerLink="/contact"><span>Contact page</span></a>
       </div>
-      <p class="sj-mono cta-note">Free site visit · Quote within 48 hours · Mon–Sat</p>
+      <p class="sj-mono cta-note">Site visits Mon–Sat, 9am–6pm · Quote within 48 hours</p>
     </div>
   </section>
 </main>

@@ -1,3 +1,4 @@
+import { BookingService } from '../../shared/booking/booking.service';
 import { Component, computed, effect, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -33,6 +34,7 @@ import { BUSINESS } from '../../shared/site.config';
   styleUrl: './service-detail.css',
 })
 export class ServiceDetailComponent {
+  readonly booking = inject(BookingService);
   private route = inject(ActivatedRoute);
   private data = inject(DataService);
   private seo = inject(SeoService);

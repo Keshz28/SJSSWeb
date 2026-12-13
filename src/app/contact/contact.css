@@ -651,3 +651,9 @@ a.info-item:hover .info-icon-wrap {
   .area-inner { gap: 34px; }
   .area-list { grid-template-columns: repeat(2, 1fr); }
 }
+
+.hours-book {
+  margin-left: auto; padding: 10px 14px; border: 0; cursor: pointer;
+  background: var(--gold); color: var(--on-gold); font: 700 12px var(--font-mono); text-transform: uppercase; letter-spacing: .04em;
+}
+.hours-book:hover { filter: brightness(1.05); }

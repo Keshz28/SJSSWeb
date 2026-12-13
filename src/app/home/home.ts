@@ -20,6 +20,7 @@ import { toSlug } from '../shared/slug';
 import { isRealPhoto, photosFirst } from '../shared/project-media';
 import { SpecCoverComponent } from '../shared/spec-cover/spec-cover';
 import { JourneyComponent } from './journey/journey';
+import { BookingService } from '../shared/booking/booking.service';
 import { BUSINESS } from '../shared/site.config';
 import { loadMotion, prefersReducedMotion } from '../shared/motion';
 import { BlueprintComponent } from './blueprint/blueprint';
@@ -72,6 +73,7 @@ export class HomeComponent {
 
   readonly toSlug = toSlug;
   readonly isRealPhoto = isRealPhoto;
+  readonly booking = inject(BookingService);
   readonly whatsapp = BUSINESS.whatsapp;
 
   readonly services = this.data.services;

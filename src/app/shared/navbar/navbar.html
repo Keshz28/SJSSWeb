@@ -24,14 +24,14 @@
       <a routerLink="/projects" routerLinkActive="active"><span class="idx">03</span>Projects</a>
       <a routerLink="/about" routerLinkActive="active"><span class="idx">04</span>About</a>
       <a routerLink="/contact" routerLinkActive="active"><span class="idx">05</span>Contact</a>
-      <a class="sj-btn sj-btn--gold menu-cta" [href]="whatsapp" target="_blank" rel="noopener">
+      <a class="sj-btn sj-btn--gold menu-cta" [href]="whatsapp" target="_blank" rel="noopener" (click)="closeMenu(); booking.open(null, $event)">
         <span>Free site visit</span>
       </a>
     </div>
 
     <div class="nav-actions">
       <app-theme-toggle />
-      <a class="sj-btn sj-btn--gold desk-cta" [href]="whatsapp" target="_blank" rel="noopener">
+      <a class="sj-btn sj-btn--gold desk-cta" [href]="whatsapp" target="_blank" rel="noopener" (click)="booking.open(null, $event)">
         <span>Free site visit</span>
       </a>
       <button

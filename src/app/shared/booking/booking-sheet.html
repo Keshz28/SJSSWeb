@@ -1,0 +1,94 @@
+@if (booking.isOpen()) {
+<div class="backdrop" (click)="close()"></div>
+<aside class="sheet" appModal (dismiss)="close()" aria-labelledby="bk-title" data-lenis-prevent>
+  <header class="head">
+    <div>
+      <p class="eyebrow">Free · No obligation</p>
+      <h2 id="bk-title">Book a site visit</h2>
+    </div>
+    <button type="button" class="x" (click)="close()" aria-label="Close">✕</button>
+  </header>
+
+  @if (sentLink(); as link) {
+    <div class="done" role="status">
+      <span class="tick" aria-hidden="true">✓</span>
+      <h3>Your booking is ready</h3>
+      <p>WhatsApp should have opened with your booking written out. Press send, and we'll confirm the visit in the chat.</p>
+      <p class="sum">{{ dayLabel() }} · {{ slotLabel() }} · {{ area }}</p>
+      <a class="sj-btn sj-btn--gold" [href]="link" target="_blank" rel="noopener"><span>Open WhatsApp again</span></a>
+      <button type="button" class="link" (click)="reset()">Book another visit</button>
+    </div>
+  } @else {
+  <form class="body" (ngSubmit)="send()" novalidate>
+    <fieldset>
+      <legend><span class="n">1</span> Pick a day <span class="hint">Mon – Sat</span></legend>
+      <div class="days" [class.err]="tried() && !date()">
+        @for (d of days(); track d.iso) {
+          <button type="button" class="day" [attr.aria-pressed]="date() === d.iso" (click)="date.set(d.iso)"
+                  [attr.aria-label]="d.long">
+            <span class="dow">{{ d.dow }}</span><span class="dd">{{ d.day }}</span><span class="mon">{{ d.mon }}</span>
+          </button>
+        }
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend><span class="n">2</span> Pick a time</legend>
+      <div class="slots" [class.err]="tried() && !slot()">
+        @for (s of slots; track s.key) {
+          <button type="button" class="slot" [attr.aria-pressed]="slot() === s.key" (click)="slot.set(s.key)">
+            <b>{{ s.label }}</b><span>{{ s.time }}</span>
+          </button>
+        }
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend><span class="n">3</span> Where and what</legend>
+      <label class="field">
+        <span>Area / taman <i>*</i></span>
+        <input name="area" [(ngModel)]="area" list="bk-areas" placeholder="e.g. Sari Alamanda, Sungai Choh" autocomplete="address-level2"
+               [class.bad]="tried() && !area.trim()">
+        <datalist id="bk-areas">@for (a of areas; track a) {<option [value]="a"></option>}</datalist>
+      </label>
+      <p class="sub">Property</p>
+      <div class="chips">
+        @for (t of property; track t) {
+          <button type="button" [attr.aria-pressed]="type() === t" (click)="type.set(type() === t ? null : t)">{{ t }}</button>
+        }
+      </div>
+      <p class="sub">Work needed <span class="hint">pick any</span></p>
+      <div class="chips">
+        @for (w of services(); track w) {
+          <button type="button" [attr.aria-pressed]="work().includes(w)" (click)="toggleWork(w)">{{ w }}</button>
+        }
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend><span class="n">4</span> About you</legend>
+      <label class="field">
+        <span>Your name <i>*</i></span>
+        <input name="name" [(ngModel)]="name" autocomplete="name" placeholder="e.g. Raj" [class.bad]="tried() && !name.trim()">
+      </label>
+      <label class="field">
+        <span>Anything we should know?</span>
+        <textarea name="notes" [(ngModel)]="notes" rows="3" placeholder="e.g. kitchen and ceiling, keys with the guard"></textarea>
+      </label>
+    </fieldset>
+
+    <footer class="foot">
+      <p class="summary" aria-live="polite">
+        @if (dayLabel() || slotLabel()) {
+          <b>{{ dayLabel() ?? 'Pick a day' }}</b> · {{ slotLabel() ?? 'pick a time' }}
+        } @else { We'll confirm the exact time with you on WhatsApp. }
+      </p>
+      @if (tried() && missing().length) {
+        <p class="miss" role="alert">Please add {{ missing().join(', ') }}.</p>
+      }
+      <button type="submit" class="sj-btn sj-btn--gold send"><span>Send booking on WhatsApp</span></button>
+    </footer>
+  </form>
+  }
+</aside>
+}

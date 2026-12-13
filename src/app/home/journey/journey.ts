@@ -1,5 +1,6 @@
 import { Component, DestroyRef, ElementRef, afterNextRender, inject, signal } from '@angular/core';
 import { BUSINESS } from '../../shared/site.config';
+import { BookingService } from '../../shared/booking/booking.service';
 
 interface Stage { tag: string; title: string; text: string; images: string[]; plan?: boolean; }
 
@@ -43,6 +44,7 @@ export class JourneyComponent {
   private host = inject(ElementRef<HTMLElement>);
   private destroyRef = inject(DestroyRef);
 
+  readonly booking = inject(BookingService);
   readonly stages = STAGES;
   readonly active = signal(0);
   readonly cta = `${BUSINESS.whatsapp}?text=${encodeURIComponent('Hi SJ Sunrise! I saw the Sari Alamanda renovation on your website. Can I book a free site visit?')}`;

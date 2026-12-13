@@ -1,3 +1,4 @@
+import { BookingService } from '../shared/booking/booking.service';
 import { Component, inject, signal } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
@@ -17,6 +18,7 @@ import { WhatsappFabComponent } from '../shared/whatsapp-fab/whatsapp-fab';
   styleUrl: './contact.css'
 })
 export class ContactComponent {
+  readonly booking = inject(BookingService);
   private readonly whatsappNumber = '60193777755';
 
   readonly serviceAreas = SERVICE_AREAS;
