@@ -1,3 +1,5 @@
+import { TPipe } from '../i18n/t.pipe';
+import { LangToggleComponent } from '../i18n/lang-toggle';
 import { BookingService } from '../booking/booking.service';
 import {
   Component,
@@ -23,7 +25,7 @@ import { BUSINESS } from '../site.config';
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, ThemeToggleComponent],
+  imports: [TPipe, LangToggleComponent, RouterLink, RouterLinkActive, ThemeToggleComponent],
   templateUrl: './navbar.html',
   styleUrl: './navbar.css',
 })

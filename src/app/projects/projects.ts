@@ -1,3 +1,4 @@
+import { TPipe } from '../shared/i18n/t.pipe';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
@@ -19,7 +20,7 @@ type Filter = ProjectCategory | 'All';
 @Component({
   selector: 'app-projects',
   standalone: true,
-  imports: [
+  imports: [TPipe, 
     RouterLink,
     ImgFallbackDirective,
     IconComponent,

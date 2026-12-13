@@ -5,9 +5,9 @@
        src="/assets/Images/main/page-about-header.jpg"
        alt="Licensed contractor reviewing building plans alongside a safety helmet and measuring tools"
        fetchpriority="high" decoding="async" appImgFallback>
-  <span class="eyebrow">Who We Are</span>
-  <h1>Our Qualifications</h1>
-  <p>Fully registered and compliant. Select a company below to view official certifications or meet the team.</p>
+  <span class="eyebrow">{{ 'Who We Are' | t }}</span>
+  <h1>{{ 'Our Qualifications' | t }}</h1>
+  <p>{{ 'Fully registered and compliant. Select a company below to view official certifications or meet the team.' | t }}</p>
 </header>
 
 <div class="company-tabs">
@@ -21,7 +21,7 @@
   </button>
   <button class="tab-btn" [class.active]="activeTab() === 'Directory'" (click)="switchTab('Directory')">
     <span class="tab-icon"><app-icon name="users" [size]="20" /></span>
-    DIRECTORY
+    {{ 'DIRECTORY' | t }}
   </button>
 </div>
 
@@ -29,16 +29,16 @@
 <section class="about-grid">
   @for (item of currentList(); track item.id) {
   <div class="cert-card" appClickable (click)="openModal(item)"
-       [attr.aria-label]="'View document: ' + item.title">
+       [attr.aria-label]="('View document:' | t) + ' ' + (item.title | t)">
     <div class="image-wrapper">
-      <img [src]="item.thumb" alt="{{ item.title }}" loading="lazy" appImgFallback>
+      <img [src]="item.thumb" [alt]="item.title | t" loading="lazy" appImgFallback>
       <div class="cert-overlay">
-        <span>View Document</span>
+        <span>{{ 'View Document' | t }}</span>
       </div>
     </div>
     <div class="card-text">
-      <h3>{{ item.title }}</h3>
-      <span class="view-btn">VIEW →</span>
+      <h3>{{ item.title | t }}</h3>
+      <span class="view-btn">{{ 'VIEW →' | t }}</span>
     </div>
   </div>
   }
@@ -54,20 +54,20 @@
          aria-label="View SJ Sunrise Services team">
       <img src="/assets/Images/sjss_logo.png" alt="SJ Sunrise">
       <h3>SJ SUNRISE SERVICES</h3>
-      <span class="select-hint">View Team →</span>
+      <span class="select-hint">{{ 'View Team →' | t }}</span>
     </div>
     <div class="selection-card" appClickable (click)="switchDirectoryCompany('Sinar')"
          aria-label="View Sinar Jasa Trading team">
       <img src="/assets/Images/sinarjasa_logo.png" alt="Sinar Jasa">
       <h3>SINAR JASA TRADING</h3>
-      <span class="select-hint">View Team →</span>
+      <span class="select-hint">{{ 'View Team →' | t }}</span>
     </div>
   </div>
   }
 
   @if (directoryTab() !== '') {
   <div class="directory-container">
-    <button class="back-btn" (click)="directoryTab.set('')">← Back to Selection</button>
+    <button class="back-btn" (click)="directoryTab.set('')">{{ '← Back to Selection' | t }}</button>
 
     @for (person of directoryList(); track person.id) {
     <div class="directory-card">
@@ -76,7 +76,7 @@
       </div>
       <div class="dir-info">
         <h3>{{ person.name }}</h3>
-        <span class="role">{{ person.role }}</span>
+        <span class="role">{{ person.role | t }}</span>
         <div class="contact-row">
           <p><app-icon name="phone" [size]="15" /> {{ person.phone }}</p>
           <p><app-icon name="mail" [size]="15" /> {{ person.email }}</p>
@@ -94,19 +94,19 @@
 <div class="modal-backdrop" (click)="closeModal()">
   <div class="modal-content" appModal (dismiss)="closeModal()"
        [attr.aria-label]="selectedCert.title" (click)="$event.stopPropagation()">
-    <button class="close-btn" (click)="closeModal()" aria-label="Close dialog"><app-icon name="close" [size]="20" /></button>
+    <button class="close-btn" (click)="closeModal()" [attr.aria-label]="'Close dialog' | t"><app-icon name="close" [size]="20" /></button>
     <div class="media-container">
-      <button class="nav-arrow left" (click)="prevSlide()" aria-label="Previous item"><app-icon name="chevron-left" [size]="22" /></button>
+      <button class="nav-arrow left" (click)="prevSlide()" [attr.aria-label]="'Previous item' | t"><app-icon name="chevron-left" [size]="22" /></button>
       <img [src]="selectedCert.gallery[currentSlideIndex].url" class="modal-media"
            alt="{{ selectedCert.title }}" appImgFallback>
-      <button class="nav-arrow right" (click)="nextSlide()" aria-label="Next item"><app-icon name="chevron-right" [size]="22" /></button>
+      <button class="nav-arrow right" (click)="nextSlide()" [attr.aria-label]="'Next item' | t"><app-icon name="chevron-right" [size]="22" /></button>
     </div>
     <div class="modal-details">
       <div class="modal-info">
-        <h2>{{ selectedCert.title }}</h2>
-        <p>{{ selectedCert.description }}</p>
+        <h2>{{ selectedCert.title | t }}</h2>
+        <p>{{ selectedCert.description | t }}</p>
       </div>
-      <span class="slide-counter">Page {{ currentSlideIndex + 1 }} of {{ selectedCert.gallery.length }}</span>
+      <span class="slide-counter">{{ 'Page {n} of {total}' | t: { n: currentSlideIndex + 1, total: selectedCert.gallery.length } }}</span>
     </div>
   </div>
 </div>

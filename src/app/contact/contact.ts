@@ -1,3 +1,5 @@
+import { LangService } from '../shared/i18n/lang.service';
+import { TPipe } from '../shared/i18n/t.pipe';
 import { BookingService } from '../shared/booking/booking.service';
 import { Component, inject, signal } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
@@ -13,11 +15,12 @@ import { WhatsappFabComponent } from '../shared/whatsapp-fab/whatsapp-fab';
 @Component({
   selector: 'app-contact',
   standalone: true,
-  imports: [FormsModule, RevealDirective, ImgFallbackDirective, IconComponent, NavbarComponent, FooterComponent, WhatsappFabComponent],
+  imports: [TPipe, FormsModule, RevealDirective, ImgFallbackDirective, IconComponent, NavbarComponent, FooterComponent, WhatsappFabComponent],
   templateUrl: './contact.html',
   styleUrl: './contact.css'
 })
 export class ContactComponent {
+  private i18n = inject(LangService);
   readonly booking = inject(BookingService);
   private readonly whatsappNumber = '60193777755';
 
@@ -84,15 +87,15 @@ export class ContactComponent {
     if (!this.isValid) return;
 
     const lines = [
-      `Hi SJ Sunrise Services! I'd like to request a quote.`,
+      this.i18n.t("Hi SJ Sunrise Services! I'd like to request a quote."),
       ``,
-      `*Name:* ${this.form.name.trim()}`,
-      `*Phone:* ${this.form.phone.trim()}`,
-      `*Service:* ${this.form.service || 'Not specified'}`,
+      `*${this.i18n.t('Name')}:* ${this.form.name.trim()}`,
+      `*${this.i18n.t('Phone')}:* ${this.form.phone.trim()}`,
+      `*${this.i18n.t('Service')}:* ${this.i18n.t(this.form.service || 'Not specified')}`,
     ];
 
     if (this.form.message.trim()) {
-      lines.push(`*Details:* ${this.form.message.trim()}`);
+      lines.push(`*${this.i18n.t('Details')}:* ${this.form.message.trim()}`);
     }
 
     const text = encodeURIComponent(lines.join('\n'));

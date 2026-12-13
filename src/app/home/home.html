@@ -10,25 +10,25 @@
     <div class="hero-grid" aria-hidden="true"></div>
     <div class="hero-inner">
       <div class="hero-copy">
-        <p class="sj-eyebrow"><span class="dot"></span> SSM &amp; CIDB registered · Klang Valley</p>
-        <h1 class="sj-display hero-title" aria-label="We build better spaces.">
-          <span class="line"><span class="split">We build</span></span>
-          <span class="line"><span class="split sj-outline">better</span></span>
-          <span class="line"><span class="split sj-gold">spaces.</span></span>
+        <p class="sj-eyebrow"><span class="dot"></span> {{ 'SSM & CIDB registered · Klang Valley' | t }}</p>
+        <h1 class="sj-display hero-title" [attr.aria-label]="'We build better spaces.' | t">
+          <span class="line"><span class="split">{{ 'We build' | t }}</span></span>
+          <span class="line"><span class="split sj-outline">{{ 'better' | t }}</span></span>
+          <span class="line"><span class="split sj-gold">{{ 'spaces.' | t }}</span></span>
         </h1>
         <div class="hero-swap">
-          <p class="hero-sub swap-a">Every project starts as a drawing. Scroll, and watch one of ours come to life.</p>
-          <p class="hero-sub swap-b sj-mono">FROM PLAN → TO REALITY. <a href="#tour" (click)="jump($event, 'tour')">Now walk through it ↓</a></p>
+          <p class="hero-sub swap-a">{{ 'Every project starts as a drawing. Scroll, and watch one of ours come to life.' | t }}</p>
+          <p class="hero-sub swap-b sj-mono">{{ 'FROM PLAN → TO REALITY.' | t }} <a href="#tour" (click)="jump($event, 'tour')">{{ 'Now walk through it ↓' | t }}</a></p>
         </div>
         <div class="hero-cta">
-          <a class="sj-btn sj-btn--gold" href="#tour" (click)="jump($event, 'tour')"><span>Step inside a home</span></a>
-          <a class="sj-btn sj-btn--ghost" [href]="whatsapp" target="_blank" rel="noopener"><span>WhatsApp us</span></a>
+          <a class="sj-btn sj-btn--gold" href="#tour" (click)="jump($event, 'tour')"><span>{{ 'Step inside a home' | t }}</span></a>
+          <a class="sj-btn sj-btn--ghost" [href]="whatsapp" target="_blank" rel="noopener"><span>{{ 'WhatsApp us' | t }}</span></a>
         </div>
       </div>
       <app-blueprint aria-label="Floor plan of Vincent House, drawing JR0080, rising into 3D" role="img" />
     </div>
     <div class="readout sj-mono" aria-hidden="true"></div>
-    <div class="scroll-cue sj-mono" aria-hidden="true">SCROLL TO BUILD <i></i></div>
+    <div class="scroll-cue sj-mono" aria-hidden="true">{{ 'SCROLL TO BUILD' | t }} <i></i></div>
   </section>
 
   <!-- ============ MARQUEE ============ -->
@@ -38,7 +38,7 @@
       <div class="marquee-track sj-display">
         @for (pass of [0, 1]; track pass) {
           @for (s of services(); track s.id) {
-            <span [attr.aria-hidden]="pass === 1 ? 'true' : null">{{ s.title }}</span><i aria-hidden="true">✦</i>
+            <span [attr.aria-hidden]="pass === 1 ? 'true' : null">{{ s.title | t }}</span><i aria-hidden="true">✦</i>
           }
         }
       </div>
@@ -48,25 +48,25 @@
 
   <!-- ============ STATS ============ -->
   <section class="stats" aria-label="In numbers">
-    <div class="stat" appReveal="up" [revealDelay]="0"><b class="sj-display" [appCountUp]="10" suffix="+"></b><span class="sj-mono">Years on site</span></div>
-    <div class="stat" appReveal="up" [revealDelay]="100"><b class="sj-display" [appCountUp]="200" suffix="+"></b><span class="sj-mono">Projects completed</span></div>
-    <div class="stat" appReveal="up" [revealDelay]="200"><b class="sj-display" [appCountUp]="30" suffix="+"></b><span class="sj-mono">Homes in Alamanda alone</span></div>
-    <div class="stat" appReveal="up" [revealDelay]="300"><b class="sj-display" [appCountUp]="services().length"></b><span class="sj-mono">Trades under one roof</span></div>
+    <div class="stat" appReveal="up" [revealDelay]="0"><b class="sj-display" [appCountUp]="10" suffix="+"></b><span class="sj-mono">{{ 'Years on site' | t }}</span></div>
+    <div class="stat" appReveal="up" [revealDelay]="100"><b class="sj-display" [appCountUp]="200" suffix="+"></b><span class="sj-mono">{{ 'Projects completed' | t }}</span></div>
+    <div class="stat" appReveal="up" [revealDelay]="200"><b class="sj-display" [appCountUp]="30" suffix="+"></b><span class="sj-mono">{{ 'Homes in Alamanda alone' | t }}</span></div>
+    <div class="stat" appReveal="up" [revealDelay]="300"><b class="sj-display" [appCountUp]="services().length"></b><span class="sj-mono">{{ 'Trades under one roof' | t }}</span></div>
   </section>
 
   <!-- ============ SERVICES ============ -->
   <section class="services" id="services">
     <div class="section-head">
-      <p class="sj-eyebrow">01 / What we do</p>
-      <h2 class="sj-display big" data-wipe>One call.<br>Every trade.</h2>
+      <p class="sj-eyebrow">{{ '01 / What we do' | t }}</p>
+      <h2 class="sj-display big" data-wipe>{{ 'One call.' | t }}<br>{{ 'Every trade.' | t }}</h2>
     </div>
     <ol class="svc-list">
       @for (s of services(); track s.id; let i = $index) {
         <li>
           <a [routerLink]="['/services', toSlug(s)]" [attr.data-img]="s.image">
             <span class="sj-mono n">{{ (i + 1).toString().padStart(2, '0') }}</span>
-            <span class="sj-display t">{{ s.title }}</span>
-            <span class="d">{{ tagline(s) }}</span>
+            <span class="sj-display t">{{ s.title | t }}</span>
+            <span class="d">{{ tagline(s) | t }}</span>
             <span class="arr" aria-hidden="true">↗</span>
           </a>
         </li>
@@ -78,9 +78,9 @@
   <!-- ============ 3D TOUR ============ -->
   <section class="tour" id="tour">
     <div class="section-head">
-      <p class="sj-eyebrow">02 / Walk through your future home</p>
-      <h2 class="sj-display big" data-wipe>Don't imagine it.<br><span class="sj-gold">Walk it.</span></h2>
-      <p class="lede">This is Vincent House (JR0080), built in 3D from the real drawing. Switch interior styles, walk it in first person, or take the 30-second tour. Dark mode turns the house to evening.</p>
+      <p class="sj-eyebrow">{{ '02 / Walk through your future home' | t }}</p>
+      <h2 class="sj-display big" data-wipe>{{ "Don't imagine it." | t }}<br><span class="sj-gold">{{ 'Walk it.' | t }}</span></h2>
+      <p class="lede">{{ 'This is Vincent House (JR0080), built in 3D from the real drawing. Switch interior styles, walk it in first person, or take the 30-second tour. Dark mode turns the house to evening.' | t }}</p>
     </div>
     <app-house-tour />
   </section>
@@ -90,18 +90,18 @@
   <section class="work">
     <div class="section-head head-row">
       <div>
-        <p class="sj-eyebrow">03 / Recent work</p>
-        <h2 class="sj-display big" data-wipe>Built, handed<br>over, <span class="sj-gold">lived in.</span></h2>
+        <p class="sj-eyebrow">{{ '03 / Recent work' | t }}</p>
+        <h2 class="sj-display big" data-wipe>{{ 'Built, handed' | t }}<br>{{ 'over,' | t }} <span class="sj-gold">{{ 'lived in.' | t }}</span></h2>
       </div>
-      <a routerLink="/projects" class="sj-btn sj-btn--ghost"><span>All projects</span></a>
+      <a routerLink="/projects" class="sj-btn sj-btn--ghost"><span>{{ 'All projects' | t }}</span></a>
     </div>
     <div class="work-grid" [class.is-pair]="featuredProjects().length === 2">
       @for (p of featuredProjects(); track p.id; let i = $index) {
         <a class="work-card" [routerLink]="['/projects', toSlug(p)]" appReveal="up" [revealDelay]="i * 120">
           <div class="work-img">@if (isRealPhoto(p.thumb)) {<img [src]="p.thumb" [alt]="p.title" loading="lazy" decoding="async" appImgFallback>} @else {<app-spec-cover [project]="p" />}</div>
           <div class="work-meta">
-            @if (p.category) { <span class="sj-mono cat">{{ p.category }}</span> }
-            <span class="sj-display title">{{ p.title }}</span>
+            @if (p.category) { <span class="sj-mono cat">{{ p.category | t }}</span> }
+            <span class="sj-display title">{{ p.title | t }}</span>
           </div>
         </a>
       }
@@ -114,8 +114,8 @@
   @let t = currentTransformation();
   <section class="ba" id="before-after">
     <div class="section-head">
-      <p class="sj-eyebrow">04 / Before → After</p>
-      <h2 class="sj-display big" data-wipe>Drag to see<br>the difference.</h2>
+      <p class="sj-eyebrow">{{ '04 / Before → After' | t }}</p>
+      <h2 class="sj-display big" data-wipe>{{ 'Drag to see' | t }}<br>{{ 'the difference.' | t }}</h2>
     </div>
     @if (transformations().length > 1) {
       <div class="ba-tabs" role="tablist" aria-label="Transformations">
@@ -128,12 +128,12 @@
     <div class="ba-stage" [style.--pos]="baPos() + '%'">
       <img class="ba-img" [src]="t.afterSrc" [alt]="t.caption + ' — after'" loading="lazy" appImgFallback>
       <div class="ba-before"><img class="ba-img" [src]="t.beforeSrc" [alt]="t.caption + ' — before'" loading="lazy" appImgFallback></div>
-      <span class="ba-tag is-before sj-mono">BEFORE</span><span class="ba-tag is-after sj-mono">AFTER</span>
+      <span class="ba-tag is-before sj-mono">{{ 'BEFORE' | t }}</span><span class="ba-tag is-after sj-mono">{{ 'AFTER' | t }}</span>
       <div class="ba-handle" aria-hidden="true"><span>⟷</span></div>
       <input class="ba-range" type="range" min="0" max="100" [value]="baPos()" (input)="onBa($event)"
-             aria-label="Before and after comparison: slide to reveal">
+             [attr.aria-label]="'Before and after comparison: slide to reveal' | t">
     </div>
-    <p class="ba-caption sj-mono">{{ t.caption }}</p>
+    <p class="ba-caption sj-mono">{{ t.caption | t }}</p>
     }
   </section>
   }
@@ -141,8 +141,8 @@
   <!-- ============ RENOVATION JOURNEY ============ -->
   <section class="journey-sec" id="journey">
     <div class="section-head">
-      <p class="sj-eyebrow">05 / One job, start to finish</p>
-      <h2 class="sj-display big" data-wipe>From bare unit<br>to <span class="sj-gold">home.</span></h2>
+      <p class="sj-eyebrow">{{ '05 / One job, start to finish' | t }}</p>
+      <h2 class="sj-display big" data-wipe>{{ 'From bare unit' | t }}<br>{{ 'to' | t }} <span class="sj-gold">{{ 'home.' | t }}</span></h2>
     </div>
     <app-journey />
   </section>
@@ -150,8 +150,8 @@
   <!-- ============ PROJECT MAP ============ -->
   <section class="map-sec" id="map">
     <div class="section-head">
-      <p class="sj-eyebrow">06 / Where we've built</p>
-      <h2 class="sj-display big" data-wipe>Neighbourhoods<br>we've <span class="sj-gold">rebuilt.</span></h2>
+      <p class="sj-eyebrow">{{ '06 / Where we\'ve built' | t }}</p>
+      <h2 class="sj-display big" data-wipe>{{ 'Neighbourhoods' | t }}<br>{{ "we've" | t }} <span class="sj-gold">{{ 'rebuilt.' | t }}</span></h2>
     </div>
     <app-project-map />
   </section>
@@ -160,15 +160,15 @@
   <section class="process" id="process">
     <div class="process-pin">
       <div class="section-head">
-        <p class="sj-eyebrow">07 / How we work</p>
-        <h2 class="sj-display big">Four steps.<br>Zero guesswork.</h2>
+        <p class="sj-eyebrow">{{ '07 / How we work' | t }}</p>
+        <h2 class="sj-display big">{{ 'Four steps.' | t }}<br>{{ 'Zero guesswork.' | t }}</h2>
       </div>
       <div class="ruler" aria-hidden="true"><div class="ruler-fill"></div></div>
       <div class="process-track">
-        <article class="step"><b class="sj-display num">01</b><h3 class="sj-display">Free consultation</h3><p>WhatsApp or call. We talk through your needs, budget and timeline, free and with no obligation.</p></article>
-        <article class="step"><b class="sj-display num">02</b><h3 class="sj-display">Site visit &amp; quote</h3><p>We measure, assess, and send a detailed, transparent quotation within 48 hours.</p></article>
-        <article class="step"><b class="sj-display num">03</b><h3 class="sj-display">We build</h3><p>Our certified team gets to work, with regular progress updates and a clean site every day.</p></article>
-        <article class="step"><b class="sj-display num">04</b><h3 class="sj-display">Handover</h3><p>A final walkthrough together. The job is done only when you say it's done.</p></article>
+        <article class="step"><b class="sj-display num">01</b><h3 class="sj-display">{{ 'Free consultation' | t }}</h3><p>{{ 'WhatsApp or call. We talk through your needs, budget and timeline, free and with no obligation.' | t }}</p></article>
+        <article class="step"><b class="sj-display num">02</b><h3 class="sj-display">{{ 'Site visit & quote' | t }}</h3><p>{{ 'We measure, assess, and send a detailed, transparent quotation within 48 hours.' | t }}</p></article>
+        <article class="step"><b class="sj-display num">03</b><h3 class="sj-display">{{ 'We build' | t }}</h3><p>{{ 'Our certified team gets to work, with regular progress updates and a clean site every day.' | t }}</p></article>
+        <article class="step"><b class="sj-display num">04</b><h3 class="sj-display">{{ 'Handover' | t }}</h3><p>{{ 'A final walkthrough together. The job is done only when you say it\'s done.' | t }}</p></article>
       </div>
     </div>
   </section>
@@ -177,8 +177,8 @@
   @if (testimonials().length > 0) {
   <section class="reviews">
     <div class="section-head">
-      <p class="sj-eyebrow">08 / Client reviews</p>
-      <h2 class="sj-display big" data-wipe>Word on<br>the <span class="sj-gold">street.</span></h2>
+      <p class="sj-eyebrow">{{ '08 / Client reviews' | t }}</p>
+      <h2 class="sj-display big" data-wipe>{{ 'Word on' | t }}<br>{{ 'the' | t }} <span class="sj-gold">{{ 'street.' | t }}</span></h2>
     </div>
     <!-- Once there are more reviews than fit in a row the track scrolls itself.
          Hover, focus or a manual swipe pauses it. -->
@@ -199,7 +199,7 @@
         <figure class="review">
           <span class="quote sj-display" aria-hidden="true">“</span>
           <div class="stars" role="img" [attr.aria-label]="'Rated ' + review.rating + ' out of 5 stars'">{{ stars(review.rating) }}</div>
-          <blockquote>{{ review.quote }}</blockquote>
+          <blockquote>{{ review.quote | t }}</blockquote>
           <figcaption>
             <strong class="sj-display">{{ review.name }}</strong>
             <span class="sj-mono">{{ review.location }}</span>
@@ -219,10 +219,10 @@
     </svg>
     <div class="altar-inner">
       <div appReveal="up">
-        <p class="sj-eyebrow">09 / Specialist craft</p>
-        <h2 class="sj-display big">Temple altars,<br><span class="gold-light">built with devotion.</span></h2>
-        <p class="lede">Few contractors take on sacred work. We do, with the care, proportion and detail it deserves.</p>
-        <a class="sj-btn sj-btn--gold" routerLink="/contact"><span>Discuss an altar</span></a>
+        <p class="sj-eyebrow">{{ '09 / Specialist craft' | t }}</p>
+        <h2 class="sj-display big">{{ 'Temple altars,' | t }}<br><span class="gold-light">{{ 'built with devotion.' | t }}</span></h2>
+        <p class="lede">{{ 'Few contractors take on sacred work. We do, with the care, proportion and detail it deserves.' | t }}</p>
+        <a class="sj-btn sj-btn--gold" routerLink="/contact"><span>{{ 'Discuss an altar' | t }}</span></a>
       </div>
     </div>
   </section>
@@ -231,14 +231,14 @@
   <section class="cta" id="contact">
     <div class="sj-hazard" aria-hidden="true"></div>
     <div class="cta-inner">
-      <h2 class="sj-display mega">Let's build<br>something.</h2>
+      <h2 class="sj-display mega">{{ "Let's build" | t }}<br>{{ 'something.' | t }}</h2>
       <div class="cta-row">
-        <a class="sj-btn sj-btn--xl cta-primary" [href]="whatsapp" target="_blank" rel="noopener" (click)="booking.open(null, $event)"><span>Book a free site visit</span></a>
-        <a class="sj-btn sj-btn--xl cta-ghost" [href]="whatsapp" target="_blank" rel="noopener"><span>WhatsApp us</span></a>
-        <a class="sj-btn sj-btn--xl cta-ghost" href="tel:+60193777755"><span>Call us</span></a>
-        <a class="sj-btn sj-btn--xl cta-ghost" routerLink="/contact"><span>Contact page</span></a>
+        <a class="sj-btn sj-btn--xl cta-primary" [href]="whatsapp" target="_blank" rel="noopener" (click)="booking.open(null, $event)"><span>{{ 'Book a free site visit' | t }}</span></a>
+        <a class="sj-btn sj-btn--xl cta-ghost" [href]="whatsapp" target="_blank" rel="noopener"><span>{{ 'WhatsApp us' | t }}</span></a>
+        <a class="sj-btn sj-btn--xl cta-ghost" href="tel:+60193777755"><span>{{ 'Call us' | t }}</span></a>
+        <a class="sj-btn sj-btn--xl cta-ghost" routerLink="/contact"><span>{{ 'Contact page' | t }}</span></a>
       </div>
-      <p class="sj-mono cta-note">Site visits Mon–Sat, 9am–6pm · Quote within 48 hours</p>
+      <p class="sj-mono cta-note">{{ 'Site visits Mon–Sat, 9am–6pm · Quote within 48 hours' | t }}</p>
     </div>
   </section>
 </main>

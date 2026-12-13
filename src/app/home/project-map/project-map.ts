@@ -1,3 +1,4 @@
+import { TPipe } from '../../shared/i18n/t.pipe';
 import { Component, DestroyRef, ElementRef, ViewEncapsulation, afterNextRender, inject, signal, viewChild } from '@angular/core';
 import type * as Leaflet from 'leaflet';
 import { PROJECT_AREAS } from '../../shared/site.config';
@@ -10,6 +11,7 @@ import { PROJECT_AREAS } from '../../shared/site.config';
 @Component({
   selector: 'app-project-map',
   standalone: true,
+  imports: [TPipe],
   encapsulation: ViewEncapsulation.None,
   templateUrl: './project-map.html',
   styleUrl: './project-map.css',

@@ -1,3 +1,4 @@
+import { TPipe } from '../shared/i18n/t.pipe';
 import {
   Component,
   DestroyRef,
@@ -56,7 +57,7 @@ const TAGLINES: Record<number, string> = {
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [
+  imports: [TPipe, 
     RouterLink, RevealDirective, CountUpDirective, ImgFallbackDirective,
     NavbarComponent, FooterComponent, WhatsappFabComponent,
     BlueprintComponent, HouseTourComponent, ProjectMapComponent, SpecCoverComponent, JourneyComponent,

@@ -1,3 +1,4 @@
+import { TPipe } from '../shared/i18n/t.pipe';
 import { Component, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DataService, Certificate } from '../admin/services/data.service';
@@ -14,7 +15,7 @@ type CompanyTab = 'SJ' | 'Sinar' | 'Directory';
 @Component({
   selector: 'app-about',
   standalone: true,
-  imports: [CommonModule, ImgFallbackDirective, IconComponent, ModalDirective, ClickableDirective, NavbarComponent, FooterComponent, WhatsappFabComponent],
+  imports: [TPipe, CommonModule, ImgFallbackDirective, IconComponent, ModalDirective, ClickableDirective, NavbarComponent, FooterComponent, WhatsappFabComponent],
   templateUrl: './about.html',
   styleUrl: './about.css'
 })

@@ -4,32 +4,32 @@
   <article id="main-content" tabindex="-1">
 
     <header class="detail-header">
-      <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a routerLink="/">Home</a>
+      <nav class="breadcrumb" [attr.aria-label]="'Breadcrumb' | t">
+        <a routerLink="/">{{ 'Home' | t }}</a>
         <span aria-hidden="true">/</span>
-        <a routerLink="/projects">Projects</a>
+        <a routerLink="/projects">{{ 'Projects' | t }}</a>
         <span aria-hidden="true">/</span>
-        <span aria-current="page">{{ item.title }}</span>
+        <span aria-current="page">{{ item.title | t }}</span>
       </nav>
 
       @if (item.category) {
-        <span class="detail-tag">{{ item.category }}</span>
+        <span class="detail-tag">{{ item.category | t }}</span>
       }
-      <h1>{{ item.title }}</h1>
-      <p class="detail-lede">{{ item.description }}</p>
+      <h1>{{ item.title | t }}</h1>
+      <p class="detail-lede">{{ item.description | t }}</p>
     </header>
 
-    <section class="detail-gallery" aria-label="Project gallery">
+    <section class="detail-gallery" [attr.aria-label]="'Project gallery' | t">
       <div class="gallery-stage"
            (keydown)="onGalleryKeydown($event)"
            (touchstart)="onTouchStart($event)"
            (touchend)="onTouchEnd($event)"
            tabindex="0"
            role="group"
-           aria-label="Use the left and right arrow keys to browse">
+           [attr.aria-label]="'Use the left and right arrow keys to browse' | t">
 
         @if (item.gallery.length > 1) {
-          <button class="stage-arrow left" (click)="prevSlide()" aria-label="Previous item">
+          <button class="stage-arrow left" (click)="prevSlide()" [attr.aria-label]="'Previous item' | t">
             <app-icon name="chevron-left" [size]="24" />
           </button>
         }
@@ -46,7 +46,7 @@
         }
 
         @if (item.gallery.length > 1) {
-          <button class="stage-arrow right" (click)="nextSlide()" aria-label="Next item">
+          <button class="stage-arrow right" (click)="nextSlide()" [attr.aria-label]="'Next item' | t">
             <app-icon name="chevron-right" [size]="24" />
           </button>
         }
@@ -74,23 +74,23 @@
     </section>
 
     <section class="detail-cta">
-      <h2>Want something like this?</h2>
-      <p>Free site visit and a transparent quotation, anywhere in the Klang Valley.</p>
+      <h2>{{ 'Want something like this?' | t }}</h2>
+      <p>{{ 'Free site visit and a transparent quotation, anywhere in the Klang Valley.' | t }}</p>
       <a class="btn-primary" [href]="quoteLink()" target="_blank" rel="noopener">
-        <app-icon name="message-circle" [size]="18" /> Ask about this project
+        <app-icon name="message-circle" [size]="18" /> {{ 'Ask about this project' | t }}
       </a>
     </section>
 
     @if (related().length) {
       <section class="related">
-        <h2>More {{ item.category }} work</h2>
+        <h2>{{ 'More {c} work' | t: { c: (item.category | t) } }}</h2>
         <div class="related-grid">
           @for (other of related(); track other.id) {
             <a class="related-card" [routerLink]="['/projects', toSlug(other)]">
               <div class="related-img">
                 @if (isRealPhoto(other.thumb)) {<img [src]="other.thumb" [alt]="other.title" loading="lazy" appImgFallback>} @else {<app-spec-cover [project]="other" />}
               </div>
-              <span>{{ other.title }}</span>
+              <span>{{ other.title | t }}</span>
             </a>
           }
         </div>
@@ -98,14 +98,14 @@
     }
 
     <p class="back-row">
-      <a routerLink="/projects" class="btn-secondary">← All projects</a>
+      <a routerLink="/projects" class="btn-secondary">{{ '← All projects' | t }}</a>
     </p>
   </article>
 } @else {
   <section class="not-found" id="main-content" tabindex="-1">
-    <h1>Project not found</h1>
-    <p>That project may have been renamed or removed.</p>
-    <a routerLink="/projects" class="btn-primary">Browse all projects</a>
+    <h1>{{ 'Project not found' | t }}</h1>
+    <p>{{ 'That project may have been renamed or removed.' | t }}</p>
+    <a routerLink="/projects" class="btn-primary">{{ 'Browse all projects' | t }}</a>
   </section>
 }
 

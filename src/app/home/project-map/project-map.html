@@ -3,10 +3,10 @@
     @for (a of areas; track a.name; let i = $index) {
       <button type="button" class="sjmap-area" [class.is-on]="active() === i" (click)="select(i)">
         <b class="sj-display">{{ a.label }}</b>
-        <span><strong>{{ a.name }}</strong><small class="sj-mono">{{ a.locality }}</small></span>
+        <span><strong>{{ a.name | t }}</strong><small class="sj-mono">{{ a.locality | t }}</small></span>
       </button>
     }
-    <p class="sj-mono sjmap-more">+ more areas being added</p>
+    <p class="sj-mono sjmap-more">{{ '+ more areas being added' | t }}</p>
   </div>
-  <div class="sjmap-frame"><div #map class="sjmap-canvas" role="region" aria-label="Map of project areas"></div></div>
+  <div class="sjmap-frame"><div #map class="sjmap-canvas" role="region" [attr.aria-label]="'Map of project areas' | t"></div></div>
 </div>

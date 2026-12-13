@@ -1,3 +1,5 @@
+import { LangService } from '../../shared/i18n/lang.service';
+import { TPipe } from '../../shared/i18n/t.pipe';
 import { BookingService } from '../../shared/booking/booking.service';
 import { Component, computed, effect, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -22,7 +24,7 @@ import { BUSINESS } from '../../shared/site.config';
 @Component({
   selector: 'app-service-detail',
   standalone: true,
-  imports: [
+  imports: [TPipe, 
     RouterLink,
     ImgFallbackDirective,
     IconComponent,
@@ -34,6 +36,7 @@ import { BUSINESS } from '../../shared/site.config';
   styleUrl: './service-detail.css',
 })
 export class ServiceDetailComponent {
+  private i18n = inject(LangService);
   readonly booking = inject(BookingService);
   private route = inject(ActivatedRoute);
   private data = inject(DataService);
@@ -68,7 +71,7 @@ export class ServiceDetailComponent {
   quoteLink(): string {
     const title = this.service()?.title ?? '';
     const text = encodeURIComponent(
-      `Hi SJ Sunrise Services! I'd like a quote for *${title}*.\n\nName: \nArea: \nDetails: `
+      `${this.i18n.t('Hi SJ Sunrise Services! I would like a quote for *{s}*.', { s: this.i18n.t(title) })}\n\n${this.i18n.t('Name')}: \n${this.i18n.t('Area')}: \n${this.i18n.t('Details')}: `
     );
     return `${BUSINESS.whatsapp}?text=${text}`;
   }

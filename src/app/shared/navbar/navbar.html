@@ -1,4 +1,4 @@
-<a class="skip-link" href="#main-content">Skip to main content</a>
+<a class="skip-link" href="#main-content">{{ 'Skip to main content' | t }}</a>
 
 <nav
   class="navbar"
@@ -12,27 +12,29 @@
       <img class="brand-sinar" src="/assets/Images/sinarjasa_logo.png" alt="" width="40" height="40">
       <span class="brand-text">
         <b>SJ SUNRISE</b>
-        <small>Services · Sinar Jasa Trading</small>
+        <small>{{ 'Services · Sinar Jasa Trading' | t }}</small>
       </span>
     </a>
 
     <!-- On mobile the closed panel is display:none, which keeps it out of the
          tab order without needing inert (which cannot be media-query scoped). -->
     <div class="nav-links" id="primary-nav">
-      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><span class="idx">01</span>Home</a>
-      <a routerLink="/services" routerLinkActive="active"><span class="idx">02</span>Services</a>
-      <a routerLink="/projects" routerLinkActive="active"><span class="idx">03</span>Projects</a>
-      <a routerLink="/about" routerLinkActive="active"><span class="idx">04</span>About</a>
-      <a routerLink="/contact" routerLinkActive="active"><span class="idx">05</span>Contact</a>
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"><span class="idx">01</span>{{ 'Home' | t }}</a>
+      <a routerLink="/services" routerLinkActive="active"><span class="idx">02</span>{{ 'Services' | t }}</a>
+      <a routerLink="/projects" routerLinkActive="active"><span class="idx">03</span>{{ 'Projects' | t }}</a>
+      <a routerLink="/about" routerLinkActive="active"><span class="idx">04</span>{{ 'About' | t }}</a>
+      <a routerLink="/contact" routerLinkActive="active"><span class="idx">05</span>{{ 'Contact' | t }}</a>
+      <app-lang-toggle class="lang-menu" />
       <a class="sj-btn sj-btn--gold menu-cta" [href]="whatsapp" target="_blank" rel="noopener" (click)="closeMenu(); booking.open(null, $event)">
-        <span>Free site visit</span>
+        <span>{{ 'Free site visit' | t }}</span>
       </a>
     </div>
 
     <div class="nav-actions">
+      <app-lang-toggle class="lang-desk" />
       <app-theme-toggle />
       <a class="sj-btn sj-btn--gold desk-cta" [href]="whatsapp" target="_blank" rel="noopener" (click)="booking.open(null, $event)">
-        <span>Free site visit</span>
+        <span>{{ 'Free site visit' | t }}</span>
       </a>
       <button
         type="button"
@@ -40,7 +42,7 @@
         (click)="toggleMenu()"
         [attr.aria-expanded]="menuOpen()"
         aria-controls="primary-nav"
-        [attr.aria-label]="menuOpen() ? 'Close menu' : 'Open menu'">
+        [attr.aria-label]="(menuOpen() ? 'Close menu' : 'Open menu') | t">
         <span class="bar"></span>
         <span class="bar"></span>
       </button>

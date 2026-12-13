@@ -6,7 +6,7 @@
         <img src="/assets/Images/sjss_logo.png" alt="" width="44" height="44">
         <span><b>SJ SUNRISE SERVICES</b><small>&amp; Sinar Jasa Trading</small></span>
       </a>
-      <p>Renovation, maintenance and specialist craft across the Klang Valley. SSM &amp; CIDB registered.</p>
+      <p>{{ 'Renovation, maintenance and specialist craft across the Klang Valley. SSM & CIDB registered.' | t }}</p>
       <div class="badges">
         <img src="/assets/Images/ssm_logo.png" alt="SSM registered" height="44">
         <img src="/assets/Images/cidb_logo.png" alt="CIDB registered" height="44">
@@ -14,24 +14,24 @@
     </div>
 
     <nav class="f-col" aria-label="Footer">
-      <h2 class="sj-mono">Pages</h2>
-      <a routerLink="/">Home</a>
-      <a routerLink="/services">Services</a>
-      <a routerLink="/projects">Projects</a>
-      <a routerLink="/about">About us</a>
-      <a routerLink="/contact">Contact</a>
+      <h2 class="sj-mono">{{ 'Pages' | t }}</h2>
+      <a routerLink="/">{{ 'Home' | t }}</a>
+      <a routerLink="/services">{{ 'Services' | t }}</a>
+      <a routerLink="/projects">{{ 'Projects' | t }}</a>
+      <a routerLink="/about">{{ 'About us' | t }}</a>
+      <a routerLink="/contact">{{ 'Contact' | t }}</a>
     </nav>
 
     <div class="f-col">
-      <h2 class="sj-mono">Contact</h2>
+      <h2 class="sj-mono">{{ 'Contact' | t }}</h2>
       <a [href]="business.whatsapp" target="_blank" rel="noopener"><app-icon name="smartphone" [size]="16" /> +60 19-377 7755</a>
       <a [href]="'mailto:' + business.email"><app-icon name="mail" [size]="16" /> {{ business.email }}</a>
       <p><app-icon name="map-pin" [size]="16" /> {{ business.street }}, {{ business.postcode }} {{ business.city }}, {{ business.region }}</p>
-      <p class="sj-mono hours">Mon–Sat · 9:00–18:00</p>
+      <p class="sj-mono hours">{{ 'Mon–Sat · 9:00–18:00' | t }}</p>
     </div>
 
     <div class="f-col">
-      <h2 class="sj-mono">Follow</h2>
+      <h2 class="sj-mono">{{ 'Follow' | t }}</h2>
       <a href="https://www.tiktok.com/@sai_surase" target="_blank" rel="noopener"><app-icon name="music" [size]="16" /> TikTok</a>
       <a href="https://www.instagram.com/saisurase2024" target="_blank" rel="noopener"><app-icon name="instagram" [size]="16" /> Instagram</a>
     </div>
@@ -40,6 +40,6 @@
   <p class="giant sj-display" aria-hidden="true">SJ Sunrise</p>
 
   <div class="copyright sj-mono">
-    © {{ year }} SJ Sunrise Services &amp; Sinar Jasa Trading. All rights reserved.
+    © {{ year }} SJ Sunrise Services &amp; Sinar Jasa Trading. {{ 'All rights reserved.' | t }}
   </div>
 </footer>

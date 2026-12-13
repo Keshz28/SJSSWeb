@@ -1,3 +1,4 @@
+import { TPipe } from '../../shared/i18n/t.pipe';
 import {
   Component, DestroyRef, ElementRef, computed, effect, inject, signal, viewChild, afterNextRender,
 } from '@angular/core';
@@ -7,6 +8,7 @@ import { ThemeService } from '../../shared/theme.service';
 import { DataService } from '../../admin/services/data.service';
 import { toSlug } from '../../shared/slug';
 import { BUSINESS } from '../../shared/site.config';
+import { LangService } from '../../shared/i18n/lang.service';
 
 /** What we would do in each room: a tip, plus DataService service ids. */
 const ROOM_WORK: Record<string, { tip: string; ids: number[] }> = {
@@ -70,7 +72,7 @@ const HOUSE_URL = '/house/vincent-house.html?embed=1';
 @Component({
   selector: 'app-house-tour',
   standalone: true,
-  imports: [RouterLink],
+  imports: [TPipe, RouterLink],
   templateUrl: './house-tour.html',
   styleUrl: './house-tour.css',
 })
@@ -81,6 +83,7 @@ export class HouseTourComponent {
   private frameRef = viewChild<ElementRef<HTMLIFrameElement>>('frame');
   private host = inject(ElementRef<HTMLElement>);
   private destroyRef = inject(DestroyRef);
+  private i18n = inject(LangService);
 
   readonly chips = CHIPS;
   readonly finishes = FINISHES;
@@ -92,9 +95,9 @@ export class HouseTourComponent {
     const p = this.picks();
     const lines = FINISHES
       .filter((f) => p[f.part])
-      .map((f) => `• ${f.label}: ${f.options.find((o) => o.key === p[f.part])?.label}`);
+      .map((f) => `• ${this.i18n.t(f.label)}: ${this.i18n.t(f.options.find((o) => o.key === p[f.part])?.label)}`);
     if (!lines.length) return null;
-    const text = `Hi SJ Sunrise! I tried these finishes in the 3D house on your website:\n${lines.join('\n')}\nCan you quote me for something like this?`;
+    const text = `${this.i18n.t('Hi SJ Sunrise! I tried these finishes in the 3D house on your website:')}\n${lines.join('\n')}\n${this.i18n.t('Can you quote me for something like this?')}`;
     return `${BUSINESS.whatsapp}?text=${encodeURIComponent(text)}`;
   });
   readonly src = signal<SafeResourceUrl | null>(null);

@@ -5,14 +5,14 @@
        src="/assets/Images/main/page-projects-header.jpg"
        alt="Completed residential renovation interior with fitted cabinetry and warm accent lighting"
        fetchpriority="high" decoding="async" appImgFallback>
-  <span class="eyebrow">Portfolio</span>
-  <h1>Our Projects</h1>
-  <p>Explore our completed work across residential, commercial, and heritage renovation projects throughout Malaysia.</p>
+  <span class="eyebrow">{{ 'Portfolio' | t }}</span>
+  <h1>{{ 'Our Projects' | t }}</h1>
+  <p>{{ 'Explore our completed work across residential, commercial, and heritage renovation projects throughout Malaysia.' | t }}</p>
 </header>
 
 <!-- Sticky glass filter bar — floats over the grid as it scrolls past. -->
 <div class="filter-bar">
-  <div class="filter-shell" role="group" aria-label="Filter projects by category">
+  <div class="filter-shell" role="group" [attr.aria-label]="'Filter projects by category' | t">
     @for (filter of filters(); track filter) {
       <button
         type="button"
@@ -20,7 +20,7 @@
         [class.active]="activeFilter() === filter"
         [attr.aria-pressed]="activeFilter() === filter"
         (click)="setFilter(filter)">
-        {{ filter }}
+        {{ filter | t }}
         <span class="filter-count">{{ countFor(filter) }}</span>
       </button>
     }
@@ -33,7 +33,7 @@
   <a class="project-card" [routerLink]="['/projects', toSlug(item)]">
     <div class="project-img-wrap">
       @if (isRealPhoto(item.thumb)) {
-        <img [src]="item.thumb" alt="{{ item.title }}" class="main-img" loading="lazy" appImgFallback>
+        <img [src]="item.thumb" [alt]="item.title | t" class="main-img" loading="lazy" appImgFallback>
       } @else {
         <app-spec-cover [project]="item" />
       }
@@ -41,25 +41,25 @@
         <span class="overlay-icon">+</span>
       </div>
       @if (item.category) {
-        <span class="project-tag">{{ item.category }}</span>
+        <span class="project-tag">{{ item.category | t }}</span>
       }
     </div>
     <div class="card-footer">
-      <h3>{{ item.title }}</h3>
-      <span class="btn-plus">View</span>
+      <h3>{{ item.title | t }}</h3>
+      <span class="btn-plus">{{ 'View' | t }}</span>
     </div>
   </a>
   } @empty {
-    <p class="projects-empty">No projects in this category yet.</p>
+    <p class="projects-empty">{{ 'No projects in this category yet.' | t }}</p>
   }
 </section>
 
 <section class="projects-cta-bar">
   <div class="pcta-content">
-    <h2>Like What You See?</h2>
-    <p>Get a free site visit and quotation for your renovation project. We serve the entire Klang Valley.</p>
+    <h2>{{ 'Like What You See?' | t }}</h2>
+    <p>{{ 'Get a free site visit and quotation for your renovation project. We serve the entire Klang Valley.' | t }}</p>
     <a href="https://wa.me/60193777755" target="_blank" rel="noopener" class="btn-primary">
-      <app-icon name="message-circle" [size]="18" /> WhatsApp Us
+      <app-icon name="message-circle" [size]="18" /> {{ 'WhatsApp Us' | t }}
     </a>
   </div>
 </section>

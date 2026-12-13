@@ -1,3 +1,4 @@
+import { TPipe } from '../shared/i18n/t.pipe';
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DataService } from '../admin/services/data.service';
@@ -11,7 +12,7 @@ import { toSlug } from '../shared/slug';
 @Component({
   selector: 'app-services',
   standalone: true,
-  imports: [
+  imports: [TPipe, 
     RouterLink,
     ImgFallbackDirective,
     IconComponent,

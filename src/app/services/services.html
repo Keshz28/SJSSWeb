@@ -5,9 +5,9 @@
        src="/assets/Images/main/page-services-header.jpg"
        alt="Renovation and carpentry tools laid out on a workbench — sander, calipers, try square and drill bit"
        fetchpriority="high" decoding="async" appImgFallback>
-  <span class="eyebrow">What We Offer</span>
-  <h1>Our Services</h1>
-  <p>Professional, licensed, and fully equipped to handle any renovation or maintenance project — residential or commercial.</p>
+  <span class="eyebrow">{{ 'What We Offer' | t }}</span>
+  <h1>{{ 'Our Services' | t }}</h1>
+  <p>{{ 'Professional, licensed, and fully equipped to handle any renovation or maintenance project — residential or commercial.' | t }}</p>
 </header>
 
 <section class="services-container">
@@ -15,15 +15,15 @@
   <!-- A real link, so each service is shareable, indexable and keyboard-native. -->
   <a class="service-card" [routerLink]="['/services', toSlug(item)]">
     <div class="card-image">
-      <img [src]="item.image" alt="{{ item.title }}" loading="lazy" appImgFallback>
+      <img [src]="item.image" [alt]="item.title | t" loading="lazy" appImgFallback>
       <div class="card-hover-overlay">
-        <span class="btn-view">View Details</span>
+        <span class="btn-view">{{ 'View Details' | t }}</span>
       </div>
     </div>
     <div class="card-body">
-      <h3>{{ item.title }}</h3>
+      <h3>{{ item.title | t }}</h3>
       <span class="card-cta">
-        Learn More <span class="arrow">→</span>
+        {{ 'Learn More' | t }} <span class="arrow">→</span>
       </span>
     </div>
   </a>
@@ -32,10 +32,10 @@
 
 <section class="services-cta-bar">
   <div class="scta-content">
-    <h2>Not sure what you need?</h2>
-    <p>Contact us for a free consultation. We'll assess your space and recommend the right solution.</p>
+    <h2>{{ 'Not sure what you need?' | t }}</h2>
+    <p>{{ 'Contact us for a free consultation. We\'ll assess your space and recommend the right solution.' | t }}</p>
     <a href="https://wa.me/60193777755" target="_blank" rel="noopener" class="btn-primary">
-      <app-icon name="message-circle" [size]="18" /> Chat on WhatsApp
+      <app-icon name="message-circle" [size]="18" /> {{ 'Chat on WhatsApp' | t }}
     </a>
   </div>
 </section>

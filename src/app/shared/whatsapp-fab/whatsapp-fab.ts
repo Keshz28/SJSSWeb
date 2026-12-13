@@ -1,3 +1,4 @@
+import { TPipe } from '../i18n/t.pipe';
 import { Component, HostListener, afterNextRender, signal } from '@angular/core';
 import { IconComponent } from '../icon';
 import { BUSINESS } from '../site.config';
@@ -14,7 +15,7 @@ import { BUSINESS } from '../site.config';
 @Component({
   selector: 'app-whatsapp-fab',
   standalone: true,
-  imports: [IconComponent],
+  imports: [TPipe, IconComponent],
   templateUrl: './whatsapp-fab.html',
   styleUrl: './whatsapp-fab.css',
 })

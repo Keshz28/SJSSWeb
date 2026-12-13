@@ -1,3 +1,4 @@
+import { TPipe } from '../../shared/i18n/t.pipe';
 import { Component, DestroyRef, ElementRef, afterNextRender, inject, signal } from '@angular/core';
 import { BUSINESS } from '../../shared/site.config';
 import { BookingService } from '../../shared/booking/booking.service';
@@ -37,6 +38,7 @@ const STAGES: Stage[] = [
 @Component({
   selector: 'app-journey',
   standalone: true,
+  imports: [TPipe],
   templateUrl: './journey.html',
   styleUrl: './journey.css',
 })

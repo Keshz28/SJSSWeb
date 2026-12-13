@@ -1,3 +1,5 @@
+import { LangService } from '../../shared/i18n/lang.service';
+import { TPipe } from '../../shared/i18n/t.pipe';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -26,7 +28,7 @@ const SWIPE_THRESHOLD = 50;
 @Component({
   selector: 'app-project-detail',
   standalone: true,
-  imports: [
+  imports: [TPipe, 
     RouterLink,
     ImgFallbackDirective,
     IconComponent,
@@ -39,6 +41,7 @@ const SWIPE_THRESHOLD = 50;
   styleUrl: './project-detail.css',
 })
 export class ProjectDetailComponent {
+  private i18n = inject(LangService);
   private route = inject(ActivatedRoute);
   private data = inject(DataService);
   private seo = inject(SeoService);
@@ -130,7 +133,7 @@ export class ProjectDetailComponent {
   quoteLink(): string {
     const title = this.project()?.title ?? '';
     const text = encodeURIComponent(
-      `Hi SJ Sunrise Services! I saw the "${title}" project on your website and would like a quote for something similar.`
+      this.i18n.t('Hi SJ Sunrise Services! I saw the "{p}" project on your website and would like a quote for something similar.', { p: title })
     );
     return `${this.whatsapp}?text=${text}`;
   }

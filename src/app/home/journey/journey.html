@@ -10,9 +10,9 @@
               <path d="M40 180H210V40M210 180H360M150 180V300H40M150 300H360M260 300V460M40 380H150V460" />
               <path class="dim" d="M40 20H360M20 40V460" />
               <text x="200" y="14">20' 0"</text>
-              <text x="96" y="114">BED</text><text x="262" y="114">BED</text>
-              <text x="70" y="246">KITCHEN</text><text x="230" y="246">DINING</text>
-              <text x="170" y="390">LIVING</text><text x="60" y="425">PORCH</text>
+              <text x="96" y="114">{{ 'BED' | t }}</text><text x="262" y="114">{{ 'BED' | t }}</text>
+              <text x="70" y="246">{{ 'KITCHEN' | t }}</text><text x="230" y="246">{{ 'DINING' | t }}</text>
+              <text x="170" y="390">{{ 'LIVING' | t }}</text><text x="60" y="425">{{ 'PORCH' | t }}</text>
             </svg>
           } @else {
             <img class="main" [src]="s.images[0]" alt="" loading="lazy" decoding="async">
@@ -29,9 +29,9 @@
     <span class="rail" aria-hidden="true"><span class="fill"></span></span>
     @for (s of stages; track s.title; let i = $index) {
       <li class="step" [attr.data-i]="i" [class.on]="active() === i">
-        <span class="num sj-mono">{{ pad(i) }} · {{ s.tag }}</span>
-        <h3 class="sj-display">{{ s.title }}</h3>
-        <p>{{ s.text }}</p>
+        <span class="num sj-mono">{{ pad(i) }} · {{ s.tag | t }}</span>
+        <h3 class="sj-display">{{ s.title | t }}</h3>
+        <p>{{ s.text | t }}</p>
         <!-- Inline photos (phones only) -->
         <div class="inline">
           @if (s.plan) {
@@ -48,8 +48,8 @@
       </li>
     }
     <li class="step end" [attr.data-i]="stages.length - 1">
-      <a class="sj-btn sj-btn--gold" [href]="cta" target="_blank" rel="noopener" (click)="booking.open('Renovation', $event)"><span>Start yours: book a free site visit</span></a>
-      <p class="note sj-mono">Photos and frames from our own Sari Alamanda site videos.</p>
+      <a class="sj-btn sj-btn--gold" [href]="cta" target="_blank" rel="noopener" (click)="booking.open('Renovation', $event)"><span>{{ 'Start yours: book a free site visit' | t }}</span></a>
+      <p class="note sj-mono">{{ 'Photos and frames from our own Sari Alamanda site videos.' | t }}</p>
     </li>
   </ol>
 </div>

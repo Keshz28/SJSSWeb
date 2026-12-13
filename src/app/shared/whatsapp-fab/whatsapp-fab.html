@@ -4,7 +4,7 @@
       type="button"
       class="fab fab-top"
       (click)="scrollToTop()"
-      aria-label="Back to top">
+      [attr.aria-label]="'Back to top' | t">
       <app-icon name="chevron-down" [size]="22" />
     </button>
   }
@@ -14,8 +14,8 @@
     [href]="whatsapp"
     target="_blank"
     rel="noopener"
-    aria-label="Chat with us on WhatsApp">
+    [attr.aria-label]="'Chat with us on WhatsApp' | t">
     <app-icon name="message-circle" [size]="26" />
-    <span class="fab-label">WhatsApp Us</span>
+    <span class="fab-label">{{ 'WhatsApp Us' | t }}</span>
   </a>
 </div>

@@ -1,3 +1,4 @@
+import { TPipe } from '../i18n/t.pipe';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 interface SpecProject { id: number; thumb?: string; category?: string; description?: string; gallery?: { type: string }[]; }
@@ -12,13 +13,14 @@ interface SpecProject { id: number; thumb?: string; category?: string; descripti
 @Component({
   selector: 'app-spec-cover',
   standalone: true,
+  imports: [TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <span class="num" aria-hidden="true">{{ num() }}</span>
     @if (videos()) {
-      <span class="chip"><span aria-hidden="true">▶</span> {{ videos() }} site video{{ videos() === 1 ? '' : 's' }}</span>
+      <span class="chip"><span aria-hidden="true">▶</span> {{ (videos() === 1 ? '{n} site video' : '{n} site videos') | t: { n: videos() } }}</span>
     }
-    @if (project().description) { <p class="desc">{{ project().description }}</p> }
+    @if (project().description) { <p class="desc">{{ project().description | t }}</p> }
   `,
   styles: `
     :host {

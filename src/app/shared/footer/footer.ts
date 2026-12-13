@@ -1,3 +1,4 @@
+import { TPipe } from '../i18n/t.pipe';
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IconComponent } from '../icon';
@@ -12,7 +13,7 @@ import { BUSINESS } from '../site.config';
 @Component({
   selector: 'app-footer',
   standalone: true,
-  imports: [RouterLink, IconComponent],
+  imports: [TPipe, RouterLink, IconComponent],
   templateUrl: './footer.html',
   styleUrl: './footer.css',
 })

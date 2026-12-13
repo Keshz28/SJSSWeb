@@ -1,9 +1,11 @@
+import { TPipe } from '../i18n/t.pipe';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { BookingService } from './booking.service';
 import { ModalDirective } from '../modal.directive';
 import { DataService } from '../../admin/services/data.service';
 import { BUSINESS, SERVICE_AREAS } from '../site.config';
+import { LangService } from '../i18n/lang.service';
 
 /** Site-visit hours: Monday to Saturday, 9am to 6pm (Malaysia time). */
 const SLOTS = [
@@ -40,13 +42,14 @@ function nextWorkingDays(n: number): Day[] {
 @Component({
   selector: 'app-booking-sheet',
   standalone: true,
-  imports: [FormsModule, ModalDirective],
+  imports: [TPipe, FormsModule, ModalDirective],
   templateUrl: './booking-sheet.html',
   styleUrl: './booking-sheet.css',
 })
 export class BookingSheetComponent {
   readonly booking = inject(BookingService);
   private data = inject(DataService);
+  private i18n = inject(LangService);
 
   readonly slots = SLOTS;
   readonly property = PROPERTY;
@@ -73,8 +76,14 @@ export class BookingSheetComponent {
     });
   }
 
-  readonly dayLabel = computed(() => this.days().find((d) => d.iso === this.date())?.long ?? null);
-  readonly slotLabel = computed(() => SLOTS.find((s) => s.key === this.slot())?.time ?? null);
+  readonly dayLabel = computed(() => {
+    const d = this.days().find((x) => x.iso === this.date());
+    return d ? `${this.i18n.t(d.dow)} ${d.day} ${this.i18n.t(d.mon)}` : null;
+  });
+  readonly slotLabel = computed(() => {
+    const s = SLOTS.find((x) => x.key === this.slot());
+    return s ? this.i18n.t(s.time) : null;
+  });
 
   toggleWork(w: string): void {
     this.work.set(this.work().includes(w) ? this.work().filter((x) => x !== w) : [...this.work(), w]);
@@ -89,18 +98,21 @@ export class BookingSheetComponent {
     return m;
   }
 
+  missingText(): string { return this.missing().map((m) => this.i18n.t(m)).join(', '); }
+
   send(): void {
     this.tried.set(true);
     if (this.missing().length) return;
+    const t = (s: string) => this.i18n.t(s);
     const lines = [
-      'Hi SJ Sunrise! I would like to book a free site visit.',
-      `Date: ${this.dayLabel()}`,
-      `Time: ${this.slotLabel()}`,
-      `Area: ${this.area.trim()}`,
-      this.type() ? `Property: ${this.type()}` : '',
-      this.work().length ? `Work needed: ${this.work().join(', ')}` : '',
-      this.notes.trim() ? `Notes: ${this.notes.trim()}` : '',
-      `Name: ${this.name.trim()}`,
+      t('Hi SJ Sunrise! I would like to book a free site visit.'),
+      `${t('Date')}: ${this.dayLabel()}`,
+      `${t('Time')}: ${this.slotLabel()}`,
+      `${t('Area')}: ${this.area.trim()}`,
+      this.type() ? `${t('Property')}: ${t(this.type()!)}` : '',
+      this.work().length ? `${t('Work needed')}: ${this.work().map(t).join(', ')}` : '',
+      this.notes.trim() ? `${t('Notes')}: ${this.notes.trim()}` : '',
+      `${t('Name')}: ${this.name.trim()}`,
     ].filter(Boolean);
     const link = `${BUSINESS.whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`;
     this.sentLink.set(link);
