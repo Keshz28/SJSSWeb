@@ -41,7 +41,10 @@ export class ProjectMapComponent {
     const el = this.mapEl()?.nativeElement;
     if (!el || this.map) return;
     const L = (await import('leaflet')).default;
-    const map = L.map(el, { scrollWheelZoom: false });
+    // On touch screens a one-finger drag must scroll the page, not pan the map;
+    // the area list and the +/- buttons still move it.
+    const touch = window.matchMedia('(pointer: coarse)').matches;
+    const map = L.map(el, { scrollWheelZoom: false, dragging: !touch });
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',

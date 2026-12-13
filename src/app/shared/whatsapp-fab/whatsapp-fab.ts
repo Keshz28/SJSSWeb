@@ -36,6 +36,16 @@ export class WhatsappFabComponent {
     afterNextRender(() => this.update());
   }
 
+  /** True while a text field has focus: on phones the bubbles would sit over the field and the keyboard. */
+  readonly typing = signal(false);
+
+  @HostListener('document:focusin', ['$event'])
+  @HostListener('document:focusout', ['$event'])
+  onFocus(e: FocusEvent): void {
+    const t = (e.type === 'focusin' ? e.target : null) as HTMLElement | null;
+    this.typing.set(!!t?.matches?.('input:not([type=range]):not([type=checkbox]):not([type=radio]), textarea, select'));
+  }
+
   @HostListener('window:scroll')
   @HostListener('window:resize')
   onScroll(): void {

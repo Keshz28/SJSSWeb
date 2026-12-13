@@ -66,3 +66,7 @@ li a:hover { color: var(--gold-ink); }
 
 .hint-touch { display: none; }
 @media (pointer: coarse) { .hint-fine { display: none; } .hint-touch { display: inline; } }
+
+/* Phones: a 16:10 frame is only ~210px tall, too cramped for the house's own controls. */
+@media (max-width: 600px) { .tour-frame { aspect-ratio: 1 / 1; } }
+@media (pointer: coarse) { .chips button { min-height: 40px; } }

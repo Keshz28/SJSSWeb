@@ -7,8 +7,10 @@
 
 .section-head { max-width: var(--site-max); margin: 0 auto 56px; padding: 0 var(--gutter); }
 .head-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
-.big { font-size: clamp(48px, 8.5vw, 132px); margin: 0; color: var(--ink); }
+.big { font-size: clamp(48px, 8.5vw, 132px); margin: 0; color: var(--ink); overflow-wrap: break-word; }
 .mega { font-size: clamp(64px, 14vw, 230px); margin: 0; }
+/* Phones: size to the width so the longest word ("Neighbourhoods") still fits at 320px. */
+@media (max-width: 600px) { .big { font-size: min(48px, 10.5vw); } .mega { font-size: min(64px, 13vw); } }
 .lede { max-width: 560px; color: var(--ink-body); font-size: 18px; line-height: 1.6; margin: 22px 0 0; }
 .sj-eyebrow .dot { width: 8px; height: 8px; background: var(--gold); border-radius: 50%; box-shadow: 0 0 0 4px color-mix(in srgb, var(--gold) 30%, transparent); }
 
