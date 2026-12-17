@@ -41,6 +41,9 @@ const SITE_PHOTOS: { match: RegExp; thumb: string; gallery: string[] }[] = [
     gallery: ['alamanda-living.jpg', 'alamanda-living-feature.jpg', 'alamanda-kitchen.jpg',
               'alamanda-stair-mural.jpg', 'alamanda-porch.jpg', 'alamanda-after.jpg'].map((f) => P + f),
   },
+  // Stills taken from the project videos (the source clips are 480×848).
+  { match: /m\s*resid/i, thumb: P + 'm-residence-kitchen.jpg', gallery: [P + 'm-residence-kitchen.jpg'] },
+  { match: /temple/i,    thumb: P + 'temple-altar.jpg',        gallery: [P + 'temple-altar.jpg'] },
 ];
 
 export function withSitePhotos<T extends { title: string; thumb: string; gallery: { type: string; url: string }[] }>(p: T): T {

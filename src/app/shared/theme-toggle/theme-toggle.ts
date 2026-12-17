@@ -35,7 +35,7 @@ import { ThemeService } from '../theme.service';
     .horizon { stroke: #111; stroke-width: 1.5; }
     .stars circle { fill: #FFF; opacity: 0; transition: opacity .6s .3s; }
     :host-context([data-theme="dark"]) .stars circle { opacity: 1; }
-    @media (max-width: 560px) { .sun-toggle { width: 58px; height: 36px; } }
+    @media (max-width: 560px) { .sun-toggle { width: 50px; height: 36px; } }
   `],
 })
 export class ThemeToggleComponent {

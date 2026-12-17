@@ -21,6 +21,7 @@ import { LangService } from './lang.service';
     button + button { border-left: 1px solid var(--line); }
     button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
     @media (hover: hover) { button[aria-pressed="false"]:hover { color: var(--ink); } }
+    @media (max-width: 560px) { .lang { height: 36px; } button { min-width: 30px; padding: 0 5px; font-size: 11px; } }
   `],
 })
 export class LangToggleComponent {

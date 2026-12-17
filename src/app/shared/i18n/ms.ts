@@ -5,7 +5,7 @@
  */
 export const MS: Record<string, string> = {
   "Skip to main content": "Langkau ke kandungan utama",
-  "Services · Sinar Jasa Trading": "Services · Sinar Jasa Trading",
+  "& Sinar Jasa Trading": "& Sinar Jasa Trading",
   "Home": "Utama",
   "Services": "Perkhidmatan",
   "Projects": "Projek",

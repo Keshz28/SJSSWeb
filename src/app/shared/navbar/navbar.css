@@ -19,7 +19,6 @@
 .brand img { width: 40px; height: 40px; object-fit: contain; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.05; margin-left: 4px; }
 .brand-text b { font: 900 20px var(--font-display); font-stretch: 75%; letter-spacing: .02em; white-space: nowrap; }
-@media (max-width: 360px) { .brand-text b { font-size: 17px; } }
 .brand-text small { font: 11px var(--font-mono); color: var(--ink-muted); }
 
 .nav-links { display: flex; align-items: center; gap: 26px; }
@@ -69,10 +68,21 @@
   .idx { display: inline; font: 400 13px var(--font-mono); color: var(--ink-muted); }
   .menu-cta { display: inline-flex !important; margin-top: 26px; }
 }
+/* Phones: both logos, the name on two lines, EN/BM stays in the bar. */
 @media (max-width: 560px) {
-  .brand-sinar, .brand-text small { display: none; }
-  .brand img { width: 32px; height: 32px; }
-  .nav-shell { padding: 8px 8px 8px 12px; }
+  .brand { gap: 4px; min-width: 0; }
+  .brand img { width: 28px; height: 28px; }
+  .brand-text { margin-left: 2px; min-width: 0; }
+  .brand-text b { font-size: 14px; line-height: 1.05; }
+  .brand-text b span { display: block; }
+  .brand-text small { display: none; }
+  .nav-shell { padding: 8px 8px 8px 10px; gap: 8px; }
+  .nav-actions { gap: 5px; flex-shrink: 0; }
+  .nav-toggle { width: 40px; height: 36px; }
+}
+@media (max-width: 370px) {
+  .brand img { width: 24px; height: 24px; }
+  .brand-text b { font-size: 13px; }
 }
 @keyframes menu-in { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
 @media (prefers-reduced-motion: reduce) { .is-menu-open .nav-links { animation: none; } }
@@ -82,9 +92,16 @@
   .is-menu-open .nav-shell { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg); }
 }
 
-/* Language switch: in the bar on wider screens, inside the menu panel on phones. */
+/* Language switch: always in the bar. The copy inside the menu panel is
+   only used on very narrow phones, where the bar has no room for it. */
 .lang-menu { display: none; }
-@media (max-width: 600px) {
+@media (max-width: 340px) {
   .lang-desk { display: none; }
   .lang-menu { display: inline-flex; align-self: flex-start; margin: 8px 0 4px; }
+}
+
+/* Laptops just above the menu breakpoint: tighter links so the full name fits. */
+@media (min-width: 1081px) and (max-width: 1260px) {
+  .nav-links { gap: 16px; }
+  .nav-shell { gap: 12px; }
 }
