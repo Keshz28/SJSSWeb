@@ -112,7 +112,8 @@
       </section>
 
       @if (isOwner()) {
-        <!-- ── Owner: staff ───────────────────────────────────── -->
+        <!-- ── Owner: staff (only when there is more than one account) ── -->
+        @if (d.staff!.length > 1) {
         <section class="card">
           <h2>Staff accounts</h2>
           <p class="small">Who can create an account is set by the invite list (ALLOWED_SIGNUP_EMAILS in Vercel). Here you can change
@@ -167,6 +168,7 @@
             <p class="small">Invited but no account yet: {{ d.invited!.join(', ') }}</p>
           }
         </section>
+        }
 
         <!-- ── Owner: backups ─────────────────────────────────── -->
         <section class="card">
@@ -174,7 +176,18 @@
           <p>Download a copy of everything on the website: page content and its edit history, every booking and enquiry,
             and the staff list (no passwords). Owners are also emailed a backup every Monday morning.</p>
           <p class="small">The file contains customers' names and phone numbers. Keep it private.</p>
-          <a class="btn" href="/api/admin/backup" download>Download backup</a>
+          @if (!backupOpen()) {
+            <button type="button" class="btn" (click)="backupOpen.set(true)">Download backup</button>
+          } @else {
+            <form (ngSubmit)="downloadBackup()" class="row">
+              <input class="code-input" name="backupCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
+                     placeholder="123456" aria-label="Current 6-digit code"
+                     [ngModel]="backupCode()" (ngModelChange)="backupCode.set($event)" />
+              <button type="submit" class="btn" [disabled]="busy() || backupCode().trim().length !== 6">Download</button>
+              <button type="button" class="btn ghost" (click)="backupOpen.set(false)">Cancel</button>
+            </form>
+            <p class="small">Enter the current code from your authenticator app. It is asked for every time, so someone who got into your session still cannot take the data.</p>
+          }
         </section>
       }
 

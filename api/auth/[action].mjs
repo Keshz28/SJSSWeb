@@ -6,7 +6,7 @@ import { clientIp, cookie, fail, handle, json, readJson, sameOrigin } from '../_
 import { hashPassword, hashToken, newToken, verifyPassword } from '../_lib/password.mjs';
 import {
   PENDING_COOKIE, clearPendingCookie, completeLogin, currentUser, endSession, invited, logEvent, publicUser,
-  sendNewDeviceAlert, sendSecurityNotice, startPending, throttle,
+  issueLockLink, sendSignInAlert, sendSecurityNotice, staffAllowed, startPending, throttle,
 } from '../_lib/auth.mjs';
 import { decryptSecret, hashRecoveryCode, verifyTotp } from '../_lib/totp.mjs';
 import { appUrl, assertMailReady, sendLinkEmail } from '../_lib/mail.mjs';
@@ -57,9 +57,17 @@ const ACTIONS = {
       const ok = await verifyPassword(p, u?.password_hash ?? DUMMY_HASH);
       if (!u || !ok || !invited(u.email)) {
         await logEvent(sql, request, { userId: u?.id ?? null, email: e, event: 'sign_in_failed', detail: { reason: 'password' } });
-        return { response: fail(401, 'Incorrect email or password.') };
+        // Tell the account holder, at most once an hour so an attack cannot flood their inbox.
+        const alert = u?.email_confirmed_at && invited(u.email) && !(await throttle(`alert-password:${u.id}`, 1, 3600, sql))
+          ? { kind: 'wrong_password', to: u.email, ip, ua: request.headers.get('user-agent') ?? '', lockLink: await issueLockLink(sql, u.id) }
+          : null;
+        return { response: fail(401, 'Incorrect email or password.'), alert };
       }
       if (!u.email_confirmed_at) return { response: fail(403, 'Please confirm your email first: use the link we sent you.') };
+      if (u.role !== 'owner' && !staffAllowed()) {
+        await logEvent(sql, request, { userId: u.id, email: u.email, event: 'sign_in_failed', detail: { reason: 'not_owner' } });
+        return { response: fail(403, 'Only the site owner can sign in to the admin.') };
+      }
       if (u.disabled_at) {
         await logEvent(sql, request, { userId: u.id, email: u.email, event: 'sign_in_failed', detail: { reason: 'switched_off' } });
         return { response: fail(403, 'This account has been switched off. Ask the site owner.') };
@@ -72,7 +80,7 @@ const ACTIONS = {
         alert: done.alert,
       };
     });
-    await sendNewDeviceAlert(alert);
+    await sendSignInAlert(alert);
     return response;
   },
 
@@ -84,12 +92,13 @@ const ACTIONS = {
     if (!raw || raw.length > 100) return expired();
     const { response, alert } = await tx(async (sql) => {
       const [p] = await sql(
-        `select p.user_id, p.attempts, u.id, u.email, u.role, u.totp_secret, u.totp_last_step, u.disabled_at
+        `select p.user_id, p.attempts, u.id, u.email, u.role, u.totp_secret, u.totp_last_step, u.disabled_at,
+                (u.role = 'owner' or $2) as allowed
            from auth.pending_logins p join auth.users u on u.id = p.user_id
           where p.token_hash = $1 and p.expires_at > now() and u.totp_enabled_at is not null`,
-        [hashToken(raw)],
+        [hashToken(raw), staffAllowed()],
       );
-      if (!p || p.disabled_at || !invited(p.email)) return { response: expired() };
+      if (!p || p.disabled_at || !p.allowed || !invited(p.email)) return { response: expired() };
       if (await throttle(`2fa:${p.id}`, 10, 900, sql))
         return { response: fail(429, 'Too many wrong codes. Please wait 15 minutes and try again.') };
 
@@ -111,11 +120,15 @@ const ACTIONS = {
         const [{ attempts }] = await sql(
           'update auth.pending_logins set attempts = attempts + 1 where token_hash = $1 returning attempts', [hashToken(raw)]);
         await logEvent(sql, request, { userId: p.id, email: p.email, event: 'sign_in_failed', detail: { reason: 'code' } });
+        // The password was right: that is serious, so alert (at most every 15 minutes).
+        const alert = !(await throttle(`alert-code:${p.id}`, 1, 900, sql))
+          ? { kind: 'wrong_code', to: p.email, ip: clientIp(request), ua: request.headers.get('user-agent') ?? '', lockLink: await issueLockLink(sql, p.id) }
+          : null;
         if (attempts >= 5) {
           await sql('delete from auth.pending_logins where token_hash = $1', [hashToken(raw)]);
-          return { response: json({ error: 'Too many wrong codes. Please sign in again.' }, 401, { 'set-cookie': clearPendingCookie() }) };
+          return { alert, response: json({ error: 'Too many wrong codes. Please sign in again.' }, 401, { 'set-cookie': clearPendingCookie() }) };
         }
-        return { response: fail(400, 'That code is not right. Check your authenticator app and try again.') };
+        return { alert, response: fail(400, 'That code is not right. Check your authenticator app and try again.') };
       }
 
       await sql('delete from auth.pending_logins where token_hash = $1', [hashToken(raw)]);
@@ -131,7 +144,7 @@ const ACTIONS = {
         alert: done.alert,
       };
     });
-    await sendNewDeviceAlert(alert);
+    await sendSignInAlert(alert);
     return response;
   },
 
@@ -147,8 +160,14 @@ const ACTIONS = {
     const done = json({ ok: true, message: 'If this email is on the staff list, a confirmation link is on its way.' });
     if (!invited(e)) return done;
     assertMailReady();
+    // Single-admin mode: once the owner's account exists, nobody else can sign up.
     const hash = await hashPassword(p);
     const link = await tx(async (sql) => {
+      if (!staffAllowed()) {
+        const [{ taken }] = await sql(
+          `select exists(select 1 from auth.users where role = 'owner' and email_confirmed_at is not null and email <> $1) as taken`, [e]);
+        if (taken) return null;
+      }
       const [u] = await sql(
         `insert into auth.users(email, password_hash) values ($1, $2)
          on conflict (email) do update set password_hash = excluded.password_hash, updated_at = now()
@@ -181,6 +200,7 @@ const ACTIONS = {
         `update auth.users set role = 'owner' where id = $1
            and not exists (select 1 from auth.users where role = 'owner') returning role`, [u.id]);
       if (owner) u.role = 'owner';
+      if (u.role !== 'owner' && !staffAllowed()) return { response: fail(403, 'New admin accounts are closed. Only the site owner can use the admin.') };
       await logEvent(sql, request, { userId: u.id, email: u.email, event: 'account_confirmed', detail: { role: u.role } });
       const done = await completeLogin(sql, request, u, 'email_link');
       return {
@@ -188,7 +208,7 @@ const ACTIONS = {
         alert: done.alert,
       };
     });
-    await sendNewDeviceAlert(alert);
+    await sendSignInAlert(alert);
     return response;
   },
 
@@ -223,6 +243,7 @@ const ACTIONS = {
       await sql('delete from auth.sessions where user_id = $1', [userId]);
       await logEvent(sql, request, { userId: u.id, email: u.email, event: 'password_reset' });
       if (!invited(u.email) || u.disabled_at) return { response: fail(403, 'This email is no longer on the staff list.') };
+      if (u.role !== 'owner' && !staffAllowed()) return { notify: u.email, response: json({ ok: true, message: 'Password changed.' }) };
       // An emailed link alone must never get past two-step sign-in.
       if (u.two_factor)
         return { notify: u.email, response: json({ ok: true, message: 'Password changed. Sign in with your new password and your authenticator code.' }) };
@@ -234,8 +255,28 @@ const ACTIONS = {
     });
     if (notify) await sendSecurityNotice(notify, 'Your SJ Sunrise admin password was changed',
       'The password for your SJ Sunrise website admin account was just changed, and every device was signed out.');
-    await sendNewDeviceAlert(alert);
+    await sendSignInAlert(alert);
     return response;
+  },
+  /** "This wasn't me" from an alert email: sign every device out and switch the password off. */
+  async lock(request, body) {
+    const { token: raw } = z.object({ token }).parse(body);
+    const email = await tx(async (sql) => {
+      const userId = await useEmailToken(sql, raw, 'lock_account');
+      if (!userId) return null;
+      // Not a valid scrypt hash, so no password matches until it is reset by email.
+      const [u] = await sql(`update auth.users set password_hash = 'locked', updated_at = now() where id = $1 returning email`, [userId]);
+      await sql('delete from auth.sessions where user_id = $1', [userId]);
+      await sql('delete from auth.pending_logins where user_id = $1', [userId]);
+      // Any reset links already sent might be in the wrong hands too.
+      await sql(`delete from auth.email_tokens where user_id = $1 and purpose = 'reset_password'`, [userId]);
+      await logEvent(sql, request, { userId, email: u.email, event: 'account_locked' });
+      return u.email;
+    });
+    if (!email) return fail(400, 'This link has expired or was already used.');
+    await sendSecurityNotice(email, 'Your SJ Sunrise admin account is locked',
+      'Your SJ Sunrise website admin account was locked from the link in a security email: every device is signed out and the password no longer works. To get back in, choose "Forgot password?" on the admin sign-in page, set a new password, then sign in with your authenticator code.');
+    return json({ ok: true, message: 'Locked. Every device is signed out and the password is switched off. To get back in, use "Forgot password?" to set a new one, then sign in with your authenticator code.' });
   },
 };
 

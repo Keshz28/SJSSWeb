@@ -83,6 +83,11 @@ export class AuthService {
     return this.post('forgot', { email }).then((r) => this.result(r));
   }
 
+  /** "This wasn't me" link from an alert email. */
+  lock(token: string): Promise<Result> {
+    return this.post('lock', { token }).then((r) => this.result(r));
+  }
+
   reset(token: string, password: string): Promise<Result> {
     return this.post('reset', { token, password }).then((r) => this.result(r));
   }

@@ -107,12 +107,21 @@ If anything fails: Vercel → project → **Logs** shows the API's errors.
   are taken to Admin → Security to scan a QR code with Google Authenticator or
   Microsoft Authenticator, and given 10 one-time recovery codes. Nothing else in
   the admin works until that is done.
-- **Owner and staff.** The first account to confirm its email is the owner. The
-  owner sees Staff accounts on the Security page: change roles, sign someone out
-  everywhere, reset a lost phone's two-step sign-in, or switch an account off.
-- **Sign-in log and alerts.** Every sign-in, failed attempt and security change is
-  logged (Security page, kept 400 days). A sign-in from a new browser emails the
-  account holder; so do password changes and two-step changes.
+- **Only the owner can use the admin (single-admin mode).** The first account to
+  confirm its email is the owner. After that, sign-up is closed, and any other
+  account is refused even with the right password. Keep `ALLOWED_SIGNUP_EMAILS`
+  set to just your own email. (To ever allow staff again, add
+  `ALLOW_STAFF_ACCOUNTS=on` in Vercel; the Staff accounts section then appears on
+  the Security page.)
+- **Sessions** end after 7 days, or after 1 day without use.
+- **Alerts.** Every sign-in emails you ("new device" when the browser is new). A
+  wrong password emails you (at most once an hour). The right password with a wrong
+  code sends an **URGENT** email, because it means someone knows your password.
+  Every alert has a **lock link**: one click signs every device out and switches the
+  password off. To get back in: Forgot password → new password → authenticator code.
+- **Sign-in log.** Every sign-in, failed attempt and security change (Security page,
+  kept 400 days).
+- **Backups need a fresh authenticator code** to download, every time.
 - **Backups.** The owner can download a full JSON backup (Security → Backups), and
   every Monday 2am Malaysia time owners are emailed one (Vercel Cron, `vercel.json`).
   To restore: `npm run db:restore -- backup.json` (shows what it will do), then add `--yes`.

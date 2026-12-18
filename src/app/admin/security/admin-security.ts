@@ -33,6 +33,8 @@ const EVENTS: Record<string, string> = {
   account_switched_off: 'Account switched off',
   account_switched_on: 'Account switched on',
   backup_downloaded: 'Backup downloaded',
+  backup_code_failed: 'Backup refused (wrong code)',
+  account_locked: 'Account locked from email link',
   backup_emailed: 'Weekly backup emailed',
 };
 
@@ -62,6 +64,8 @@ export class AdminSecurityComponent implements OnInit {
   readonly codes = signal<string[] | null>(null);
   readonly saved = signal(false);
   readonly regenOpen = signal(false);
+  readonly backupOpen = signal(false);
+  readonly backupCode = signal('');
 
   readonly lowCodes = signal(typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('sjss-low-codes') : null);
   readonly isOwner = computed(() => this.data()?.me.role === 'owner');
@@ -155,6 +159,35 @@ export class AdminSecurityComponent implements OnInit {
     this.notice.set('Codes copied.');
   }
 
+  // ── Backup (needs a fresh code) ─────────────────────────────────────
+  async downloadBackup(): Promise<void> {
+    this.busy.set(true);
+    this.error.set('');
+    try {
+      const res = await fetch('/api/admin/backup', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ code: this.backupCode().trim() }),
+      });
+      if (!res.ok) { this.error.set((await res.json().catch(() => ({}))).error || 'Backup failed. Please try again.'); return; }
+      const name = /filename="([^"]+)"/.exec(res.headers.get('content-disposition') ?? '')?.[1] ?? 'sjss-website-backup.json';
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(await res.blob());
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      this.backupOpen.set(false);
+      this.backupCode.set('');
+      this.notice.set('Backup downloaded. Keep the file somewhere private.');
+      await this.load();
+    } catch {
+      this.error.set('Network error. Check your connection and try again.');
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
   // ── Devices ─────────────────────────────────────────────────────────
   async signOutSession(s: Session): Promise<void> {
     if (await this.post({ action: 'sign-out-session', sessionId: s.id })) await this.load();
@@ -185,13 +218,14 @@ export class AdminSecurityComponent implements OnInit {
     if (e.event === 'sign_in' && e.detail?.newDevice) text += ' · new device';
     if (e.event === 'sign_in_failed' && e.detail?.reason === 'code') text += ' (wrong code)';
     if (e.event === 'sign_in_failed' && e.detail?.reason === 'switched_off') text += ' (account off)';
+    if (e.event === 'sign_in_failed' && e.detail?.reason === 'not_owner') text += ' (not the owner)';
     if (e.detail?.of) text += ` · ${e.detail.of}`;
     if (e.event === 'role_changed') text += ` → ${e.detail?.role}`;
     return text;
   }
 
   isBad(e: LogEvent): boolean {
-    return e.event === 'sign_in_failed' || (e.event === 'sign_in' && e.detail?.newDevice);
+    return ['sign_in_failed', 'backup_code_failed', 'account_locked'].includes(e.event) || (e.event === 'sign_in' && e.detail?.newDevice);
   }
 
   fullTime(iso: string): string {

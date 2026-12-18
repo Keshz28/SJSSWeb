@@ -5,8 +5,8 @@ import { hashToken, newToken } from './password.mjs';
 import { clientIp, cookie, describeDevice, fail, userAgent } from './http.mjs';
 import { appUrl, sendNotice } from './mail.mjs';
 
-/** Sessions end 30 days after sign-in, or after 7 days without any activity. */
-const SESSION_DAYS = 30, IDLE_DAYS = 7;
+/** Sessions end 7 days after sign-in, or after 1 day without any activity. */
+const SESSION_DAYS = 7, IDLE_DAYS = 1;
 const PROD = process.env.NODE_ENV === 'production';
 // __Host- makes browsers refuse the cookie unless it is Secure, host-only and path=/.
 const name = (n) => (PROD ? `__Host-sjss-web-${n}` : `sjss-web-${n}`);
@@ -15,6 +15,12 @@ export const SESSION_COOKIE = name('session');
 export const PENDING_COOKIE = name('2fa');
 /** A random id per browser, so a sign-in from a new device can be noticed. */
 const DEVICE_COOKIE = name('device');
+
+/**
+ * Single-admin mode (the default): only the owner can sign up, sign in or use the
+ * admin. ALLOW_STAFF_ACCOUNTS=on reopens staff accounts if that is ever wanted.
+ */
+export const staffAllowed = () => process.env.ALLOW_STAFF_ACCOUNTS === 'on';
 
 /** Every admin must have two-step sign-in. REQUIRE_2FA=off is for local testing only. */
 const enforce2fa = () => !(process.env.REQUIRE_2FA === 'off' && !PROD);
@@ -48,8 +54,9 @@ export async function currentUser(request) {
          from auth.sessions s join auth.users u on u.id = s.user_id
         where s.token_hash = $1 and s.expires_at > now()
           and s.last_seen_at > now() - make_interval(days => $2)
-          and u.email_confirmed_at is not null and u.disabled_at is null`,
-      [hashToken(token), IDLE_DAYS],
+          and u.email_confirmed_at is not null and u.disabled_at is null
+          and (u.role = 'owner' or $3)`,
+      [hashToken(token), IDLE_DAYS, staffAllowed()],
     );
     if (!row) return null;
     // Record activity at most hourly: the idle timeout without a write per request.
@@ -144,24 +151,64 @@ export async function completeLogin(sql, request, user, method) {
      on conflict (user_id, device_hash) do update set last_seen_at = now(), user_agent = excluded.user_agent`,
     [user.id, deviceHash, userAgent(request)],
   );
-  const newDevice = !known && any; // the very first sign-in is not worth an alert
+  const newDevice = !known && any;
   await logEvent(sql, request, { userId: user.id, email: user.email, event: 'sign_in', detail: { method, newDevice } });
-  return { cookies, alert: newDevice ? { to: user.email, ip: clientIp(request), ua: userAgent(request) } : null };
+  return {
+    cookies,
+    alert: { kind: newDevice ? 'new_device' : 'sign_in', to: user.email, ip: clientIp(request), ua: userAgent(request),
+      lockLink: await issueLockLink(sql, user.id) },
+  };
 }
 
-/** Emails the account holder about a sign-in from a browser not seen before. Never throws. */
-export async function sendNewDeviceAlert(alert) {
+/**
+ * A one-click "this wasn't me" link for alert emails. Several can be valid at once
+ * (one per email), each for 7 days. Opening it only shows a button; locking takes a click,
+ * so email scanners that open links cannot lock the account.
+ */
+export async function issueLockLink(sql, userId) {
+  const raw = newToken();
+  await sql('delete from auth.email_tokens where expires_at <= now()');
+  await sql(
+    `insert into auth.email_tokens(token_hash, user_id, purpose, expires_at) values ($1, $2, 'lock_account', now() + interval '7 days')`,
+    [hashToken(raw), userId],
+  );
+  return `${safeAppUrl()}/admin/lock?token=${raw}`;
+}
+
+const ALERTS = {
+  sign_in: {
+    subject: 'Sign-in to your SJ Sunrise admin account',
+    text: 'Your SJ Sunrise website admin account was just signed in.',
+  },
+  new_device: {
+    subject: 'New device signed in to your SJ Sunrise admin account',
+    text: 'Your SJ Sunrise website admin account was just signed in from a device it has not used before.',
+  },
+  wrong_password: {
+    subject: 'Failed sign-in attempt on your SJ Sunrise admin account',
+    text: 'Someone just tried to sign in to your SJ Sunrise website admin account with a wrong password. (You will get at most one of these emails an hour.)',
+  },
+  wrong_code: {
+    subject: 'URGENT: someone has your SJ Sunrise admin password',
+    text: 'Someone just entered the CORRECT password for your SJ Sunrise website admin account, but a wrong authenticator code. If this was not you, your password is known to someone else: two-step sign-in stopped them, but change your password now.',
+  },
+};
+
+/** Emails the account holder about a sign-in or a failed attempt. Never throws. */
+export async function sendSignInAlert(alert) {
   if (!alert) return;
-  await sendNotice({
-    to: alert.to,
-    subject: 'New sign-in to your SJ Sunrise admin account',
-    lines: [
-      `Your SJ Sunrise website admin account was just signed in from a device it has not used before.`,
-      `When: ${malaysiaTime()}\nDevice: ${describeDevice(alert.ua)}\nIP address: ${alert.ip}`,
-      `If this was you, there is nothing to do.`,
-      `If it was not you, reset your password now at ${safeAppUrl()}/admin/login (choose "Forgot password?"), then tell the site owner. They can sign the other device out from Admin → Security.`,
-    ],
-  }).catch((e) => console.error('New-device alert not sent:', e.message));
+  const a = ALERTS[alert.kind];
+  const lines = [
+    a.text,
+    `When: ${malaysiaTime()}\nDevice: ${describeDevice(alert.ua)}\nIP address: ${alert.ip}`,
+  ];
+  if (alert.kind === 'sign_in' || alert.kind === 'new_device') lines.push('If this was you, there is nothing to do.');
+  if (alert.lockLink) lines.push(
+    `If this was NOT you, lock the account straight away: ${alert.lockLink}`,
+    `Locking signs every device out and switches off the password. To get back in, choose "Forgot password?" at ${safeAppUrl()}/admin/login, set a new password, and sign in with your authenticator code. If you think your email was accessed too, change your Google password first.`,
+  );
+  await sendNotice({ to: alert.to, subject: a.subject, lines })
+    .catch((e) => console.error('Sign-in alert not sent:', e.message));
 }
 
 /** A short security notice to one admin (password changed, 2FA reset…). Never throws. */

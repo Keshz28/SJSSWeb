@@ -39,7 +39,12 @@
       }
 
       @if (mode() === 'signup') {
-        <p class="form-hint">Only emails on the staff list can create an account. We'll email you a link to confirm.</p>
+        <p class="form-hint">Only for setting up the site owner's account. Once it exists, sign-up is closed. We'll email you a link to confirm.</p>
+      }
+      @if (mode() === 'lock' && !notice()) {
+        <p class="form-hint">Use this if you got a security email about a sign-in that was not you. It signs out every
+          device and switches off the password straight away. To get back in afterwards, choose
+          "Forgot password?", set a new password, and sign in with your authenticator code.</p>
       }
       @if (mode() === 'forgot') {
         <p class="form-hint">We'll email you a link to choose a new password.</p>
@@ -52,8 +57,8 @@
         <div class="notice-msg" role="status">{{ notice() }}</div>
       }
 
-      @if (mode() !== 'confirm') {
-        <button type="submit" class="login-btn" [disabled]="!canSubmit()">
+      @if (mode() !== 'confirm' && !(mode() === 'lock' && notice())) {
+        <button type="submit" class="login-btn" [class.danger]="mode() === 'lock'" [disabled]="!canSubmit() || (mode() === 'lock' && !token)">
           @if (loading()) {
             <span class="spinner"></span> Please wait...
           } @else {
@@ -69,7 +74,7 @@
       @switch (mode()) {
         @case ('signin') {
           <button type="button" (click)="switchTo('forgot')">Forgot password?</button>
-          <button type="button" (click)="switchTo('signup')">New staff? Create an account</button>
+          <button type="button" (click)="switchTo('signup')">First-time setup</button>
         }
         @default {
           <button type="button" (click)="switchTo('signin')">&#8592; Back to sign in</button>

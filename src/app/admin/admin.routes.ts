@@ -16,6 +16,7 @@ export const adminRoutes: Routes = [
   { path: 'login', component: AdminLoginComponent },
   { path: 'confirm', component: AdminLoginComponent, data: { mode: 'confirm' } },
   { path: 'reset', component: AdminLoginComponent, data: { mode: 'reset' } },
+  { path: 'lock', component: AdminLoginComponent, data: { mode: 'lock' } },
   {
     path: '',
     component: AdminLayoutComponent,

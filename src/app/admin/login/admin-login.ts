@@ -5,7 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 
 /** sign in, create account (staff list only), forgot password, and the two email-link pages. */
-type Mode = 'signin' | 'code' | 'signup' | 'forgot' | 'confirm' | 'reset';
+type Mode = 'signin' | 'code' | 'signup' | 'forgot' | 'confirm' | 'reset' | 'lock';
 
 @Component({
   selector: 'app-admin-login',
@@ -29,15 +29,15 @@ export class AdminLoginComponent implements OnInit {
   readonly error    = signal('');
   readonly notice   = signal('');
   readonly loading  = signal(false);
-  private token = '';
+  protected token = '';
 
   readonly title = computed(() => ({
     signin: 'Admin Portal', code: 'Two-step sign-in', signup: 'Create admin account', forgot: 'Reset your password',
-    confirm: 'Confirming your email', reset: 'Choose a new password',
+    confirm: 'Confirming your email', reset: 'Choose a new password', lock: 'Lock the admin account',
   })[this.mode()]);
 
   readonly submitLabel = computed(() => ({
-    signin: 'Sign In', code: 'Verify', signup: 'Create account', forgot: 'Send reset link', reset: 'Save new password', confirm: '',
+    signin: 'Sign In', code: 'Verify', signup: 'Create account', forgot: 'Send reset link', reset: 'Save new password', confirm: '', lock: 'Lock my account now',
   })[this.mode()]);
 
   readonly needsEmail = computed(() => ['signin', 'signup', 'forgot'].includes(this.mode()));
@@ -48,10 +48,10 @@ export class AdminLoginComponent implements OnInit {
 
   ngOnInit(): void {
     const mode = this.route.snapshot.data['mode'] as Mode | undefined;
-    if (mode === 'confirm' || mode === 'reset') this.mode.set(mode);
+    if (mode === 'confirm' || mode === 'reset' || mode === 'lock') this.mode.set(mode);
     if (!this.browser) return; // prerendering: the token only exists in the real browser
     this.token = this.route.snapshot.queryParamMap.get('token') ?? '';
-    if (mode === 'confirm' || mode === 'reset') {
+    if (mode === 'confirm' || mode === 'reset' || mode === 'lock') {
       this.mode.set(mode);
       // Keep the one-time token out of the address bar and browser history.
       history.replaceState(history.state, '', location.pathname);
@@ -82,6 +82,7 @@ export class AdminLoginComponent implements OnInit {
         forgot: () => this.auth.forgot(email),
         confirm: () => this.auth.confirm(this.token),
         reset: () => this.auth.reset(this.token, this.password()),
+        lock: () => this.auth.lock(this.token),
       })[this.mode()]();
 
       if (!result.ok) {
