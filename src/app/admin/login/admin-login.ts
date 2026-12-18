@@ -5,7 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 
 /** sign in, create account (staff list only), forgot password, and the two email-link pages. */
-type Mode = 'signin' | 'signup' | 'forgot' | 'confirm' | 'reset';
+type Mode = 'signin' | 'code' | 'signup' | 'forgot' | 'confirm' | 'reset';
 
 @Component({
   selector: 'app-admin-login',
@@ -25,24 +25,26 @@ export class AdminLoginComponent implements OnInit {
   readonly mode     = signal<Mode>('signin');
   readonly email    = signal('');
   readonly password = signal('');
+  readonly code     = signal('');
   readonly error    = signal('');
   readonly notice   = signal('');
   readonly loading  = signal(false);
   private token = '';
 
   readonly title = computed(() => ({
-    signin: 'Admin Portal', signup: 'Create admin account', forgot: 'Reset your password',
+    signin: 'Admin Portal', code: 'Two-step sign-in', signup: 'Create admin account', forgot: 'Reset your password',
     confirm: 'Confirming your email', reset: 'Choose a new password',
   })[this.mode()]);
 
   readonly submitLabel = computed(() => ({
-    signin: 'Sign In', signup: 'Create account', forgot: 'Send reset link', reset: 'Save new password', confirm: '',
+    signin: 'Sign In', code: 'Verify', signup: 'Create account', forgot: 'Send reset link', reset: 'Save new password', confirm: '',
   })[this.mode()]);
 
   readonly needsEmail = computed(() => ['signin', 'signup', 'forgot'].includes(this.mode()));
   readonly needsPassword = computed(() => ['signin', 'signup', 'reset'].includes(this.mode()));
   readonly canSubmit = computed(() =>
-    !this.loading() && (!this.needsEmail() || !!this.email().trim()) && (!this.needsPassword() || !!this.password()));
+    !this.loading() && (!this.needsEmail() || !!this.email().trim()) && (!this.needsPassword() || !!this.password())
+    && (this.mode() !== 'code' || this.code().trim().length >= 6));
 
   ngOnInit(): void {
     const mode = this.route.snapshot.data['mode'] as Mode | undefined;
@@ -63,6 +65,7 @@ export class AdminLoginComponent implements OnInit {
     this.error.set('');
     this.notice.set('');
     this.password.set('');
+    this.code.set('');
   }
 
   async submit(): Promise<void> {
@@ -74,14 +77,26 @@ export class AdminLoginComponent implements OnInit {
     try {
       const result = await ({
         signin: () => this.auth.login(email, this.password()),
+        code: () => this.auth.verify(this.code().trim()),
         signup: () => this.auth.signup(email, this.password()),
         forgot: () => this.auth.forgot(email),
         confirm: () => this.auth.confirm(this.token),
         reset: () => this.auth.reset(this.token, this.password()),
       })[this.mode()]();
 
-      if (!result.ok) { this.error.set(result.message); return; }
-      if (this.auth.isLoggedIn()) { await this.router.navigate(['/admin/dashboard']); return; }
+      if (!result.ok) {
+        this.error.set(result.message);
+        // The 5-minute window closed or too many wrong codes: start again.
+        if (this.mode() === 'code' && /sign in again/i.test(result.message)) { this.mode.set('signin'); this.code.set(''); }
+        return;
+      }
+      if (result.twoFactor) { this.password.set(''); this.mode.set('code'); return; }
+      if (this.auth.isLoggedIn()) {
+        if (result.recoveryCodesLeft !== undefined && result.recoveryCodesLeft <= 3)
+          sessionStorage.setItem('sjss-low-codes', String(result.recoveryCodesLeft));
+        await this.router.navigate([this.auth.user()?.twoFactor ? '/admin/dashboard' : '/admin/security']);
+        return;
+      }
       this.password.set('');
       this.notice.set(result.message ?? 'Done.');
     } catch (e) {

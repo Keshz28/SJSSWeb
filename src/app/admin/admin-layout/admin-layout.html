@@ -49,6 +49,10 @@
         <span class="nav-icon">&#9654;</span>
         <span>Activity Log</span>
       </a>
+      <a routerLink="/admin/security" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">&#9919;</span>
+        <span>Security</span>
+      </a>
     </nav>
 
     <div class="sidebar-footer">
@@ -67,7 +71,7 @@
         <span class="topbar-greeting">Signed in as {{ auth.user()?.email }}</span>
       </div>
       <div class="topbar-right">
-        <span class="topbar-badge">Administrator</span>
+        <span class="topbar-badge">{{ auth.user()?.role === 'owner' ? 'Owner' : 'Staff' }}</span>
       </div>
     </header>
     @if (data.saveError()) {

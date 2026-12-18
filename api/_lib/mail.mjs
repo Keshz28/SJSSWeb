@@ -39,6 +39,28 @@ export function assertMailReady() {
 
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
+const FOOTER = 'SJ Sunrise Services website';
+
+/**
+ * Sends a plain notice (security alerts, backups). Without SMTP in development,
+ * prints it instead. `attachments` follows nodemailer's format.
+ */
+export async function sendNotice({ to, subject, lines, attachments }) {
+  const text = `${lines.join('\n\n')}\n\n${FOOTER}`;
+  if (!smtpConfigured()) {
+    console.log(`\n[email to ${to}] ${subject}\n${text}${attachments?.length ? `\n(+${attachments.length} attachment)` : ''}\n`);
+    return;
+  }
+  await mailer().sendMail({
+    from: process.env.MAIL_FROM || process.env.SMTP_USER,
+    to,
+    subject,
+    text,
+    html: lines.map((l) => `<p>${esc(l)}</p>`).join('') + `<p style="color:#666;font-size:13px">${FOOTER}</p>`,
+    attachments,
+  });
+}
+
 /** Sends a short email with one action link. Without SMTP in development, prints the link. */
 export async function sendLinkEmail({ to, subject, intro, action, link }) {
   if (!smtpConfigured()) {
@@ -49,8 +71,8 @@ export async function sendLinkEmail({ to, subject, intro, action, link }) {
     from: process.env.MAIL_FROM || process.env.SMTP_USER,
     to,
     subject,
-    text: `${intro}\n\n${action}: ${link}\n\nIf you did not ask for this, you can ignore this email.\n\nSJ Sunrise Services website`,
+    text: `${intro}\n\n${action}: ${link}\n\nIf you did not ask for this, you can ignore this email.\n\n${FOOTER}`,
     html: `<p>${esc(intro)}</p><p><a href="${esc(link)}">${esc(action)}</a></p>
-      <p style="color:#666;font-size:13px">If you did not ask for this, you can ignore this email.<br>SJ Sunrise Services website</p>`,
+      <p style="color:#666;font-size:13px">If you did not ask for this, you can ignore this email.<br>${FOOTER}</p>`,
   });
 }

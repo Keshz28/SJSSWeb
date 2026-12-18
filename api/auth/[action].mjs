@@ -2,9 +2,13 @@
 // Messages never reveal whether an email has an account.
 import { z } from 'zod';
 import { tx } from '../_lib/db.mjs';
-import { clientIp, fail, handle, json, readJson, sameOrigin } from '../_lib/http.mjs';
+import { clientIp, cookie, fail, handle, json, readJson, sameOrigin } from '../_lib/http.mjs';
 import { hashPassword, hashToken, newToken, verifyPassword } from '../_lib/password.mjs';
-import { currentUser, endSession, invited, startSession, throttle } from '../_lib/auth.mjs';
+import {
+  PENDING_COOKIE, clearPendingCookie, completeLogin, currentUser, endSession, invited, logEvent, publicUser,
+  sendNewDeviceAlert, sendSecurityNotice, startPending, throttle,
+} from '../_lib/auth.mjs';
+import { decryptSecret, hashRecoveryCode, verifyTotp } from '../_lib/totp.mjs';
 import { appUrl, assertMailReady, sendLinkEmail } from '../_lib/mail.mjs';
 
 const email = z.string().trim().toLowerCase().email().max(320);
@@ -17,8 +21,7 @@ const action = (request) => new URL(request.url).pathname.split('/').filter(Bool
 
 export const GET = handle(async (request) => {
   if (action(request) !== 'me') return fail(404, 'Not found.');
-  const user = await currentUser(request);
-  return json({ user });
+  return json({ user: publicUser(await currentUser(request)) });
 });
 
 async function issueEmailToken(sql, userId, purpose, hours) {
@@ -47,18 +50,95 @@ const ACTIONS = {
     const ip = clientIp(request);
     if ((await throttle(`login-ip:${ip}`, 30, 900)) || (await throttle(`login:${e}`, 10, 900)))
       return fail(429, 'Too many attempts. Please wait 15 minutes and try again.');
-    return tx(async (sql) => {
-      const [u] = await sql('select id, email, password_hash, email_confirmed_at from auth.users where email = $1', [e]);
+    const { response, alert } = await tx(async (sql) => {
+      const [u] = await sql(
+        `select id, email, role, password_hash, email_confirmed_at, disabled_at, totp_enabled_at
+           from auth.users where email = $1`, [e]);
       const ok = await verifyPassword(p, u?.password_hash ?? DUMMY_HASH);
-      if (!u || !ok || !invited(u.email)) return fail(401, 'Incorrect email or password.');
-      if (!u.email_confirmed_at) return fail(403, 'Please confirm your email first: use the link we sent you.');
-      const setCookie = await startSession(sql, u.id);
-      return json({ user: { id: u.id, email: u.email } }, 200, { 'set-cookie': setCookie });
+      if (!u || !ok || !invited(u.email)) {
+        await logEvent(sql, request, { userId: u?.id ?? null, email: e, event: 'sign_in_failed', detail: { reason: 'password' } });
+        return { response: fail(401, 'Incorrect email or password.') };
+      }
+      if (!u.email_confirmed_at) return { response: fail(403, 'Please confirm your email first: use the link we sent you.') };
+      if (u.disabled_at) {
+        await logEvent(sql, request, { userId: u.id, email: u.email, event: 'sign_in_failed', detail: { reason: 'switched_off' } });
+        return { response: fail(403, 'This account has been switched off. Ask the site owner.') };
+      }
+      if (u.totp_enabled_at)
+        return { response: json({ twoFactor: true }, 200, { 'set-cookie': await startPending(sql, u.id) }) };
+      const done = await completeLogin(sql, request, u, 'password');
+      return {
+        response: json({ user: publicUser({ ...u, twoFactor: false }) }, 200, done.cookies.map((c) => ['set-cookie', c])),
+        alert: done.alert,
+      };
     });
+    await sendNewDeviceAlert(alert);
+    return response;
+  },
+
+  /** Second step: the 6-digit authenticator code, or one recovery code. */
+  async verify(request, body) {
+    const { code } = z.object({ code: z.string().trim().min(6).max(20) }).parse(body);
+    const raw = cookie(request, PENDING_COOKIE);
+    const expired = () => fail(401, 'That took too long. Please sign in again.');
+    if (!raw || raw.length > 100) return expired();
+    const { response, alert } = await tx(async (sql) => {
+      const [p] = await sql(
+        `select p.user_id, p.attempts, u.id, u.email, u.role, u.totp_secret, u.totp_last_step, u.disabled_at
+           from auth.pending_logins p join auth.users u on u.id = p.user_id
+          where p.token_hash = $1 and p.expires_at > now() and u.totp_enabled_at is not null`,
+        [hashToken(raw)],
+      );
+      if (!p || p.disabled_at || !invited(p.email)) return { response: expired() };
+      if (await throttle(`2fa:${p.id}`, 10, 900, sql))
+        return { response: fail(429, 'Too many wrong codes. Please wait 15 minutes and try again.') };
+
+      let method = null;
+      if (/^\d{6}$/.test(code)) {
+        const step = verifyTotp(decryptSecret(p.totp_secret), code, p.totp_last_step);
+        // Recording the step atomically stops the same code being used twice, even at once.
+        if (step != null && (await sql(
+          `update auth.users set totp_last_step = $1 where id = $2 and (totp_last_step is null or totp_last_step < $1) returning id`,
+          [step, p.id])).length) method = 'authenticator';
+      } else {
+        const used = await sql(
+          `update auth.recovery_codes set used_at = now() where user_id = $1 and code_hash = $2 and used_at is null returning code_hash`,
+          [p.id, hashRecoveryCode(code)]);
+        if (used.length) method = 'recovery_code';
+      }
+
+      if (!method) {
+        const [{ attempts }] = await sql(
+          'update auth.pending_logins set attempts = attempts + 1 where token_hash = $1 returning attempts', [hashToken(raw)]);
+        await logEvent(sql, request, { userId: p.id, email: p.email, event: 'sign_in_failed', detail: { reason: 'code' } });
+        if (attempts >= 5) {
+          await sql('delete from auth.pending_logins where token_hash = $1', [hashToken(raw)]);
+          return { response: json({ error: 'Too many wrong codes. Please sign in again.' }, 401, { 'set-cookie': clearPendingCookie() }) };
+        }
+        return { response: fail(400, 'That code is not right. Check your authenticator app and try again.') };
+      }
+
+      await sql('delete from auth.pending_logins where token_hash = $1', [hashToken(raw)]);
+      const done = await completeLogin(sql, request, p, method);
+      const [{ left }] = await sql(
+        'select count(*)::int as left from auth.recovery_codes where user_id = $1 and used_at is null', [p.id]);
+      return {
+        response: json(
+          { user: publicUser({ ...p, twoFactor: true }), recoveryCodesLeft: left },
+          200,
+          [...done.cookies, clearPendingCookie()].map((c) => ['set-cookie', c]),
+        ),
+        alert: done.alert,
+      };
+    });
+    await sendNewDeviceAlert(alert);
+    return response;
   },
 
   async logout(request) {
-    return json({ ok: true }, 200, { 'set-cookie': await endSession(request) });
+    const user = await currentUser(request);
+    if (user) await tx((sql) => logEvent(sql, request, { userId: user.id, email: user.email, event: 'sign_out' }));
+    return json({ ok: true }, 200, [['set-cookie', await endSession(request)], ['set-cookie', clearPendingCookie()]]);
   },
 
   async signup(request, body) {
@@ -89,13 +169,27 @@ const ACTIONS = {
 
   async confirm(request, body) {
     const { token: raw } = z.object({ token }).parse(body);
-    return tx(async (sql) => {
+    const { response, alert } = await tx(async (sql) => {
       const userId = await useEmailToken(sql, raw, 'confirm_email');
-      if (!userId) return fail(400, 'This link has expired or was already used. Sign up again to get a new one.');
-      const [u] = await sql('update auth.users set email_confirmed_at = now(), updated_at = now() where id = $1 returning id, email', [userId]);
-      if (!invited(u.email)) return fail(403, 'This email is no longer on the staff list.');
-      return json({ user: u }, 200, { 'set-cookie': await startSession(sql, u.id) });
+      if (!userId) return { response: fail(400, 'This link has expired or was already used. Sign up again to get a new one.') };
+      const [u] = await sql(
+        `update auth.users set email_confirmed_at = now(), updated_at = now() where id = $1
+         returning id, email, role, disabled_at`, [userId]);
+      if (!invited(u.email) || u.disabled_at) return { response: fail(403, 'This email is no longer on the staff list.') };
+      // The very first account on the site becomes its owner.
+      const [owner] = await sql(
+        `update auth.users set role = 'owner' where id = $1
+           and not exists (select 1 from auth.users where role = 'owner') returning role`, [u.id]);
+      if (owner) u.role = 'owner';
+      await logEvent(sql, request, { userId: u.id, email: u.email, event: 'account_confirmed', detail: { role: u.role } });
+      const done = await completeLogin(sql, request, u, 'email_link');
+      return {
+        response: json({ user: publicUser({ ...u, twoFactor: false }) }, 200, done.cookies.map((c) => ['set-cookie', c])),
+        alert: done.alert,
+      };
     });
+    await sendNewDeviceAlert(alert);
+    return response;
   },
 
   async forgot(request, body) {
@@ -104,7 +198,7 @@ const ACTIONS = {
       return fail(429, 'Too many requests. Please try again later.');
     assertMailReady();
     const link = await tx(async (sql) => {
-      const [u] = await sql('select id, email from auth.users where email = $1 and email_confirmed_at is not null', [e]);
+      const [u] = await sql('select id, email from auth.users where email = $1 and email_confirmed_at is not null and disabled_at is null', [e]);
       if (!u || !invited(u.email)) return null;
       return `${appUrl()}/admin/reset?token=${await issueEmailToken(sql, u.id, 'reset_password', 1)}`;
     });
@@ -119,15 +213,29 @@ const ACTIONS = {
   async reset(request, body) {
     const { token: raw, password: p } = z.object({ token, password }).parse(body);
     const hash = await hashPassword(p);
-    return tx(async (sql) => {
+    const { response, notify, alert } = await tx(async (sql) => {
       const userId = await useEmailToken(sql, raw, 'reset_password');
-      if (!userId) return fail(400, 'This link has expired or was already used. Ask for a new one.');
-      const [u] = await sql('update auth.users set password_hash = $1, updated_at = now() where id = $2 returning id, email', [hash, userId]);
-      // A new password signs out every other device.
+      if (!userId) return { response: fail(400, 'This link has expired or was already used. Ask for a new one.') };
+      const [u] = await sql(
+        `update auth.users set password_hash = $1, updated_at = now() where id = $2
+         returning id, email, role, disabled_at, totp_enabled_at is not null as two_factor`, [hash, userId]);
+      // A new password signs out every device.
       await sql('delete from auth.sessions where user_id = $1', [userId]);
-      if (!invited(u.email)) return fail(403, 'This email is no longer on the staff list.');
-      return json({ user: u }, 200, { 'set-cookie': await startSession(sql, u.id) });
+      await logEvent(sql, request, { userId: u.id, email: u.email, event: 'password_reset' });
+      if (!invited(u.email) || u.disabled_at) return { response: fail(403, 'This email is no longer on the staff list.') };
+      // An emailed link alone must never get past two-step sign-in.
+      if (u.two_factor)
+        return { notify: u.email, response: json({ ok: true, message: 'Password changed. Sign in with your new password and your authenticator code.' }) };
+      const done = await completeLogin(sql, request, u, 'password_reset');
+      return {
+        notify: u.email, alert: done.alert,
+        response: json({ user: publicUser({ ...u, twoFactor: false }) }, 200, done.cookies.map((c) => ['set-cookie', c])),
+      };
     });
+    if (notify) await sendSecurityNotice(notify, 'Your SJ Sunrise admin password was changed',
+      'The password for your SJ Sunrise website admin account was just changed, and every device was signed out.');
+    await sendNewDeviceAlert(alert);
+    return response;
   },
 };
 

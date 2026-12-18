@@ -10,6 +10,7 @@ import { AdminTeamComponent } from './team/admin-team';
 import { AdminCertificatesComponent } from './certificates/admin-certificates';
 import { AdminActivityComponent } from './activity/admin-activity';
 import { AdminBookingsComponent } from './bookings/admin-bookings';
+import { AdminSecurityComponent } from './security/admin-security';
 
 export const adminRoutes: Routes = [
   { path: 'login', component: AdminLoginComponent },
@@ -19,6 +20,7 @@ export const adminRoutes: Routes = [
     path: '',
     component: AdminLayoutComponent,
     canActivate: [authGuard],
+    canActivateChild: [authGuard],
     children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'dashboard',    component: AdminDashboardComponent },
@@ -29,6 +31,7 @@ export const adminRoutes: Routes = [
       { path: 'team',         component: AdminTeamComponent },
       { path: 'certificates', component: AdminCertificatesComponent },
       { path: 'activity',     component: AdminActivityComponent },
+      { path: 'security',     component: AdminSecurityComponent },
     ]
   }
 ];

@@ -1,0 +1,205 @@
+<div class="admin-page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Security</h1>
+      <p class="page-desc">Two-step sign-in, your signed-in devices and the sign-in log</p>
+    </div>
+  </div>
+
+  @if (error()) { <div class="msg error" role="alert">{{ error() }}</div> }
+  @if (notice()) { <div class="msg ok" role="status">{{ notice() }}</div> }
+
+  @if (loading()) {
+    <p class="page-desc">Loading…</p>
+  } @else if (data(); as d) {
+
+    <!-- ── Recovery codes, shown once ─────────────────────────────── -->
+    @if (codes(); as list) {
+      <section class="card highlight">
+        <h2>Save your recovery codes</h2>
+        <p>If you lose your phone, each of these codes lets you sign in once instead of the 6-digit code.
+          <b>This is the only time they are shown.</b> Download them or write them down, and keep them somewhere safe (not on the same phone).</p>
+        <ol class="codes">
+          @for (c of list; track c) { <li>{{ c }}</li> }
+        </ol>
+        <div class="row">
+          <button type="button" class="btn" (click)="downloadCodes()">Download as a file</button>
+          <button type="button" class="btn ghost" (click)="copyCodes()">Copy</button>
+        </div>
+        <label class="check">
+          <input type="checkbox" [ngModel]="saved()" (ngModelChange)="saved.set($event)" name="saved" />
+          I have saved these codes somewhere safe
+        </label>
+        <button type="button" class="btn" [disabled]="!saved()" (click)="doneWithCodes()">Continue</button>
+      </section>
+    } @else {
+
+    <!-- ── Two-step sign-in ───────────────────────────────────────── -->
+    <section class="card" [class.highlight]="!d.me.twoFactor">
+      <h2>Two-step sign-in
+        <span class="badge" [class.on]="d.me.twoFactor">{{ d.me.twoFactor ? 'On' : 'Off' }}</span>
+      </h2>
+
+      @if (!d.me.twoFactor) {
+        <p>Every admin must set this up before using the admin panel. After your password, you'll also enter a
+          6-digit code from an app on your phone, so a stolen password alone can't get anyone in.</p>
+
+        @if (!setup()) {
+          <ol class="steps">
+            <li>Install <b>Google Authenticator</b> or <b>Microsoft Authenticator</b> on your phone (free, from the App Store or Play Store).</li>
+            <li>Press the button below and scan the QR code with the app.</li>
+            <li>Type the 6-digit code the app shows.</li>
+          </ol>
+          <button type="button" class="btn" [disabled]="busy()" (click)="startSetup()">Set up two-step sign-in</button>
+        } @else {
+          <div class="setup">
+            <img [src]="setup()!.qr" width="220" height="220" alt="QR code for your authenticator app" />
+            <div>
+              <p>In the app, tap <b>+</b> then <b>Scan a QR code</b>, and point your phone at this code.</p>
+              <p class="small">Can't scan? Choose "Enter a setup key" and type this key:</p>
+              <code class="key">{{ setup()!.secret }}</code>
+              <form (ngSubmit)="enable()" class="row">
+                <input class="code-input" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
+                       placeholder="123456" aria-label="6-digit code"
+                       [ngModel]="code()" (ngModelChange)="code.set($event)" />
+                <button type="submit" class="btn" [disabled]="busy() || code().trim().length !== 6">Switch on</button>
+              </form>
+            </div>
+          </div>
+        }
+      } @else {
+        <p>Your account asks for a code from your authenticator app at every sign-in.
+          You have <b>{{ d.me.recoveryCodesLeft }}</b> unused recovery code{{ d.me.recoveryCodesLeft === 1 ? '' : 's' }}.</p>
+        @if (d.me.recoveryCodesLeft <= 3 || lowCodes()) {
+          <p class="warn">You're running low on recovery codes. Make a new set now.</p>
+        }
+        @if (!regenOpen()) {
+          <button type="button" class="btn ghost" (click)="regenOpen.set(true)">Make new recovery codes</button>
+        } @else {
+          <form (ngSubmit)="regenerate()" class="row">
+            <input class="code-input" name="regen" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
+                   placeholder="123456" aria-label="Current 6-digit code"
+                   [ngModel]="code()" (ngModelChange)="code.set($event)" />
+            <button type="submit" class="btn" [disabled]="busy() || code().trim().length !== 6">Make new codes</button>
+            <button type="button" class="btn ghost" (click)="regenOpen.set(false)">Cancel</button>
+          </form>
+          <p class="small">Enter the current code from your app. Your old recovery codes will stop working.</p>
+        }
+        <p class="small">New phone or lost your phone? Ask the owner to reset your two-step sign-in, then set it up again.</p>
+      }
+    </section>
+
+    @if (d.me.twoFactor) {
+      <!-- ── Your devices ───────────────────────────────────────── -->
+      <section class="card">
+        <h2>Your signed-in devices</h2>
+        <ul class="rows">
+          @for (s of d.sessions; track s.id) {
+            <li>
+              <div>
+                <b>{{ s.device }}</b> @if (s.current) { <span class="badge on">This device</span> }
+                <small>Signed in {{ relativeTime(s.created_at) }} · last active {{ relativeTime(s.last_seen_at) }}{{ s.ip ? ' · ' + s.ip : '' }}</small>
+              </div>
+              @if (!s.current) {
+                <button type="button" class="btn ghost small-btn" [disabled]="busy()" (click)="signOutSession(s)">Sign out</button>
+              }
+            </li>
+          }
+        </ul>
+        @if (d.sessions.length > 1) {
+          <button type="button" class="btn ghost" [disabled]="busy()" (click)="signOutOthers()">Sign out all other devices</button>
+        }
+      </section>
+
+      @if (isOwner()) {
+        <!-- ── Owner: staff ───────────────────────────────────── -->
+        <section class="card">
+          <h2>Staff accounts</h2>
+          <p class="small">Who can create an account is set by the invite list (ALLOWED_SIGNUP_EMAILS in Vercel). Here you can change
+            roles, sign people out, reset a lost phone, or switch an account off straight away.</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Account</th><th>Role</th><th>Two-step</th><th>Last sign-in</th><th></th></tr></thead>
+              <tbody>
+                @for (s of d.staff; track s.id) {
+                  <tr [class.off]="s.disabled_at">
+                    <td>
+                      <b>{{ s.email }}</b>
+                      @if (s.email === d.me.email) { <span class="badge">You</span> }
+                      @if (s.disabled_at) { <span class="badge bad">Switched off</span> }
+                      @if (!s.confirmed) { <span class="badge">Not confirmed</span> }
+                      <small>{{ s.active_sessions }} active device{{ s.active_sessions === 1 ? '' : 's' }}</small>
+                    </td>
+                    <td>
+                      @if (s.email === d.me.email) { {{ s.role }} } @else {
+                        <select [disabled]="busy()" (change)="setRole(s, $any($event.target).value)" [attr.aria-label]="'Role for ' + s.email">
+                          <option value="staff" [selected]="s.role === 'staff'">staff</option>
+                          <option value="owner" [selected]="s.role === 'owner'">owner</option>
+                        </select>
+                      }
+                    </td>
+                    <td><span class="badge" [class.on]="s.two_factor" [class.bad]="!s.two_factor">{{ s.two_factor ? 'On' : 'Not set up' }}</span></td>
+                    <td>{{ s.last_sign_in ? relativeTime(s.last_sign_in) : '—' }}</td>
+                    <td class="actions">
+                      @if (s.email !== d.me.email) {
+                        @if (s.active_sessions) {
+                          <button type="button" class="link" [disabled]="busy()"
+                            (click)="staffAction(s, 'sign-out-user', {}, 'Sign ' + s.email + ' out of every device?')">Sign out</button>
+                        }
+                        @if (s.two_factor) {
+                          <button type="button" class="link" [disabled]="busy()"
+                            (click)="staffAction(s, 'reset-2fa', {}, 'Reset two-step sign-in for ' + s.email + '? Only do this if they lost their phone. They will set it up again at their next sign-in.')">Reset two-step</button>
+                        }
+                        @if (s.disabled_at) {
+                          <button type="button" class="link" [disabled]="busy()" (click)="staffAction(s, 'switch-on')">Switch on</button>
+                        } @else {
+                          <button type="button" class="link danger" [disabled]="busy()"
+                            (click)="staffAction(s, 'switch-off', {}, 'Switch off ' + s.email + '? They are signed out at once and cannot sign in until you switch them back on.')">Switch off</button>
+                        }
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (d.invited?.length) {
+            <p class="small">Invited but no account yet: {{ d.invited!.join(', ') }}</p>
+          }
+        </section>
+
+        <!-- ── Owner: backups ─────────────────────────────────── -->
+        <section class="card">
+          <h2>Backups</h2>
+          <p>Download a copy of everything on the website: page content and its edit history, every booking and enquiry,
+            and the staff list (no passwords). Owners are also emailed a backup every Monday morning.</p>
+          <p class="small">The file contains customers' names and phone numbers. Keep it private.</p>
+          <a class="btn" href="/api/admin/backup" download>Download backup</a>
+        </section>
+      }
+
+      <!-- ── Sign-in log ────────────────────────────────────────── -->
+      <section class="card">
+        <h2>Sign-in log</h2>
+        <p class="small">{{ isOwner() ? 'Everyone’s sign-ins and security changes (latest 300).' : 'Your latest 50 sign-ins and security changes.' }}
+          Kept for 400 days.</p>
+        @if (d.events.length === 0) {
+          <p class="small">Nothing yet.</p>
+        } @else {
+          <ul class="rows log">
+            @for (e of d.events; track e.id) {
+              <li [class.bad]="isBad(e)">
+                <div>
+                  <b>{{ label(e) }}</b>
+                  <small>{{ isOwner() && e.email ? e.email + ' · ' : '' }}{{ e.device }}{{ e.ip ? ' · ' + e.ip : '' }}</small>
+                </div>
+                <time [title]="fullTime(e.created_at)">{{ relativeTime(e.created_at) }}</time>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    }
+    }
+  }
+</div>

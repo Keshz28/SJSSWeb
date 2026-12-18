@@ -3,9 +3,19 @@ import pg from 'pg';
 
 const { Pool, types: pgTypes } = pg;
 
-/** True when a Postgres connection string is configured. */
+/**
+ * The connection string for this deployment. Preview deployments (every push to a
+ * branch other than main) never use the live database, even if DATABASE_URL is
+ * shared with them by mistake: they use PREVIEW_DATABASE_URL (e.g. a Neon branch)
+ * or run without a database, showing the built-in content.
+ */
+function databaseUrl() {
+  return process.env.VERCEL_ENV === 'preview' ? process.env.PREVIEW_DATABASE_URL : process.env.DATABASE_URL;
+}
+
+/** True when a Postgres connection string is configured for this deployment. */
 export function configured() {
-  return Boolean(process.env.DATABASE_URL);
+  return Boolean(databaseUrl());
 }
 
 // Dates and timestamps come back as the exact strings Postgres produces.
@@ -25,7 +35,7 @@ function pool() {
   if (!configured()) throw Object.assign(new Error('The database is not configured.'), { status: 503 });
   if (!holder.sjssWebPool) {
     const created = new Pool({
-      connectionString: strictTls(process.env.DATABASE_URL),
+      connectionString: strictTls(databaseUrl()),
       max: Number(process.env.DATABASE_POOL_MAX) || 3,
       // Neon closes idle connections and can scale to zero.
       idleTimeoutMillis: 10_000,

@@ -1,10 +1,10 @@
 // Small helpers for Web-standard (Request → Response) Vercel functions.
 
+/** `headers` is an object, or a list of [name, value] pairs when a name repeats (Set-Cookie). */
 export function json(data, status = 200, headers = {}) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers },
-  });
+  const h = new Headers({ 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+  for (const [k, v] of Array.isArray(headers) ? headers : Object.entries(headers)) h.append(k, v);
+  return new Response(JSON.stringify(data), { status, headers: h });
 }
 
 export const fail = (status, message) => json({ error: message }, status);
@@ -44,7 +44,20 @@ export function cookie(request, name) {
 
 /** Best-effort client IP. Vercel sets x-real-ip / x-forwarded-for itself. */
 export function clientIp(request) {
-  return request.headers.get('x-real-ip') ?? request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
+  return (request.headers.get('x-real-ip') ?? request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown').slice(0, 100);
+}
+
+/** The browser's user-agent string, trimmed for storage. */
+export const userAgent = (request) => (request.headers.get('user-agent') ?? '').slice(0, 400);
+
+/** "Chrome on Windows"-style summary of a user-agent string, for people to read. */
+export function describeDevice(ua) {
+  if (!ua) return 'Unknown device';
+  const browser = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /SamsungBrowser/.test(ua) ? 'Samsung Internet'
+    : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'Browser';
+  const os = /iPhone|iPad|iPod/.test(ua) ? 'iPhone/iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows'
+    : /Mac OS X|Macintosh/.test(ua) ? 'Mac' : /CrOS/.test(ua) ? 'Chromebook' : /Linux/.test(ua) ? 'Linux' : 'unknown system';
+  return `${browser} on ${os}`;
 }
 
 /** Wraps a handler so thrown errors become clean JSON responses (no stack traces leak). */

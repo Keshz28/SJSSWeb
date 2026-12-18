@@ -4,9 +4,15 @@ import { isPlatformBrowser } from '@angular/common';
 export interface AdminUser {
   id: string;
   email: string;
+  role: 'owner' | 'staff';
+  /** False until the authenticator app is set up; the admin then only reaches Security. */
+  twoFactor: boolean;
 }
 
-type Result = { ok: true; message?: string } | { ok: false; message: string };
+/** `twoFactor`: the password was right and the authenticator code comes next. */
+type Result =
+  | { ok: true; message?: string; twoFactor?: boolean; recoveryCodesLeft?: number }
+  | { ok: false; message: string };
 
 /**
  * Admin sign-in against the site's own API (/api/auth/*), same design as the
@@ -44,7 +50,7 @@ export class AuthService {
   private result(r: { status: number; data: any }): Result {
     if (r.status >= 200 && r.status < 300) {
       if (r.data.user) this.user.set(r.data.user);
-      return { ok: true, message: r.data.message };
+      return { ok: true, message: r.data.message, twoFactor: !!r.data.twoFactor, recoveryCodesLeft: r.data.recoveryCodesLeft };
     }
     return { ok: false, message: r.data.error || 'Something went wrong. Please try again.' };
   }
@@ -52,6 +58,16 @@ export class AuthService {
   async login(email: string, password: string): Promise<Result> {
     if (!this.isBrowser) return { ok: false, message: 'Unavailable.' };
     return this.result(await this.post('login', { email, password }));
+  }
+
+  /** Second sign-in step: a 6-digit authenticator code or a recovery code. */
+  verify(code: string): Promise<Result> {
+    return this.post('verify', { code }).then((r) => this.result(r));
+  }
+
+  /** Called after two-step sign-in is switched on, so the guard lets the admin through. */
+  markTwoFactorOn(): void {
+    this.user.update((u) => (u ? { ...u, twoFactor: true } : u));
   }
 
   /** Invite-only: only emails on the staff list get a confirmation link. */

@@ -148,3 +148,5 @@
 }
 .mode-links button:hover { text-decoration: underline; }
 .spinner.dark { border-color: var(--adm-border); border-top-color: var(--adm-accent); display: inline-block; vertical-align: middle; }
+
+.code-input { font: 600 1.3rem/1 'JetBrains Mono', ui-monospace, monospace; letter-spacing: 0.3em; text-align: center; }

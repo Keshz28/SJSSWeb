@@ -27,6 +27,17 @@
         </div>
       }
 
+      @if (mode() === 'code') {
+        <div class="form-group">
+          <label class="form-label" for="admin-code">Code from your authenticator app</label>
+          <input id="admin-code" type="text" class="form-input code-input" name="code"
+                 [ngModel]="code()" (ngModelChange)="code.set($event)"
+                 inputmode="numeric" autocomplete="one-time-code" maxlength="20"
+                 placeholder="123456" autofocus required />
+        </div>
+        <p class="form-hint">Open Google Authenticator (or your authenticator app) and enter the 6-digit code for SJ Sunrise Admin. Lost your phone? Enter one of your recovery codes instead.</p>
+      }
+
       @if (mode() === 'signup') {
         <p class="form-hint">Only emails on the staff list can create an account. We'll email you a link to confirm.</p>
       }

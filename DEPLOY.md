@@ -56,7 +56,8 @@ app password).
    the build command, output folder and Singapore region.
 3. **Production branch** is `main` (Settings → Git) once the redesign is merged.
 4. Before the first deploy, add **Environment Variables** (Settings →
-   Environment Variables), for **Production** and **Preview**:
+   Environment Variables), for **Production only** (untick Preview and
+   Development: preview builds must never reach the live database or send email):
 
    | Name | Value |
    |---|---|
@@ -69,8 +70,14 @@ app password).
    | `SMTP_USER` | The Gmail address |
    | `SMTP_PASSWORD` | The 16-letter app password (step 2) |
    | `MAIL_FROM` | `SJ Sunrise Website <the Gmail address>` |
+   | `AUTH_SECRET` | 64 random characters: run `openssl rand -base64 48` in Terminal and paste the result. Encrypts the two-step sign-in secrets. **Never change it** afterwards, or everyone has to set up their authenticator app again. |
+   | `CRON_SECRET` | Another `openssl rand -base64 48`. Lets Vercel's weekly backup job in; nobody else can start it. |
 
-   Mark `DATABASE_URL*` and `SMTP_PASSWORD` as **Sensitive**.
+   Mark `DATABASE_URL*`, `SMTP_PASSWORD`, `AUTH_SECRET` and `CRON_SECRET` as **Sensitive**.
+
+   Preview deployments are kept away from the live database by the code as well
+   (`api/_lib/db.mjs`): on a preview they only use `PREVIEW_DATABASE_URL`, if you
+   ever add one (for example a Neon branch), and otherwise run with the built-in content.
 
 ## 4. Vercel Blob: storage for admin uploads
 
@@ -93,6 +100,27 @@ app password).
    mark it *spam*.
 
 If anything fails: Vercel → project → **Logs** shows the API's errors.
+
+### Security features
+
+- **Two-step sign-in is required for every admin.** After the first sign-in you
+  are taken to Admin → Security to scan a QR code with Google Authenticator or
+  Microsoft Authenticator, and given 10 one-time recovery codes. Nothing else in
+  the admin works until that is done.
+- **Owner and staff.** The first account to confirm its email is the owner. The
+  owner sees Staff accounts on the Security page: change roles, sign someone out
+  everywhere, reset a lost phone's two-step sign-in, or switch an account off.
+- **Sign-in log and alerts.** Every sign-in, failed attempt and security change is
+  logged (Security page, kept 400 days). A sign-in from a new browser emails the
+  account holder; so do password changes and two-step changes.
+- **Backups.** The owner can download a full JSON backup (Security → Backups), and
+  every Monday 2am Malaysia time owners are emailed one (Vercel Cron, `vercel.json`).
+  To restore: `npm run db:restore -- backup.json` (shows what it will do), then add `--yes`.
+- **Content Security Policy.** `vercel.json` lists the only places the site may load
+  scripts, styles, images and frames from. `npm run build` fails if Angular's inline
+  scripts change; run `npm run csp:update` and commit `vercel.json`. If you add a new
+  outside service (analytics, another map, a video host), add its address to the
+  policy in `scripts/csp.mjs`, then run `npm run csp:update`.
 
 ## 6. Later: your own domain
 
