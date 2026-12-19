@@ -58,7 +58,11 @@ const FINISHES: FinishPart[] = [
 ];
 
 const CHIPS = ['Living Room', 'Kitchen', 'Dining', 'Bedroom 1', 'Toilet 1', 'Laundry Area', 'Front Porch'];
-const HOUSE_URL = '/house/vincent-house.html?embed=1';
+// Points at the clean URL (skips Vercel's .html redirect). Bump v= to make
+// browsers fetch a fresh copy: before 2026-12-17 this page was served with
+// X-Frame-Options: DENY, and Vercel's 304 replies don't replace that cached
+// header, so old copies kept refusing to load in the frame.
+const HOUSE_URL = '/house/vincent-house?embed=1&v=2';
 
 /**
  * The interactive 3D walkthrough of Vincent House plus the room explorer.
