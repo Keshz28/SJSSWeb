@@ -70,3 +70,10 @@ li a:hover { color: var(--gold-ink); }
 /* Phones: a 16:10 frame is only ~210px tall, too cramped for the house's own controls. */
 @media (max-width: 600px) { .tour-frame { aspect-ratio: 1 / 1; } }
 @media (pointer: coarse) { .chips button { min-height: 40px; } }
+
+/* Phones held sideways: the 4:5 frame above would be ~1000px tall on a ~340px
+   screen. Fill the visible height instead so the whole tour fits, like a laptop. */
+@media (orientation: landscape) and (max-height: 500px) {
+  /* 100svh minus the fixed navbar (~80px) and a little air, so nothing hides under it. */
+  .tour-frame { aspect-ratio: auto; height: max(240px, calc(100svh - 100px)); }
+}
