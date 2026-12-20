@@ -39,9 +39,7 @@ export class ContactComponent {
    */
   readonly mapUrl: SafeResourceUrl = this.sanitizer.bypassSecurityTrustResourceUrl(
     'https://maps.google.com/maps?q=' +
-      encodeURIComponent(
-        `${BUSINESS.street}, ${BUSINESS.postcode} ${BUSINESS.city}, ${BUSINESS.region}, Malaysia`
-      ) +
+      encodeURIComponent(`${BUSINESS.address}, Malaysia`) +
       '&z=15&output=embed'
   );
 

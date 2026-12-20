@@ -26,7 +26,7 @@
       <h2 class="sj-mono">{{ 'Contact' | t }}</h2>
       <a [href]="business.whatsapp" target="_blank" rel="noopener"><app-icon name="smartphone" [size]="16" /> +60 19-377 7755</a>
       <a [href]="'mailto:' + business.email"><app-icon name="mail" [size]="16" /> {{ business.email }}</a>
-      <p><app-icon name="map-pin" [size]="16" /> {{ business.street }}, {{ business.postcode }} {{ business.city }}, {{ business.region }}</p>
+      <p><app-icon name="map-pin" [size]="16" /> {{ business.address }}</p>
       <p class="sj-mono hours">{{ 'Mon–Sat · 9:00–18:00' | t }}</p>
     </div>
 

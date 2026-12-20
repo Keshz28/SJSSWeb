@@ -53,7 +53,7 @@ export class ProjectMapComponent {
       const icon = L.divIcon({
         className: 'sjmap-icon',
         html: `<div class="sjmap-pin${a.hq ? ' is-hq' : ''}">${a.label}</div>`,
-        iconSize: [54, 54], iconAnchor: [27, 27],
+        iconSize: [54, 54], iconAnchor: [a.side === 'left' ? 54 : a.side === 'right' ? 0 : 27, 27],
       });
       const m = L.marker([a.lat, a.lng], { icon, title: `${a.name}, ${a.locality}` })
         .addTo(map)

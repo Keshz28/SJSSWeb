@@ -63,11 +63,13 @@ export const BUSINESS = {
   phone: '+60193777755',
   whatsapp: 'https://wa.me/60193777755',
   email: 'sjsunriseservices@gmail.com',
-  street: 'No 23, Jalan PP 4/15, Taman Putra Prima',
-  city: 'Puchong',
-  region: 'Selangor',
-  postcode: '47130',
-  country: 'MY',
+  /**
+   * SJ Sunrise Services head office. Also in the JSON-LD in src/index.html.
+   * TODO(content): add the unit number once confirmed.
+   */
+  address: 'Jalan Taman Bukit Teratai, Taman Bukit Teratai, 48200 Rawang, Selangor',
+  /** Sinar Jasa Trading's own office. */
+  sinarJasaAddress: 'No 23, Jalan PP 4/15, Taman Putra Prima, 47130 Puchong, Selangor',
 } as const;
 
 /**
@@ -86,10 +88,12 @@ export interface ProjectArea {
   label: string;
   note: string;
   hq?: boolean;
+  /** Which side of its point the pin sits on, so close neighbours don't overlap. Centred if unset. */
+  side?: 'left' | 'right';
 }
 
 export const PROJECT_AREAS: ProjectArea[] = [
-  { name: 'Sari Alamanda', locality: 'Sungai Choh, Hulu Selangor', lat: 3.3679, lng: 101.5703, label: '30+', note: '30+ completed homes' },
+  { name: 'Sari Alamanda', locality: 'Sungai Choh, Hulu Selangor', lat: 3.3679, lng: 101.5703, label: '30+', note: '30+ completed homes', side: 'right' },
   { name: 'Taman Anggerik', locality: 'Bukit Beruntung', lat: 3.4243, lng: 101.5567, label: '2', note: '2 completed homes' },
-  { name: 'Our office', locality: 'Puchong, Selangor', lat: 3.025, lng: 101.617, label: 'HQ', note: 'Head office', hq: true },
+  { name: 'Our office', locality: 'Taman Bukit Teratai, Rawang', lat: 3.3681745, lng: 101.5655537, label: 'HQ', note: 'Head office', hq: true, side: 'left' },
 ];

@@ -38,8 +38,16 @@
         <div class="info-item">
           <div class="info-icon-wrap"><app-icon name="map-pin" [size]="20" /></div>
           <div class="details">
-            <h3>{{ 'Office Address' | t }}</h3>
-            <p>No 23, Jalan PP 4/15, Taman Putra Prima, 47130 Puchong, Selangor</p>
+            <h3>{{ 'SJ Sunrise Services — Head Office' | t }}</h3>
+            <p>{{ business.address }}</p>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <div class="info-icon-wrap"><app-icon name="map-pin" [size]="20" /></div>
+          <div class="details">
+            <h3>{{ 'Sinar Jasa Trading — Office' | t }}</h3>
+            <p>{{ business.sinarJasaAddress }}</p>
           </div>
         </div>
 
@@ -164,7 +172,7 @@
     <div class="area-map" appReveal="right">
       <iframe
         [src]="mapUrl"
-        [title]="'Map showing the SJ Sunrise Services office in Puchong, Selangor' | t"
+        [title]="'Map showing the SJ Sunrise Services office in Rawang, Selangor' | t"
         loading="lazy"
         referrerpolicy="no-referrer-when-downgrade"></iframe>
     </div>

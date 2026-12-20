@@ -57,7 +57,7 @@ export const routes: Routes = [
       seo: {
         title: 'Contact Us | SJ Sunrise Services',
         description:
-          'Get a free site visit and no-obligation renovation quote. Call or WhatsApp +60 19-377 7755, or reach us at our Puchong, Selangor office. Open Mon to Sat.',
+          'Get a free site visit and no-obligation renovation quote. Call or WhatsApp +60 19-377 7755, or reach us at our Rawang, Selangor office. Open Mon to Sat.',
       },
     },
   },
